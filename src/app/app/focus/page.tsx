@@ -25,6 +25,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       initialTask={data.tasks.find(task => task.id === query.task && task.status !== "completed")?.id}
       initialSubject={data.subjects.find(subject => subject.id === query.subject)?.id}
       reflections={reflections}
+      construction={construction}
       progress={stats.progress}
       goal={student.profile.daily_goal_minutes ?? 120}
     /></>

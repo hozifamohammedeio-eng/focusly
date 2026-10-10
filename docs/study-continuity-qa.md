@@ -111,3 +111,12 @@ Companion 48; continuity 22: **242 tests passed**. Database: **1002 assertions**
 Authenticated browser and full local Supabase remain blocked, not passed.
 Final TypeScript, ESLint, production build and git diff --check passed after
 recovery from the disk-space error. These are not browser-QA results.
+
+## Living City phase 1
+Added a lazy, hideable next-part preview below the unchanged Focus dial. It uses
+the existing TimerClock elapsed value and shared twelve-part geometry, with no
+independent clock. Wireframe temporary geometry is distinct from saved parts.
+Open Study shows the 60-second eligibility threshold, not session completion.
+Cancellation removes only the ghost; unconfirmed completion says waiting.
+Seven model/rendering tests and 17 existing UI tests passed; TypeScript, ESLint
+and production build passed. Actual browser/Auth/REST checks remain pending.

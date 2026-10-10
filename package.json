@@ -20,7 +20,8 @@
     "test:ui": "tsx --test tests/navigation-focus-ui.test.ts tests/focus-timer-ring.test.tsx tests/page-organization.test.tsx tests/landing-demos.test.tsx tests/focus-completion-ui.test.tsx",
     "test:ai-planner": "tsx --test tests/ai-planner.test.ts tests/ai-planner-provider.test.mjs",
     "test:pwa": "tsx --test tests/pwa.test.ts",
-    "test:companion": "tsx --test tests/study-companion.test.ts tests/study-companion-provider.test.mjs tests/study-companion-agent.test.ts tests/study-companion-agent-v3.test.ts tests/study-companion-agent-provider.test.mjs tests/study-companion-agent-execute.test.mjs tests/study-companion-agent-actions.test.mjs"
+    "test:companion": "tsx --test tests/study-companion.test.ts tests/study-companion-provider.test.mjs tests/study-companion-agent.test.ts tests/study-companion-agent-v3.test.ts tests/study-companion-agent-provider.test.mjs tests/study-companion-agent-execute.test.mjs tests/study-companion-agent-actions.test.mjs",
+    "test:living-city": "tsx --test tests/living-city.test.tsx"
   },
   "dependencies": {
     "@google/genai": "2.27.0",

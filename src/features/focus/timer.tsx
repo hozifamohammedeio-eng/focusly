@@ -38,7 +38,8 @@ import { focusAction } from "./actions";
 import { ChallengeRewardToast } from "@/features/challenges/reward-toast";
 import { CityGrowthToast } from "@/features/city/growth-toast";
 import type { CityGrowth } from "@/features/city/receipt";
-import { PART_STORAGE_KEY, type ConstructionAward } from "@/features/city/construction";
+import { LivingCityPreview } from "@/features/city/living-preview";
+import { PART_STORAGE_KEY, type ConstructionState, type ConstructionAward } from "@/features/city/construction";
 import type { ChallengeAward } from "@/features/challenges/receipt";
 import { AchievementRewardToast } from "@/features/progression/achievement-toast";
 import type { AchievementAward } from "@/features/progression/achievement-receipt";
@@ -85,6 +86,7 @@ export function FocusTimer({
   initialTask,
   initialSubject,
   reflections = null,
+  construction = null,
 }: {
   userId: string;
   settings:
@@ -96,6 +98,7 @@ export function FocusTimer({
   initialTask?: string | undefined;
   initialSubject?: string | undefined;
   reflections?: Reflection[] | null;
+  construction?: ConstructionState | null;
 }) {
   const { locale } =
     useLocale();
@@ -839,7 +842,7 @@ export function FocusTimer({
                   session.planned_seconds;
 
             return (
-              <section
+              <> <section
                 className={
                   styles.stage
                 }
@@ -951,7 +954,7 @@ export function FocusTimer({
                   </Button>
                 </div>
 
-              </section>
+              </section><LivingCityPreview initial={construction} session={session} elapsed={elapsed} /></>
             );
           }
 
@@ -1011,6 +1014,7 @@ export function FocusTimer({
                 {session.completed ? (
                   <>
                     {completion?.id === session.id && <CompletionMoment key={session.id} locale={locale} message={completion.message} xp={completion.xp} growth={completion.growth} part={completion.part} studyMessage={completion.studyMessage} text={completion.text} />}
+                    <LivingCityPreview initial={construction} session={session} elapsed={elapsed} />
                     <ReflectionEditor key={session.id} sessionId={session.id} />
                     <p
                       className={
