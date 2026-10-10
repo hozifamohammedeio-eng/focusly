@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 
 const moduleCode = {
+  "@/features/study-continuity/preference-actions": `export const experiencePreferences=async()=>({response_length:"short"});`,
   "next/cache": `export const revalidatePath=()=>{};`,
   "./data": `export async function companionStudent(){return {user:{id:"97000000-0000-4000-8000-000000000001"},client:{from(){return {select(){return this},eq(){return this},update(value){globalThis.__profileUpdate=value;return this},async single(){return {data:{id:"97000000-0000-4000-8000-000000000001"},error:null}},async maybeSingle(){return {data:{companion_name:"Buddy",enabled:true,auto_greeting_enabled:true},error:null}}}}}}}`,
   "./provider": `export const companionProviderBusy=()=>false;`,
@@ -57,6 +58,15 @@ test("read-only tomorrow question is deterministic and never invokes Gemini", as
   globalThis.__executed=[];globalThis.__decision=null;
   const result=await agentMessage("what do I have tomorrow?","en",[],null,request);
   assert.equal(result.ok,true);assert.deepEqual(globalThis.__executed,["read_day"]);
+});
+test("explicit schedule creation is reviewed and its relative date is frozen before apply", async () => {
+  globalThis.__executed=[];
+  globalThis.__decision={message:"Review this session.",explicit:true,calls:[{tool:"create_block",args:{title:"Physics",day:"tomorrow",time:"19:00",duration:25}}]};
+  const result=await agentMessage("Create Physics study session tomorrow at 19:00","en",[],null,request);
+  assert.ok(result.ok && result.pending); assert.deepEqual(globalThis.__executed,[]);
+  assert.equal(result.pending.calls[0].args.day,"2026-10-05");
+  const applied=await confirmAgentCalls(result.pending.calls,"en",null,request);
+  assert.equal(applied.ok,true); assert.deepEqual(globalThis.__executed,["create_block"]);
 });
 test("fast goal update skips Gemini and keeps normal tool validation", async () => {
   globalThis.__executed=[];globalThis.__decision=null;

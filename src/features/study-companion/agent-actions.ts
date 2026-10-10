@@ -14,6 +14,8 @@ import { dayEvents, loadAgentSnapshot, type AgentSnapshot, type Student } from "
 import { fastDecision } from "./tools/fast-path";
 import { parseAgentContext, remember, validUndo, type AgentContext, type AgentMemory, type AgentUndo } from "./tools/memory";
 import { companionTone, safeConversationReply } from "./tone";
+import { experiencePreferences } from "@/features/study-continuity/preference-actions";
+import { freezePlanDates, needsPlanReview } from "./tools/plan-review";
 
 type Recent = { role: "student" | "companion"; text: string };
 export type AgentOutcome = { ok: true; text: string; ref?: AgentRef; pending?: { calls: AgentCall[]; requestId: string };
@@ -42,6 +44,7 @@ async function studentAndSnapshot(): Promise<{ student: Student; snapshot: Agent
   snapshot.companionName = preference.data.companion_name;
   snapshot.companionEnabled = preference.data.enabled;
   snapshot.autoGreetingEnabled = preference.data.auto_greeting_enabled;
+  snapshot.responseLength = (await experiencePreferences())?.response_length ?? "short";
   return { student, snapshot };
 }
 
@@ -116,8 +119,8 @@ export async function agentMessage(message: string, locale: Locale, recent: Rece
       return undoAgentAction(session.undo, locale);
     const fast = fastDecision(message.trim(), snapshot, context);
     if (fast) {
-      if (fast.confirm) return { ok: true, text: companionTone.confirm(locale, fast.calls.length),
-        pending: { calls: fast.calls, requestId }, memory: { ...session, lastCall: fast.calls[0]!, lastIntent: fast.calls[0]!.tool } };
+      if (fast.confirm || fast.calls.some(needsPlanReview)) return { ok: true, text: companionTone.confirm(locale, fast.calls.length),
+        pending: { calls: freezePlanDates(fast.calls, snapshot.today), requestId }, memory: { ...session, lastCall: fast.calls[0]!, lastIntent: fast.calls[0]!.tool } };
       return perform(fast.calls, locale, memory, requestId, initial, session);
     }
     // A common read can be answered without an AI call or a write.
@@ -142,9 +145,9 @@ export async function agentMessage(message: string, locale: Locale, recent: Rece
         pending: { calls, requestId }, memory: { ...session, lastCall: calls[0]!, lastIntent: calls[0]!.tool } };
     }
     const confirm = calls.some(call => writeTools.has(call.tool)) &&
-      (calls.length > 1 || calls.some(call => destructiveTools.has(call.tool)) || !decision.explicit || !directToolCommand(calls[0]!, message));
+      (calls.length > 1 || calls.some(needsPlanReview) || calls.some(call => destructiveTools.has(call.tool)) || !decision.explicit || !directToolCommand(calls[0]!, message));
     if (confirm) return { ok: true, text: companionTone.confirm(locale, calls.length),
-      pending: { calls, requestId }, memory: { ...session, lastCall: calls[0]!, lastIntent: calls[0]!.tool } };
+      pending: { calls: freezePlanDates(calls, snapshot.today), requestId }, memory: { ...session, lastCall: calls[0]!, lastIntent: calls[0]!.tool } };
     return perform(calls, locale, memory, requestId, initial, session);
   } catch (cause) {
     return { ok: false, text: companionProviderBusy(cause) ? companionTone.busy(locale) : companionTone.understand(locale) };
@@ -198,6 +201,9 @@ export async function chooseAgentCandidate(rawCall: unknown, rawRef: unknown, lo
     const selected: AgentCall = { tool: call.tool, args: { ...call.args,
       ...(subjectChoice ? { subject: "it" } : { query: "it" }),
       ...(day ? { fromDay: day } : {}) } };
+    if (needsPlanReview(selected)) return { ok: true, text: companionTone.confirm(locale, 1), ref,
+      pending: { calls: freezePlanDates([selected], initial.snapshot.today), requestId },
+      memory: remember(context.memory, selected, ref, day) };
     return perform([selected], locale, ref, requestId, initial, context.memory, ref);
   } catch {
     return fail(locale, "I couldn't check that choice. Try again.", "معرفتش أتأكد من الاختيار. جرّب تاني.");

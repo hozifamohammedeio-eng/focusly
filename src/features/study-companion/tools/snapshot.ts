@@ -1,6 +1,7 @@
 import "server-only";
 import { dateAdd, dayInZone, occurrences, toInstant, validZone, weekday, type Block } from "@/features/planning/logic";
 import { companionStudent } from "../data";
+import { ownedRows } from "@/features/planning/rows";
 
 export type Student = NonNullable<Awaited<ReturnType<typeof companionStudent>>>;
 export type AgentTask = { id: string; title: string; day: string; subjectId: string | null; priority: "low" | "medium" | "high";
@@ -14,7 +15,7 @@ export type AgentSnapshot = { owner: string; today: string; now: string; zone: s
   accent: "violet" | "blue" | "green" | "orange"; companionName: string;
   companionEnabled: boolean; autoGreetingEnabled: boolean;
   tasks: AgentTask[]; subjects: AgentSubject[]; blocks: AgentBlock[]; schedule: AgentSchedule[];
-  reminders: AgentReminder[]; focusMinutesToday: number | null; activeFocus: { state: string; taskId: string | null } | null };
+  reminders: AgentReminder[]; focusMinutesToday: number | null; activeFocus: { state: string; taskId: string | null } | null; responseLength?: "short" | "detailed" };
 
 /** All returned rows are owner-scoped; the model never receives a full database dump. */
 export async function loadAgentSnapshot(student: Student): Promise<AgentSnapshot> {
@@ -25,8 +26,7 @@ export async function loadAgentSnapshot(student: Student): Promise<AgentSnapshot
   const today = dayInZone(now, zone);
   const from = dateAdd(today, -7), to = dateAdd(today, 14);
   const [tasks, subjects, oneOff, recurring, schedule, reminders] = await Promise.all([
-    student.client.from("tasks").select("id,title,task_date,subject_id,priority,notes,status,due_at")
-      .eq("user_id", owner).gte("task_date", from).lte("task_date", to).order("task_date").limit(100),
+    ownedRows("tasks"),
     student.client.from("subjects").select("id,name,color,archived_at").eq("user_id", owner).limit(100),
     student.client.from("study_blocks").select("*").eq("user_id", owner).eq("repeat_weekly", false)
       .gte("ends_at", `${from}T00:00:00Z`).lte("starts_at", `${dateAdd(to, 2)}T00:00:00Z`).limit(150),
@@ -36,12 +36,12 @@ export async function loadAgentSnapshot(student: Student): Promise<AgentSnapshot
     student.client.from("study_reminders").select("id,title,remind_at,status")
       .eq("user_id", owner).eq("status", "scheduled").gte("remind_at", now).order("remind_at").limit(30),
   ]);
-  if (tasks.error || subjects.error || oneOff.error || recurring.error || schedule.error || reminders.error) throw new Error("Agent context unavailable");
+  if (subjects.error || oneOff.error || recurring.error || schedule.error || reminders.error) throw new Error("Agent context unavailable");
   return {
     owner, today, now, zone, goal: student.profile.daily_goal_minutes ?? 120,
     displayName: student.profile.display_name, locale: student.settings.locale, theme: student.settings.theme,
     accent: student.settings.accent, companionName: "", companionEnabled: true, autoGreetingEnabled: true,
-    tasks: tasks.data.map(row => ({ id: row.id, title: row.title, day: row.task_date, subjectId: row.subject_id,
+    tasks: tasks.map(row => ({ id: row.id, title: row.title, day: row.task_date, subjectId: row.subject_id,
       priority: row.priority, notes: row.notes, status: row.status, dueAt: row.due_at })),
     subjects: subjects.data.map(row => ({ id: row.id, name: row.name, color: row.color, archived: !!row.archived_at })),
     blocks: [...oneOff.data, ...recurring.data], schedule: schedule.data.map(row => ({ title: row.title, weekday: row.weekday,

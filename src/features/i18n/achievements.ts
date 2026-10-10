@@ -33,7 +33,7 @@ export const achievementCopy: Record<Locale, Copy> = {
       tasks_10: { name: "Ten Tasks Done", description: "A strong trail of completed work.", requirement: "Complete ten study tasks.", encouragement: "Your plans are becoming progress.", unit: "tasks" },
       level_2: { name: "Level Two", description: "Your study rewards are building up.", requirement: "Earn 100 total XP from trusted reward events.", encouragement: "Keep collecting real study progress.", unit: "XP" },
       level_5: { name: "Level Five", description: "A milestone of consistent effort.", requirement: "Earn 550 total XP from trusted reward events.", encouragement: "Your effort is shaping a lasting routine.", unit: "XP" },
-      first_subject_level_2: { name: "Subject Scholar", description: "Grow your mastery in one subject.", requirement: "Earn 100 XP attributed to one of your subjects.", encouragement: "Spend a little more time with a subject you care about.", unit: "subject XP" },
+      first_subject_level_2: { name: "Subject Scholar", description: "Build a study record in one subject; XP records activity, not understanding.", requirement: "Earn 100 XP attributed to one of your subjects.", encouragement: "Spend a little more time with a subject you care about.", unit: "subject XP" },
     },
   },
   ar: {
@@ -57,7 +57,7 @@ export const achievementCopy: Record<Locale, Copy> = {
       tasks_10: { name: "عشر مهام", description: "سجل واضح من العمل المنجز.", requirement: "أكمل عشر مهام مذاكرة.", encouragement: "خططك بتتحول إلى تقدم حقيقي.", unit: "مهام" },
       level_2: { name: "المستوى الثاني", description: "مكافآت مذاكرتك بتتراكم.", requirement: "احصل على ١٠٠ XP من مكافآت موثوقة.", encouragement: "كمل مذاكرتك واجمع تقدمك الحقيقي.", unit: "XP" },
       level_5: { name: "المستوى الخامس", description: "محطة مهمة من الاستمرار.", requirement: "احصل على ٥٥٠ XP من مكافآت موثوقة.", encouragement: "مجهودك بيكوّن عادة ثابتة.", unit: "XP" },
-      first_subject_level_2: { name: "متقن المادة", description: "طوّر فهمك في مادة واحدة.", requirement: "احصل على ١٠٠ XP منسوبة إلى إحدى موادك.", encouragement: "امنح مادة تهمك مزيدًا من الوقت.", unit: "XP في مادة" },
+      first_subject_level_2: { name: "مذاكر المادة", description: "سجل مذاكرتك في مادة واحدة. XP للنشاط، مش مقياس للفهم.", requirement: "احصل على ١٠٠ XP منسوبة إلى إحدى موادك.", encouragement: "امنح مادة تهمك مزيدًا من الوقت.", unit: "XP في مادة" },
     },
   },
 };

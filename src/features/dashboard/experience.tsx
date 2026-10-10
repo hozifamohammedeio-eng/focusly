@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { suggestedTasks, taskPeriod } from "@/features/planning/task-context";
+import { studyMessages } from "@/features/study-continuity/motivation";
 import { dashboardChallengePeriod, dashboardFocusWeek, dashboardTodayTasks } from "./overview";
 import { formatDuration, goalProgress } from "@/features/focus/logic";
 import { formatDay, formatTime } from "@/features/planning/logic";
@@ -26,6 +29,10 @@ function Track({ value, max, label }: { value: number; max: number; label: strin
   </div>;
 }
 
+function phasePriority(priority: "high" | "medium" | "low", locale: "ar" | "en") {
+  return locale === "ar" ? { high: "عالية", medium: "متوسطة", low: "منخفضة" }[priority] : priority;
+}
+
 export function DashboardExperience({ data }: { data: DashboardData }) {
   const { locale } = useLocale();
   const t = dashboardCopy[locale];
@@ -42,6 +49,11 @@ export function DashboardExperience({ data }: { data: DashboardData }) {
   const goal = focus ? goalProgress(focus.todaySeconds, data.goal) : null;
   const daily = dashboardChallengePeriod(data.challenges, "daily");
   const weekly = dashboardChallengePeriod(data.challenges, "weekly");
+  const [choice, setChoice] = useState(0);
+  const candidates = data.tasks ? suggestedTasks(data.tasks, data.today, data.zone) : [];
+  const suggested = candidates[choice % Math.max(1, candidates.length)];
+  const periods = { overdue: locale === "ar" ? "متأخرة" : "Overdue", today: t.today,
+    upcoming: locale === "ar" ? "قادمة" : "Upcoming", completed: t.complete };
 
   return <main id="main" className={`study-main ${styles.page}`} dir={locale === "ar" ? "rtl" : "ltr"}>
     <header className={styles.header}>
@@ -50,6 +62,24 @@ export function DashboardExperience({ data }: { data: DashboardData }) {
     </header>
 
     <AiPlannerLauncher subjects={data.subjects} weekStart={weekStart(data.today)} zone={data.zone} />
+    <section className={styles.card} aria-labelledby="start-now">
+      <h2 id="start-now">{locale === "ar" ? "أبدأ بإيه دلوقتي؟" : "What should I start now?"}</h2>
+      {!data.tasks ? <p role="status">{t.tasksUnavailable}</p> : suggested ? <>
+        <h3 className="mt-3 break-words font-semibold" dir="auto">{suggested.title}</h3>
+        <p>{periods[taskPeriod(suggested, data.today, data.zone)]} · {locale === "ar" ? "الأولوية" : "Priority"}: {phasePriority(suggested.priority, locale)}
+          {suggested.due_at && <> · {t.due} <bdi>{formatTime(suggested.due_at, locale, data.zone)}</bdi></>}
+          {typeof suggested.estimated_minutes === "number" && Number.isFinite(suggested.estimated_minutes) && <> · <bdi>{number(suggested.estimated_minutes)}</bdi> {t.minutes}</>}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-4"><Link className={styles.primaryAction} href={`/app/focus?task=${suggested.id}`}>
+          {t.startFocus} ↗</Link>{candidates.length > 1 && <button type="button" onClick={() => setChoice(value => value + 1)}>
+          {locale === "ar" ? "اختار مهمة تانية" : "Choose another task"}</button>}</div>
+      </> : <p>{t.tasksEmpty}</p>}
+      {data.tasks && (["overdue", "upcoming"] as const).map(period => {
+        const rows = data.tasks!.filter(task => taskPeriod(task, data.today, data.zone) === period);
+        return rows.length ? <details key={period} className="mt-4"><summary>{periods[period]} · {number(rows.length)}</summary>
+          <ul className={styles.taskList}>{rows.map(task => <li key={task.id}><Link className="min-w-0 break-words" dir="auto" href={`/app/focus?task=${task.id}`}>{task.title}</Link>
+            <small><bdi>{formatDay(task.task_date, locale)}</bdi></small></li>)}</ul></details> : null;
+      })}
+    </section>
 
     <div className={styles.topGrid}>
       <section className={`${styles.card} ${styles.today}`} aria-labelledby="dashboard-today">
@@ -59,7 +89,7 @@ export function DashboardExperience({ data }: { data: DashboardData }) {
           <div><span>{t.focusToday}</span><strong>{focus ? duration(focus.todaySeconds) : "—"}</strong></div>
           <div><span>{t.dailyChallenges}</span><strong>{daily?.available ? <bdi dir="ltr">{number(daily.completed)} / {number(daily.total)}</bdi> : "—"}</strong></div>
         </div>
-        <p className={styles.softNote}>{goal ? goal.remaining === 0 ? t.goalReached
+        <p className={styles.softNote}>{goal ? goal.remaining === 0 ? studyMessages[locale].goal_reached
           : `${formatDuration(goal.remaining, locale)} ${t.remaining}` : t.noData}</p>
       </section>
 

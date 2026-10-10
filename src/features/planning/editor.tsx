@@ -8,6 +8,7 @@ import { localParts, type Subject, type Task, type Block } from "./logic";
 import type { PlanningCopy } from "@/features/i18n/phase3";
 import { useCopy } from "@/features/i18n/use-copy";
 import { subjectLabel } from "@/features/i18n/phase2";
+import { useLocale } from "@/features/i18n/locale-provider";
 export type EditorState =
   | { entity: "subjects"; row?: Subject }
   | { entity: "tasks"; row?: Task; day?: string }
@@ -32,6 +33,9 @@ export function Editor({
   onDelete: () => void;
 }) {
   const p2 = useCopy();
+  const { locale } = useLocale();
+  const [waitingConnection, setWaitingConnection] = useState(false);
+  const saveBusy = useRef(false);
   const form = useRef<HTMLFormElement>(null),
     [pending, startTransition] = useTransition(),
     [error, setError] = useState<MutationResult["error"]>();
@@ -80,7 +84,10 @@ export function Editor({
           ? t.editSession
           : t.newSession;
   function submit(allow = false) {
+    if (saveBusy.current) return;
+    if (!navigator.onLine) { setWaitingConnection(true); return; }
     if (!form.current?.reportValidity()) return;
+    setWaitingConnection(false); saveBusy.current = true;
     const values = new FormData(form.current);
     values.set("entity", editor.entity);
     values.set("action", "save");
@@ -97,7 +104,7 @@ export function Editor({
         onClose();
       } catch {
         setError("saveError");
-      }
+      } finally { saveBusy.current = false; }
     });
   }
   const selectable = subjects.filter(
@@ -287,6 +294,7 @@ export function Editor({
             {t[error]}
           </div>
         )}
+        {waitingConnection && <p role="status">{locale === "ar" ? "بانتظار الاتصال. مدخلاتك موجودة؛ ارجع واضغط حفظ." : "Waiting for connection. Your inputs remain here; reconnect and press Save."}</p>}
         <div className="flex flex-wrap justify-end gap-2 border-t pt-5">
           {editor.row && (
             <Button

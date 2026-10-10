@@ -22,7 +22,7 @@ test("one confirmed City reward renders one City announcement while preserving c
     <CompletionMoment locale="en" message={0} xp={25} growth={growth} />
     <CityGrowthToast growth={growth} onDismiss={() => {}} suppressAnnouncement={completionAlreadyShowsCityGrowth(completion, growth)} />
   </LocaleProvider>);
-  assert.match(markup, /Nicely done/);
+  assert.match(markup, /Your session is recorded/);
   assert.match(markup, /\+25 XP/);
   assert.equal((markup.match(/Your city just grew/g) ?? []).length, 1);
   assert.doesNotMatch(markup, /Your study helped your city grow/);

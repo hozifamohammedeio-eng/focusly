@@ -12,6 +12,8 @@ import type { Progress } from "@/features/focus/logic";
 import { PapercutCity } from "./papercut-city";
 import { buildings } from "./city-buildings";
 import { CityBuildingArt } from "./city-building-art";
+import { ConstructionCity } from "@/features/city/construction-city";
+import type { ConstructionState } from "@/features/city/construction";
 import styles from "./city.module.css";
 
 function Status({ building, overview, locale }: { building: CityBuilding; overview: CityOverview; locale: "en" | "ar" }) {
@@ -21,7 +23,7 @@ function Status({ building, overview, locale }: { building: CityBuilding; overvi
   return <span className={`${styles.status} ${styles[view.state]}`}>{label}</span>;
 }
 
-export function CityExperience({ overview, focusProgress = null, dailyGoal = null }: { overview: CityOverview | null; focusProgress?: Progress | null; dailyGoal?: number | null }) {
+export function CityExperience({ overview, focusProgress = null, dailyGoal = null, construction = null, saveTarget = async () => ({ ok: false }) }: { overview: CityOverview | null; focusProgress?: Progress | null; dailyGoal?: number | null; construction?: ConstructionState | null; saveTarget?: (key: string) => Promise<{ ok: boolean }> }) {
   const { locale } = useLocale();
   const t = cityCopy[locale];
   const ar = locale === "ar";
@@ -89,12 +91,12 @@ export function CityExperience({ overview, focusProgress = null, dailyGoal = nul
       </section>
     </div>
 
-    {papercut
+    {construction ? <ConstructionCity state={construction} selected={selectedKey} onSelect={setSelectedKey} saveTarget={saveTarget} locale={locale} /> : papercut
       ? <PapercutCity key={`${papercut.level}:${towerFrom ?? "steady"}`} scene={papercut} locale={locale} fromLevel={towerFrom} onSelect={() => setSelectedKey("focus_tower")} />
       : <div className={styles.unavailable} role="status">{ar ? "مش قادرين نعرض مشهد برج التركيز دلوقتي. تفاصيل المدينة موجودة تحت." : "The Focus Tower scene is unavailable right now. Your City details remain below."}</div>}
 
-    <div className={styles.workspace}>
-      <section className={styles.mapPanel} aria-labelledby="city-map-title">
+    <div className={styles.workspace} style={construction ? { gridTemplateColumns: "minmax(0,1fr)" } : undefined}>
+      {!construction && <section className={styles.mapPanel} aria-labelledby="city-map-title">
         <div className={styles.mapHeader}><div><p className={styles.kicker}>{t.progress}</p><h2 id="city-map-title">{t.map}</h2></div><p>{t.mapHint}</p></div>
         <div className={styles.map}>
           <svg className={styles.roads} viewBox="0 0 900 660" preserveAspectRatio="none" aria-hidden="true">
@@ -122,7 +124,7 @@ export function CityExperience({ overview, focusProgress = null, dailyGoal = nul
             </button>;
           })}
         </div>
-      </section>
+      </section>}
 
       {selected && next && <aside id="city-building-details" className={styles.details} aria-label={t.details}>
         <div aria-live="polite" aria-atomic="true">

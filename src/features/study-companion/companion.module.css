@@ -16,7 +16,7 @@
 .student { justify-self: end; border-radius: 1rem 1rem .3rem 1rem; background: var(--accent, #8874c9); color: var(--accent-contrast, #fff); }
 .actionCard { display: flex; align-items: center; gap: .55rem; margin-top: .55rem; padding: .55rem .65rem; border: 1px solid var(--border, #ddd); border-radius: .85rem; background: var(--surface, #fff); color: var(--text, inherit); }
 .actionCard > span:last-child { min-width: 0; display: grid; gap: .05rem; }
-.actionCard strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .78rem; }
+.actionCard strong { overflow-wrap: anywhere; white-space: normal; font-size: .85rem; }
 .actionCard small { color: var(--muted, #666); font-size: .69rem; }
 .choiceCard { display: grid; gap: .55rem; padding: .75rem 1rem; border-top: 1px solid var(--border, #ddd); font-size: .8rem; }
 .choiceCard > div { display: flex; flex-wrap: wrap; gap: .45rem; }

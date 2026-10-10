@@ -1,5 +1,6 @@
 import { companionCopy } from "./copy";
 import type { CompanionContext, Locale } from "./model";
+import { studyMessages } from "@/features/study-continuity/motivation";
 
 export function automaticGreeting(context: CompanionContext, locale: Locale): string {
   const t = companionCopy[locale];
@@ -10,7 +11,7 @@ export function automaticGreeting(context: CompanionContext, locale: Locale): st
   if (overdue) return t.greetingOverdue(overdue);
   const today = context.tasks.filter(task => task.day === context.today).length;
   if (today) return t.greetingTasks(today);
-  if (context.studiedMinutes !== null && context.studiedMinutes >= context.goalMinutes) return t.greetingDone;
+  if (context.studiedMinutes !== null && context.studiedMinutes >= context.goalMinutes) return studyMessages[locale].goal_reached;
   if (context.studiedMinutes === 0) return t.greetingGoal;
   return t.greetingEmpty;
 }

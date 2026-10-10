@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
+import { announceStudyChange } from "@/features/planning/live-context";
 import { useRouter } from "next/navigation";
 import { usePathname } from "next/navigation";
 import { useLocale } from "@/features/i18n/locale-provider";
@@ -27,9 +28,10 @@ const pageFromPath = (path: string): AgentPage => {
     "challenges", "achievements", "city"] as string[]).includes(part ?? "") ? part as AgentPage : part ? "other" : "home";
 };
 
-export default function CompanionPanel({ name, greeting, onClose, onNamed, selection }: {
+export default function CompanionPanel({ name, greeting, onClose, onNamed, selection, zone }: {
   name: string | null; greeting: string | null; onClose: () => void; onNamed: (name: string) => void;
   selection: { id: string; title: string; day: string } | null;
+  zone: string;
 }) {
   const { locale } = useLocale();
   const router = useRouter();
@@ -122,8 +124,12 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
     setMessages(previous => keep([...previous, { role: "student", text }]));
     setDraft(""); setPlan(null); setAgentPending(undefined); setAgentChoice(undefined); setPlanMode(false);
     start(async () => {
-      try { showAgentResult(await agentMessage(text, locale, recent, memory, crypto.randomUUID(), { page, memory: sessionMemory })); }
-      catch { say(t.tryAgain); }
+      try {
+        const result = await agentMessage(text, locale, recent, memory, crypto.randomUUID(), { page, memory: sessionMemory });
+        showAgentResult(result);
+        if (!result.ok) setDraft(text);
+      }
+      catch { setDraft(text); say(t.tryAgain); }
       finally { inFlight.current = false; }
     });
   }
@@ -139,7 +145,7 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
     if (result.companionName) { setDisplayName(result.companionName); onNamed(result.companionName); }
     if (result.reminderCreated && typeof Notification !== "undefined" && Notification.permission === "default") setOfferNotification(true);
     if (result.reminderCreated) void upcomingStudyReminders().then(next => { if (next.ok) setUpcoming(next.value); });
-    if (result.changed) router.refresh();
+    if (result.changed) { announceStudyChange(true); router.refresh(); }
   }
 
   function confirmAgent() {
@@ -176,7 +182,7 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
     start(async () => {
       const result = await applyDayPlan(plan);
       if (!result.ok) { say(result.error === "conflict" ? t.planConflict : t.tryAgain); return; }
-      setPlan(null); say(t.planSaved); router.refresh();
+      setPlan(null); say(t.planSaved); announceStudyChange(true); router.refresh();
     });
   }
 
@@ -189,13 +195,13 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
     </header>
     <div className={styles.messages} role="log" aria-live="polite" aria-relevant="additions">
       {messages.map((message, index) => <div key={index} className={`${styles.message} ${message.role === "student" ? styles.student : ""} ${index === 0 && !displayName ? styles.speech : ""}`} dir="auto">
-        {message.text}
+        {message.text.length > 240 ? <><p>{message.text.slice(0, 180)}…</p><details><summary>{locale === "ar" ? "التفاصيل" : "Details"}</summary><p className="whitespace-pre-wrap">{message.text}</p></details></> : <p className="whitespace-pre-wrap">{message.text}</p>}
         {message.card && <div className={styles.actionCard} aria-label={message.card.title}>
           <span aria-hidden="true">{message.card.kind === "task" ? "✅" : message.card.kind === "reminder" ? "🔔" : "📚"}</span>
           <span><strong dir="auto">{message.card.title}</strong><small dir="auto">{message.card.detail}</small></span>
         </div>}
         {message.taskId && <div className="mt-3 flex flex-wrap gap-3 text-sm">
-          <Link className="underline underline-offset-4" href="/app/focus" onClick={onClose}>{t.startFocus}</Link>
+          <Link className="underline underline-offset-4" href={`/app/focus?task=${message.taskId}`} onClick={onClose}>{t.startFocus}</Link>
           <Link className="underline underline-offset-4" href="/app/tasks" onClick={onClose}>{t.openTask}</Link>
         </div>}
       </div>)}
@@ -224,6 +230,11 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
       {agentPending && <div className={styles.choiceCard} role="group" aria-label={t.confirm}>
         <strong dir="auto">{agentPending.calls[0]?.args.title ?? agentPending.calls[0]?.args.query ??
           (locale === "ar" ? "مراجعة التغيير" : "Review this change")}</strong>
+        <ul className="grid gap-2">{agentPending.calls.map((call, index) => <li key={index}>
+          <span dir="auto">{call.args.title ?? (call.args.query === "it" ? memory?.title : call.args.query) ?? (locale === "ar" ? "التغيير المقترح" : "Proposed change")}</span>
+          {call.args.day && <> · <bdi>{call.args.day}</bdi></>}{call.args.time && <> · <bdi>{call.args.time}</bdi></>}
+          {call.args.duration && <> · <bdi>{call.args.duration}</bdi> {locale === "ar" ? "دقيقة" : "minutes"}</>}
+        </li>)}</ul>
         <div><Button type="button" onClick={confirmAgent} disabled={pending}>{t.confirm}</Button>
           <Button type="button" variant="ghost" onClick={() => setAgentPending(undefined)}>{t.cancel}</Button></div>
       </div>}
@@ -240,9 +251,11 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
       </div>}
       {upcoming.length > 0 && <details className="border-t border-[var(--border)] px-4 py-2 text-xs">
         <summary>{locale === "ar" ? "التذكيرات القادمة" : "Upcoming reminders"}</summary>
-        <ul className="mt-2 grid gap-1">{upcoming.map(item => <li key={item.id} dir="auto">{item.title} · {new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-US", { dateStyle: "short", timeStyle: "short" }).format(new Date(item.remindAt))}</li>)}</ul>
+        <ul className="mt-2 grid gap-1">{upcoming.map(item => <li key={item.id} dir="auto">{item.title} · {new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-US", { dateStyle: "short", timeStyle: "short", timeZone: zone }).format(new Date(item.remindAt))}</li>)}</ul>
       </details>}
       <div className={styles.quick}>
+        <button type="button" disabled={pending} onClick={() => { setMemory(null); setSessionMemory({}); setAgentPending(undefined); setAgentChoice(undefined); setMessages([{ role: "companion", text: locale === "ar" ? "مسحت سياق المحادثة المؤقت. المهام الحالية بنجيبها من التطبيق." : "Temporary conversation context cleared. Current tasks come from the app." }]); }}>
+          {locale === "ar" ? "مسح سياق المحادثة" : "Clear conversation context"}</button>
         <button type="button" onClick={quickStudy} disabled={pending}>{t.studyNow}</button>
         <button type="button" onClick={() => { setPlanMode(true); setPlan(null); setAgentPending(undefined); }} disabled={pending}>{t.planDay}</button>
         <button type="button" onClick={() => quickMessage(page === "tasks" ? locale === "ar" ? "مهامي النهاردة" : "My tasks today"

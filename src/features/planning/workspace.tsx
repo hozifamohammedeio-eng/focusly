@@ -1,4 +1,7 @@
 "use client";
+import { announceStudyChange } from "./live-context";
+import { studyMessages } from "@/features/study-continuity/motivation";
+import { useExperience } from "@/features/study-continuity/experience-provider";
 import {
   useCallback,
   useEffect,
@@ -103,6 +106,7 @@ function dailyMotivation(
   ];
 }
 export function Workspace({ data, view }: { data: PlanningData; view: View }) {
+  const { value: experience } = useExperience();
   const { locale } = useLocale(),
     t = phase3[locale],
     p2 = useCopy(),
@@ -112,8 +116,9 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
     const update = () => {
       const instant = new Date().toISOString();
       setClock(instant);
-      if (dayInZone(instant, data.zone) !== dayInZone(data.now, data.zone))
-        router.refresh();
+      if (dayInZone(instant, data.zone) !== dayInZone(data.now, data.zone)) {
+        announceStudyChange();
+      }
     };
     const timer = setInterval(update, 60000);
     window.addEventListener("focus", update);
@@ -170,7 +175,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
   function success(text: string) {
     setMessage(text);
     setError("");
-    router.refresh();
+    announceStudyChange(true); router.refresh();
   }
   function run(form: FormData) {
     start(async () => {
@@ -197,11 +202,12 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
         const r = await mutate(f);
         if (r.error) setError(t[r.error]);
         else {
+          if (task.status !== "completed" && experience.motivation !== "off") setMessage(studyMessages[locale].task_completed);
           if (r.challengeAwards?.length) setChallengeAwards(r.challengeAwards);
           if (r.achievementAwards?.length) setAchievementAwards(r.achievementAwards);
           if (r.cityGrowth) setCityGrowth(r.cityGrowth);
           setError("");
-          router.refresh();
+          announceStudyChange(true); router.refresh();
         }
       } catch {
         setError(t.saveError);

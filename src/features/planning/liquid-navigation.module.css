@@ -1,10 +1,16 @@
 .desktopSidebar {
   min-width: 0;
   padding: 25px 14px 18px !important;
-  background: var(--surface) !important;
+  background: color-mix(in srgb, var(--surface) var(--study-glass-opacity, 94%), transparent) !important;
   border-inline-end: 1px solid var(--border);
   gap: 18px;
   overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--study-panel-radius, 20px);
+  margin: 12px;
+  height: calc(100dvh - 24px);
+  top: 12px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .06);
 }
 
 .logo, .mobileLogo {
@@ -59,7 +65,7 @@
 :global(.study-shell) .navigation .groupButton.groupCurrent { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
 .chevron { width: 8px; height: 8px; border-inline-end: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); transition: transform .18s ease; opacity: .7; }
 .groupButton[aria-expanded="true"] .chevron { transform: rotate(225deg); }
-.submenu { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .2s ease, opacity .18s ease; }
+.submenu { display: grid; grid-template-rows: 0fr; opacity: 0; transition: opacity .18s ease; }
 .submenu[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
 .submenuInner { min-height: 0; overflow: hidden; padding-inline-start: 13px; border-inline-start: 1px solid var(--border); margin-inline-start: 20px; }
 .subLink { min-height: 39px; margin-block: 2px; padding: 7px 10px; border-radius: 9px; font-size: .83rem; font-weight: 500; }

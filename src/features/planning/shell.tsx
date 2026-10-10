@@ -166,6 +166,6 @@ export function PlanningShell({ settings, children }: {
       {navigation(true)}
       {account(true)}
     </dialog>
-    <CompanionHost />
+    <CompanionHost zone={settings.time_zone || "UTC"} />
   </div>;
 }

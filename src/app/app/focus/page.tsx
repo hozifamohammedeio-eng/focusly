@@ -1,21 +1,32 @@
 import { focusStudent, progressData } from "@/features/focus/data";
 import { planningData } from "@/features/planning/data";
 import { FocusTimer } from "@/features/focus/timer";
-export default async function Page() {
-  const [student, data, stats] = await Promise.all([
+import { ConstructionTarget } from "@/features/city/construction-target";
+import { getCityConstruction } from "@/features/city/construction-data";
+import { retryConstructionReward } from "@/features/city/construction-actions";
+import { studyReflections } from "@/features/study-continuity/actions";
+export default async function Page({ searchParams }: { searchParams: Promise<{ task?: string; subject?: string }> }) {
+  const query = await searchParams;
+  const [student, data, stats, construction, reflections] = await Promise.all([
     focusStudent(),
     planningData("focus"),
     progressData(),
+    getCityConstruction(),
+    studyReflections(),
   ]);
   return (
+    <><ConstructionTarget state={construction} retryReward={retryConstructionReward} />
     <FocusTimer
       key={student.user.id}
       userId={student.user.id}
       settings={student.settings}
       subjects={data.subjects}
       tasks={data.tasks}
+      initialTask={data.tasks.find(task => task.id === query.task && task.status !== "completed")?.id}
+      initialSubject={data.subjects.find(subject => subject.id === query.subject)?.id}
+      reflections={reflections}
       progress={stats.progress}
       goal={student.profile.daily_goal_minutes ?? 120}
-    />
+    /></>
   );
 }

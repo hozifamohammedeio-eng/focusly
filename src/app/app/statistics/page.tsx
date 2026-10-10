@@ -1,6 +1,8 @@
 import { progressData } from "@/features/focus/data";
 import { WeeklyAiReport } from "@/features/focus/weekly-ai-report";
 import { StatisticsExperience } from "./statistics-experience";
+import { studyReflections } from "@/features/study-continuity/actions";
+import { ReviewList } from "@/features/study-continuity/reflections";
 
 export default async function Page() {
   const { progress, subjects, settings } =
@@ -9,6 +11,7 @@ export default async function Page() {
   return (
     <main id="main" className="study-main">
       <StatisticsExperience progress={progress} subjects={subjects} />
+      <ReviewList rows={await studyReflections()} />
       {progress.totalSessions > 0 && <WeeklyAiReport
         locale={
           settings.locale === "ar"

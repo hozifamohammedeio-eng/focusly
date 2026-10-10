@@ -1,4 +1,5 @@
 "use client";
+import { studyMessages } from "@/features/study-continuity/motivation";
 import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/features/i18n/locale-provider";
@@ -77,7 +78,7 @@ export function GoalCard({
       <p className="muted mt-4">
         {g.remaining
           ? `${formatDuration(g.remaining, locale)} ${t.left}`
-          : t.goalDone}
+          : studyMessages[locale].goal_reached}
       </p>
     </Card>
   );

@@ -9,9 +9,13 @@ import { confirmedFocusXp } from "./completion";
 import { challengeAwardsFromClaim, type ChallengeAward } from "@/features/challenges/receipt";
 import { cityGrowthFromClaim, type CityGrowth } from "@/features/city/receipt";
 import { achievementAwardsFromEvaluation, type AchievementAward } from "@/features/progression/achievement-receipt";
+import { constructionState, type ConstructionState, type ConstructionAward } from "@/features/city/construction";
+import { confirmedSessionMessage, type StudyMessage } from "@/features/study-continuity/motivation";
+import { dayInZone } from "@/features/planning/logic";
+import type { Progress } from "./logic";
 export async function focusAction(
   form: FormData,
-): Promise<(TimerReply & { focusXp?: number | null; challengeAwards?: ChallengeAward[]; cityGrowth?: CityGrowth | null; achievementAwards?: AchievementAward[] }) | { error: true }> {
+): Promise<(TimerReply & { studyMessage?: StudyMessage; focusXp?: number | null; challengeAwards?: ChallengeAward[]; cityGrowth?: CityGrowth | null; achievementAwards?: AchievementAward[]; construction?: ConstructionState | null; cityPart?: ConstructionAward | null }) | { error: true }> {
   try {
     const action = String(form.get("action") ?? ""),
       id = String(form.get("id") ?? ""),
@@ -48,6 +52,7 @@ export async function focusAction(
     let cityGrowth: CityGrowth | null = null;
     let achievementAwards: AchievementAward[] = [];
     let focusXp: number | null = null;
+    let newReward = false;
     // The server-only flag gates the trusted reward RPC; the reply never spends locally.
     if (process.env.FOCUSLY2_REWARDS_ENABLED === "true" && reply.session?.completed) {
       try {
@@ -59,8 +64,10 @@ export async function focusAction(
           focusXp = confirmedFocusXp(reward.data);
           challengeAwards = challengeAwardsFromClaim(reward.data);
           cityGrowth = cityGrowthFromClaim(reward.data);
-          if (reward.data && typeof reward.data === "object" && !Array.isArray(reward.data) && reward.data.awarded === true)
+          if (reward.data && typeof reward.data === "object" && !Array.isArray(reward.data) && reward.data.awarded === true) {
+            newReward = true;
             achievementAwards = achievementAwardsFromEvaluation(reward.data, reward.data.achievements);
+          }
         }
       } catch {
         console.error("focus_reward_request_failed");
@@ -74,7 +81,28 @@ export async function focusAction(
       revalidatePath("/app/city");
       revalidatePath("/app/achievements");
     }
-    return { ...reply, focusXp, challengeAwards, cityGrowth, achievementAwards };
+    let construction: ConstructionState | null | undefined;
+    let cityPart: ConstructionAward | null = null;
+    if (action === "start" || reply.session?.completed) {
+      try {
+        const read = await client.rpc("get_city_construction");
+        construction = read.error ? null : constructionState(read.data);
+        if (newReward && reply.session) cityPart = construction?.activity.find(a => a.sessionId === reply.session!.id) ?? null;
+      } catch { construction = null; }
+    }
+    let studyMessage: StudyMessage = "session_completed";
+    if (action === "finish" && reply.session?.completed && reply.session.ended_at) {
+      try {
+        const [read, profile] = await Promise.all([client.rpc("focus_progress"), client.from("profiles").select("daily_goal_minutes").eq("id", auth.user.id).single()]);
+        const progress = read.error ? null : read.data as unknown as Progress;
+        if (progress && validZone(progress.zone) && dayInZone(reply.session.ended_at, progress.zone) === progress.today) {
+          const today = progress.days.find(day => day.day === progress.today);
+          if (today) studyMessage = confirmedSessionMessage({ sessionsToday: today.sessions, secondsToday: today.seconds,
+            sessionSeconds: reply.session.duration_seconds, goalMinutes: profile.error ? 0 : profile.data.daily_goal_minutes ?? 0 });
+        }
+      } catch { /* No evidence means a neutral session message, never invented progress. */ }
+    }
+    return { ...reply, studyMessage, focusXp, challengeAwards, cityGrowth, achievementAwards, ...(construction !== undefined ? { construction } : {}), cityPart };
   } catch {
     return { error: true };
   }

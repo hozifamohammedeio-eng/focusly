@@ -26,7 +26,7 @@ const progress: Progress = {
   subjects: [], recent: [],
 };
 function task(id: string, day: string, status: "pending" | "completed", title = id): Task {
-  return { id, title, task_date: day, status, subject_id: null, due_at: null,
+  return { id, title, task_date: day, status: status === "pending" ? "todo" : status, priority: "medium", estimated_minutes: null, subject_id: null, due_at: null,
     created_at: `2026-09-28T00:00:0${id.length}Z` } as Task;
 }
 const challenges = challengeViews([
@@ -90,7 +90,12 @@ test("populated Dashboard matches source progress, achievement and City summarie
   assert.match(rendered, /3 \/ 5/);
   assert.match(rendered, /3 \/ 18/);
   assert.match(rendered, /href="\/app\/city"/);
-  assert.doesNotMatch(rendered, /yesterday/);
+  assert.match(rendered, /Overdue · 1/);
+  assert.match(rendered, /href="\/app\/focus\?task=yesterday"/);
+  const todaySection = rendered.match(/<section[^>]*aria-labelledby="dashboard-today"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(todaySection);
+  assert.doesNotMatch(todaySection, /yesterday/);
+  assert.doesNotMatch(rendered, /NaN/);
   assert.equal(fixture().city?.completedLevels, citySummary({ buildings: [0, 1, 2, 0, 0, 0].map(level => ({ level, maxLevel: 3 })) }).completedLevels);
 });
 

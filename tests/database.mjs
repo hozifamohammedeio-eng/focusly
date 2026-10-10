@@ -12,6 +12,8 @@ import { testChallengeReadModel } from "./challenge-read-model-database.mjs";
 import { testImmediateAchievements } from "./immediate-achievements-database.mjs";
 import { testAiPlanner } from "./ai-planner-database.mjs";
 import { testStudyCompanion } from "./study-companion-database.mjs";
+import { testCityConstruction } from "./city-construction-database.mjs";
+import { testStudyContinuity } from "./study-continuity-database.mjs";
 
 const { PGlite } = await import(pathToFileURL(resolve(process.argv[2])).href);
 const db = new PGlite();
@@ -56,7 +58,8 @@ try {
     // The immediate-evaluation migration is exercised after pre-upgrade fixtures.
     // Every preceding migration, including Challenges, runs in production order.
     if (migration.endsWith('_immediate_achievement_evaluation.sql') ||
-        migration.endsWith('_secure_focus_session_writes.sql')) continue;
+        migration.endsWith('_secure_focus_session_writes.sql') ||
+        migration.endsWith('_city_construction_3d.sql') || migration.endsWith('_study_continuity.sql')) continue;
     if (migration.endsWith('_egypt_education.sql')) {
       await db.exec("insert into auth.users(id) values ('33333333-3333-4333-8333-333333333333'); update public.profiles set school_stage='secondary',school_year='secondary_3',onboarding_completed=true where id='33333333-3333-4333-8333-333333333333';");
     }
@@ -669,6 +672,8 @@ try {
   await db.exec('reset role');
   await testAiPlanner({ db, equal, rejects, asUser });
   await testStudyCompanion({ db, equal, rejects, asUser });
+  await testCityConstruction({ db, equal, rejects, asUser });
+  await testStudyContinuity({ db, equal, rejects, asUser });
   console.log(
     `PASS: ${checks} PostgreSQL migration, transaction, and ownership assertions.`,
   );

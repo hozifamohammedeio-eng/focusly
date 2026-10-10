@@ -38,6 +38,7 @@ import { focusAction } from "./actions";
 import { ChallengeRewardToast } from "@/features/challenges/reward-toast";
 import { CityGrowthToast } from "@/features/city/growth-toast";
 import type { CityGrowth } from "@/features/city/receipt";
+import { PART_STORAGE_KEY, type ConstructionAward } from "@/features/city/construction";
 import type { ChallengeAward } from "@/features/challenges/receipt";
 import { AchievementRewardToast } from "@/features/progression/achievement-toast";
 import type { AchievementAward } from "@/features/progression/achievement-receipt";
@@ -53,6 +54,11 @@ import {
 
 import { GoalCard } from "./progress-ui";
 import { CompletionMoment } from "./completion-card";
+import { announceStudyChange } from "@/features/planning/live-context";
+import { ReflectionEditor, ResumeNote } from "@/features/study-continuity/reflections";
+import type { Reflection } from "@/features/study-continuity/model";
+import { studyMessageText, type StudyMessage } from "@/features/study-continuity/motivation";
+import { taskPeriod } from "@/features/planning/task-context";
 import { completionAlreadyShowsCityGrowth, isNewCompletion } from "./completion";
 
 import styles from "./timer.module.css";
@@ -76,6 +82,9 @@ export function FocusTimer({
   tasks,
   progress,
   goal,
+  initialTask,
+  initialSubject,
+  reflections = null,
 }: {
   userId: string;
   settings:
@@ -84,6 +93,9 @@ export function FocusTimer({
   tasks: Task[];
   progress: Progress;
   goal: number;
+  initialTask?: string | undefined;
+  initialSubject?: string | undefined;
+  reflections?: Reflection[] | null;
 }) {
   const { locale } =
     useLocale();
@@ -99,7 +111,7 @@ export function FocusTimer({
   const [challengeAwards, setChallengeAwards] = useState<ChallengeAward[]>([]);
   const [achievementAwards, setAchievementAwards] = useState<AchievementAward[]>([]);
   const [cityGrowth, setCityGrowth] = useState<CityGrowth | null>(null);
-  const [completion, setCompletion] = useState<{ id: string; message: number; xp: number | null; growth: CityGrowth | null } | null>(null);
+  const [completion, setCompletion] = useState<{ id: string; message: number; xp: number | null; growth: CityGrowth | null; part: ConstructionAward | null; studyMessage: StudyMessage; text: string } | null>(null);
   const celebrated = useRef(new Set<string>());
   const dismissChallengeAwards = useCallback(() => setChallengeAwards([]), []);
   const dismissAchievementAwards = useCallback(() => setAchievementAwards([]), []);
@@ -161,12 +173,12 @@ export function FocusTimer({
   const [
     subject,
     setSubject,
-  ] = useState("");
+  ] = useState(tasks.find(item => item.id === initialTask)?.subject_id ?? initialSubject ?? "");
 
   const [
     task,
     setTask,
-  ] = useState("");
+  ] = useState(initialTask ?? "");
 
   const [
     rest,
@@ -180,6 +192,20 @@ export function FocusTimer({
     useRef<FocusSession | null>(
       null,
     );
+
+  const processedIntent = useRef(`${initialTask ?? ""}:${initialSubject ?? ""}`);
+  useEffect(() => {
+    const intent = `${initialTask ?? ""}:${initialSubject ?? ""}`;
+    if (intent === processedIntent.current) return;
+    processedIntent.current = intent;
+    if (current.current && ["running", "paused"].includes(current.current.timer_state ?? "")) return;
+    const selected = tasks.find(item => item.id === initialTask && item.status !== "completed");
+    const timer = setTimeout(() => {
+      setTask(selected?.id ?? "");
+      setSubject(selected?.subject_id ?? initialSubject ?? "");
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [initialTask, initialSubject, tasks]);
 
   const busy =
     useRef(false);
@@ -208,6 +234,7 @@ export function FocusTimer({
         if (busy.current) {
           return;
         }
+        if (!navigator.onLine) { setError(true); return; }
 
         busy.current = true;
 
@@ -261,19 +288,24 @@ export function FocusTimer({
               ?.completed &&
             !current.current
               ?.completed;
+          if (result.construction !== undefined) window.dispatchEvent(new CustomEvent("focusly-construction-state", { detail: result.construction }));
+          if (result.cityPart) {
+            try { sessionStorage.setItem(PART_STORAGE_KEY, JSON.stringify(result.cityPart)); } catch { /* Optional celebration hint. */ }
+          }
           if (isNewCompletion(action, current.current, result.session) && result.session && !celebrated.current.has(result.session.id)) {
             const id = result.session.id;
             celebrated.current.add(id);
-            let message = 0;
+            const message = 0;
+            let text = studyMessageText(result.studyMessage ?? "session_completed", locale);
             let alreadySeen = false;
             try {
               const key = `focusly-completion:${userId}`;
-              const saved = JSON.parse(sessionStorage.getItem(key) ?? "null") as { id?: string; count?: number } | null;
+              const saved = JSON.parse(sessionStorage.getItem(key) ?? "null") as { id?: string; text?: string } | null;
               alreadySeen = saved?.id === id;
-              message = Number.isSafeInteger(saved?.count) ? Math.max(0, saved!.count!) % 4 : 0;
-              sessionStorage.setItem(key, JSON.stringify({ id, count: message + 1 }));
+              text = studyMessageText(result.studyMessage ?? "session_completed", locale, saved?.text);
+              sessionStorage.setItem(key, JSON.stringify({ id, text }));
             } catch { /* Storage is optional; the in-memory guard still applies. */ }
-            if (!alreadySeen) setCompletion({ id, message, xp: result.focusXp ?? null, growth: result.cityGrowth ?? null });
+            if (!alreadySeen) setCompletion({ id, message, xp: result.focusXp ?? null, growth: result.cityGrowth ?? null, part: result.cityPart ?? null, studyMessage: result.studyMessage ?? "session_completed", text });
           }
           if (result.challengeAwards?.length) setChallengeAwards(result.challengeAwards);
           if (result.achievementAwards?.length) setAchievementAwards(result.achievementAwards);
@@ -302,6 +334,8 @@ export function FocusTimer({
           );
 
           setLoaded(true);
+          window.dispatchEvent(new CustomEvent("focusly-focus-state", { detail: result.session?.timer_state ?? null }));
+          if (action !== "recover") announceStudyChange(!!newlyCompleted);
 
           if (
             action !==
@@ -332,7 +366,7 @@ export function FocusTimer({
           setPending(false);
         }
       },
-      [router, userId],
+      [router, userId, locale],
     );
 
   useEffect(() => {
@@ -361,6 +395,7 @@ export function FocusTimer({
       "focus",
       recover,
     );
+    window.addEventListener("online", recover);
 
     document.addEventListener(
       "visibilitychange",
@@ -394,6 +429,7 @@ export function FocusTimer({
         "focus",
         recover,
       );
+      window.removeEventListener("online", recover);
 
       document.removeEventListener(
         "visibilitychange",
@@ -516,13 +552,11 @@ export function FocusTimer({
     });
   }
 
-  const todayTasks =
+  const availableTasks =
     tasks.filter(
       (item) =>
         item.status !==
-          "completed" &&
-        item.task_date ===
-          progress.today,
+          "completed",
     );
 
   const immersive =
@@ -546,6 +580,7 @@ export function FocusTimer({
       <ChallengeRewardToast awards={challengeAwards} onDismiss={dismissChallengeAwards} />
       <AchievementRewardToast awards={achievementAwards} onDismiss={dismissAchievementAwards} />
       <CityGrowthToast growth={cityGrowth} onDismiss={dismissCityGrowth} suppressAnnouncement={completionAlreadyShowsCityGrowth(completion, cityGrowth)} />
+      {(!session || session.timer_state === "paused") && <ResumeNote rows={reflections} taskId={session?.task_id ?? (task || null)} subjectId={session?.subject_id ?? (subject || null)} />}
       <header
         className={
           styles.header
@@ -975,7 +1010,8 @@ export function FocusTimer({
 
                 {session.completed ? (
                   <>
-                    {completion?.id === session.id && <CompletionMoment key={session.id} locale={locale} message={completion.message} xp={completion.xp} growth={completion.growth} />}
+                    {completion?.id === session.id && <CompletionMoment key={session.id} locale={locale} message={completion.message} xp={completion.xp} growth={completion.growth} part={completion.part} studyMessage={completion.studyMessage} text={completion.text} />}
+                    <ReflectionEditor key={session.id} sessionId={session.id} />
                     <p
                       className={
                         styles.synced
@@ -1148,7 +1184,7 @@ export function FocusTimer({
                   }
                   task={
                     task
-                      ? todayTasks.find(
+                      ? availableTasks.find(
                           (item) =>
                             item.id ===
                             task,
@@ -1390,8 +1426,8 @@ export function FocusTimer({
                   <span>
                     {locale ===
                     "ar"
-                      ? "مهمة اليوم"
-                      : "Today's task"}
+                      ? "المهمة المرتبطة"
+                      : "Linked task"}
                   </span>
 
                   <select
@@ -1413,7 +1449,7 @@ export function FocusTimer({
                       {t.noTask}
                     </option>
 
-                    {todayTasks
+                    {availableTasks
                       .filter(
                         (
                           item,
@@ -1434,9 +1470,7 @@ export function FocusTimer({
                               item.id
                             }
                           >
-                            {
-                              item.title
-                            }
+                            {item.title} · {({ today: locale === "ar" ? "اليوم" : "Today", overdue: locale === "ar" ? "متأخرة" : "Overdue", upcoming: locale === "ar" ? "قادمة" : "Upcoming", completed: "" })[taskPeriod(item, progress.today, progress.zone)]}
                           </option>
                         ),
                       )}
@@ -1449,8 +1483,8 @@ export function FocusTimer({
                   >
                     {locale ===
                     "ar"
-                      ? "يظهر هنا فقط المهام غير المكتملة المحددة لليوم."
-                      : "Only unfinished tasks scheduled for today appear here."}
+                      ? "المهام غير المكتملة، مع توضيح اليوم والمتأخر والقادم. الجلسة لا تكمل المهمة تلقائيًا."
+                      : "Unfinished tasks labeled today, overdue or upcoming. A session does not complete the task automatically."}
                   </small>
                 </label>
 

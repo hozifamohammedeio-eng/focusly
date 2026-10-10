@@ -18,6 +18,12 @@ type Table<Row, RequiredInsert extends object> = {
 export type Database = {
   public: {
     Tables: {
+      study_reflections: Table<{ user_id: string; session_id: string; note: string; assessment: "understood" | "practice" | "revisit" | null; updated_at: string }, { user_id: string; session_id: string }>;
+      study_experience_preferences: Table<{ user_id: string; glass_opacity: number; background: "plain" | "gradient"; density: "compact" | "detailed"; response_length: "short" | "detailed"; motivation: "off" | "gentle"; proactive: boolean; updated_at: string }, { user_id: string }>;
+      city_construction_parts: Table<{ user_id: string; building_key: string; parts: number; legacy_parts: number }, { user_id: string; building_key: string }>;
+      city_construction_preferences: Table<{ user_id: string; building_key: string | null }, { user_id: string }>;
+      city_construction_targets: Table<{ user_id: string; session_id: string; building_key: string | null }, { user_id: string; session_id: string }>;
+      city_construction_awards: Table<{ user_id: string; session_id: string; reward_event_id: string; building_key: string; part: number; created_at: string }, { user_id: string; session_id: string; reward_event_id: string; building_key: string; part: number }>;
       challenge_catalog: Table<{
         key: string; kind: "daily" | "weekly";
         metric: "focus_minutes" | "completed_tasks" | "studied_subjects";
@@ -234,6 +240,8 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      get_city_construction: { Args: Record<string, never>; Returns: Json };
+      select_city_construction_target: { Args: { p_key: string }; Returns: undefined };
       claim_due_study_reminders: { Args: Record<string, never>; Returns: Database["public"]["Tables"]["study_reminders"]["Row"][] };
       apply_companion_day_plan: { Args: { p_request_id: string; p_blocks: Json }; Returns: Json };
       save_ai_weekly_plan: {

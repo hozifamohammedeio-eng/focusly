@@ -20,7 +20,7 @@ export const planningData = cache(async (view: "all" | "subjects" | "tasks" | "p
     : view === "calendar" ? dateAdd(from, 41) : from;
   const [subjects, tasks, blocks] = await Promise.all([
     ownedRows("subjects"),
-    view === "subjects" ? Promise.resolve([]) : ownedTasks(from, to),
+    view === "subjects" ? Promise.resolve([]) : view === "focus" ? ownedRows("tasks") : ownedTasks(from, to),
     view === "subjects" || view === "tasks" || view === "focus" ? Promise.resolve([]) : ownedRows("study_blocks"),
   ]);
   return {

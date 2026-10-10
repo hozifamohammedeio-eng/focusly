@@ -6965,3 +6965,30 @@ li:last-child {
 
 /* Keep modal form text readable over the page in both themes. */
 .focusly-dialog { background: var(--surface) !important; }
+
+/* Account-scoped study preferences: bounded surfaces, never timer geometry. */
+:root { --study-glass-opacity: 94%; --study-panel-radius: 20px; }
+.study-shell { --focusly-user-glass-opacity: var(--study-glass-opacity); }
+html[data-study-background="gradient"] .study-shell {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 5%, var(--background)), var(--background) 65%);
+}
+.study-shell .study-reflection,
+.study-shell .surface:not(.card-accent):not(.goal-card),
+.study-shell .study-sidebar {
+  background-color: color-mix(in srgb, var(--surface) var(--study-glass-opacity), transparent);
+}
+.study-shell .study-reflection,
+.study-shell .focusly-dialog { background: color-mix(in srgb, var(--surface) var(--study-glass-opacity), transparent) !important; }
+.study-reflection { min-width: 0; text-align: start; overflow-wrap: anywhere; }
+.study-reflection textarea { width: 100%; min-width: 0; resize: vertical; line-height: 1.65; }
+.study-shell details > summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
+.study-shell :where(button, a, summary, input, select, textarea):focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 3px;
+}
+html[data-study-density="compact"] .study-reflection { padding: 14px; }
+html[data-study-density="compact"] .study-main > .page-heading { margin-bottom: 16px; }
+html[data-study-density="compact"] .study-shell .task-row { padding-block: 10px; }
+.study-shell .focusly-dialog { max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; border-radius: var(--study-panel-radius); }
+@media (prefers-reduced-motion: reduce) {
+  .study-shell *, .study-shell *::before, .study-shell *::after { scroll-behavior: auto !important; }
+}

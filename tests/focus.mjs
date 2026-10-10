@@ -3,6 +3,7 @@ import fs from "node:fs";
 import ts from "typescript";
 import assert from "node:assert/strict";
 import { confirmedFocusXp, isNewCompletion, completionAlreadyShowsCityGrowth, completionMessages } from "../src/features/focus/completion.ts";
+import { constructionState } from "../src/features/city/construction.ts";
 
 test("one trusted City reward uses the completion announcement without hiding other rewards", () => {
   const growth = { eventId: "city-event", source: "direct", buildings: [{ key: "focus_tower", level: 1 }] };
@@ -67,6 +68,7 @@ test("Focus claim evaluates achievements only for a new trusted reward", async (
   try {
     new Function("require", "exports", code)((name) => {
       if (name === "./completion") return { confirmedFocusXp };
+      if (name === "@/features/city/construction") return { constructionState };
       if (name === "next/cache") return { revalidatePath: () => {} };
       if (name === "@/lib/supabase/server") return { createClient: async () => ({
         auth: { getUser: async () => ({ data: { user: { id: "owner" } } }) },
@@ -86,13 +88,13 @@ test("Focus claim evaluates achievements only for a new trusted reward", async (
     }, exports);
     const form = new FormData(); form.set("action", "finish");
     const first = await exports.focusAction(form);
-    assert.deepEqual(calls, ["focus_transition", "claim_focus_progression_reward"]);
+    assert.deepEqual(calls, ["focus_transition", "claim_focus_progression_reward", "get_city_construction"]);
     assert.equal(first.challengeAwards.length, 1);
     assert.equal(first.focusXp, 20);
     assert.equal(first.achievementAwards.length, 1);
     awarded = false;
     const replay = await exports.focusAction(form);
-    assert.deepEqual(calls, ["focus_transition", "claim_focus_progression_reward", "focus_transition", "claim_focus_progression_reward"]);
+    assert.deepEqual(calls, ["focus_transition", "claim_focus_progression_reward", "get_city_construction", "focus_transition", "claim_focus_progression_reward", "get_city_construction"]);
     assert.deepEqual(replay.challengeAwards, []);
     assert.equal(replay.focusXp, null);
     assert.deepEqual(replay.achievementAwards, []);

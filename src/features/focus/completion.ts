@@ -1,5 +1,6 @@
 import type { FocusSession } from "./logic.ts";
 import type { CityGrowth } from "@/features/city/receipt";
+import { studyMessages } from "../study-continuity/motivation.ts";
 
 export function completionAlreadyShowsCityGrowth(completion: { growth: CityGrowth | null } | null, growth: CityGrowth | null) {
   return growth !== null && completion?.growth?.eventId === growth.eventId;
@@ -19,7 +20,5 @@ export function confirmedFocusXp(value: unknown): number | null {
   return typeof xp === "number" && Number.isSafeInteger(xp) && xp > 0 ? xp : null;
 }
 
-export const completionMessages = {
-  en: ["Nicely done. Take a well-earned break.", "Another session counted. Time to recharge.", "Small steps add up. Enjoy a little rest.", "One more step toward your goal. Breathe and reset."],
-  ar: ["خلصتها 👏 شغل جميل. خد بريك تستاهله.", "جلسة كمان اتحسبت ليك ✨ وقت الراحة.", "تقدم صغير النهارده بيعمل فرق كبير بعدين. ريّح شوية.", "خطوة جديدة ناحية هدفك ✅ خد نفسك وارتاح."],
-} as const;
+// Retained for existing imports; live copy is selected by confirmed context, not by a counter.
+export const completionMessages = { en: Object.values(studyMessages.en), ar: Object.values(studyMessages.ar) };

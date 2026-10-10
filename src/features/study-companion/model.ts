@@ -1,11 +1,12 @@
 import { dateAdd, dayInZone, localParts, toInstant, validDate, validZone } from "@/features/planning/logic";
+import { compareStudyTasks } from "@/features/planning/task-context";
 
 export type Locale = "ar" | "en";
 export type Mood = "neutral" | "happy" | "thinking" | "reminder" | "celebrating";
 export type CompanionPreference = { companion_name: string; enabled: boolean; auto_greeting_enabled: boolean };
-export type CompanionTask = { id: string; title: string; subjectId: string | null; subjectName: string | null; day: string; priority: "low" | "medium" | "high"; estimatedMinutes: number | null };
+export type CompanionTask = { id: string; title: string; subjectId: string | null; subjectName: string | null; day: string; priority: "low" | "medium" | "high"; estimatedMinutes: number | null; status?: "todo" | "in_progress"; dueAt?: string | null };
 export type CompanionBlock = { startsAt: string; endsAt: string; title: string };
-export type CompanionContext = { today: string; zone: string; now: string; goalMinutes: number; studiedMinutes: number | null; tasks: CompanionTask[]; blocks: CompanionBlock[]; upcoming: CompanionBlock | null };
+export type CompanionContext = { today: string; zone: string; now: string; goalMinutes: number; studiedMinutes: number | null; tasks: CompanionTask[]; blocks: CompanionBlock[]; upcoming: CompanionBlock | null; activeFocus?: boolean };
 export type DayBlock = { taskId: string; title: string; startsAt: string; endsAt: string };
 export type DayPlan = { blocks: DayBlock[]; day: string; zone: string; requestId: string };
 export type ReminderProposal = { title: string; day: string; time: string; remindAt: string; zone: string; requestId: string };
@@ -41,11 +42,7 @@ export function reminderFromLocal(title: string, day: string, time: string, zone
 }
 
 export function rankedTasks(context: CompanionContext): CompanionTask[] {
-  return [...context.tasks].sort((a, b) =>
-    Number(a.day > context.today) - Number(b.day > context.today) ||
-    a.day.localeCompare(b.day) ||
-    ({ high: 0, medium: 1, low: 2 }[a.priority] - { high: 0, medium: 1, low: 2 }[b.priority]) ||
-    a.title.localeCompare(b.title));
+  return [...context.tasks].sort((a, b) => compareStudyTasks(a, b, context.today));
 }
 
 export function makeDayPlan(context: CompanionContext, availableMinutes: number, requestId: string): DayPlan | null {

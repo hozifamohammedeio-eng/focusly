@@ -7,8 +7,8 @@ import { challengeViews, type ChallengeView } from "@/features/challenges/overvi
 import { getAchievements } from "@/features/progression/data";
 import { achievementViews, almostThere, type AchievementView } from "@/features/progression/achievement-view";
 import { getCityDashboardProgress } from "@/features/city/data";
-import { ownedRows, ownedTasks } from "@/features/planning/rows";
-import { dateAdd, dayInZone, weekStart, type Subject, type Task } from "@/features/planning/logic";
+import { ownedRows } from "@/features/planning/rows";
+import { dayInZone, weekStart, type Subject, type Task } from "@/features/planning/logic";
 
 export type DashboardData = {
   name: string;
@@ -34,7 +34,7 @@ export async function dashboardData(): Promise<DashboardData> {
   const first = weekStart(today);
   const [focus, tasks, subjects, challenges, achievements, city, activeFocus] = await Promise.allSettled([
     getFocusProgress(),
-    ownedTasks(first, dateAdd(first, 6)),
+    ownedRows("tasks"),
     ownedRows("subjects"),
     getChallenges(),
     getAchievements(),

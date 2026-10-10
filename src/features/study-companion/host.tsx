@@ -8,18 +8,21 @@ import { CompanionAvatar } from "./avatar";
 import { companionCopy } from "./copy";
 import type { CompanionPreference } from "./model";
 import styles from "./companion.module.css";
+import { useExperience } from "@/features/study-continuity/experience-provider";
 
 const CompanionPanel = lazy(() => import("./panel"));
 type Boot = { owner: string; preference: CompanionPreference | null };
 
-export function CompanionHost() {
+export function CompanionHost({ zone }: { zone: string }) {
   const { locale } = useLocale();
+  const { value: preferences } = useExperience();
   const [boot, setBoot] = useState<Boot | null>(null);
   const [open, setOpen] = useState(false);
   const [greeting, setGreeting] = useState<string | null>(null);
   const [notice, setNotice] = useState<string[]>([]);
   const [selection, setSelection] = useState<{ id: string; title: string; day: string } | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const focusActive = useRef(true);
 
   useEffect(() => {
     const onSelection = (event: Event) => {
@@ -33,33 +36,45 @@ export function CompanionHost() {
 
   useEffect(() => {
     let active = true;
+    let generation = 0;
     async function load() {
+      const request = ++generation;
       const result = await companionBootstrap();
-      if (!active || !result.ok) return; // Migration may not yet be deployed; never break the app shell.
+      if (!active || request !== generation) return;
+      if (!result.ok) { focusActive.current = true; setBoot(null); return; } // Unknown focus state must suppress proactive messages.
       const { owner, preference } = result.value;
       setBoot(result.value);
       let greeted = false;
       try { greeted = sessionStorage.getItem(`focusly-companion-greeted:${owner}`) === "1"; } catch { /* optional storage */ }
-      if (!shouldAutoOpen(!!preference, preference?.enabled ?? true, preference?.auto_greeting_enabled ?? true, greeted)) return;
-      if (!preference) { setOpen(true); return; }
       const context = await companionContext();
-      if (!active || !context.ok) return;
+      if (!active || request !== generation) return;
+      if (!context.ok) { focusActive.current = true; return; }
+      focusActive.current = context.value.activeFocus ?? true;
+      if (!preferences.proactive || preferences.motivation === "off" || !shouldAutoOpen(!!preference, preference?.enabled ?? true, preference?.auto_greeting_enabled ?? true, greeted)) return;
+      if (focusActive.current) return;
+      if (!preference) { setOpen(true); return; }
       setGreeting(automaticGreeting(context.value, locale));
       setOpen(true);
       try { sessionStorage.setItem(`focusly-companion-greeted:${owner}`, "1"); } catch { /* optional storage */ }
     }
     void load();
     const reload = () => { void load(); };
+    const focus = (event: Event) => { generation++; focusActive.current = ["running", "paused"].includes(String((event as CustomEvent).detail)); };
     window.addEventListener("focusly-companion-settings", reload);
-    return () => { active = false; window.removeEventListener("focusly-companion-settings", reload); };
-  }, [locale]);
+    window.addEventListener("focusly-context-refresh", reload);
+    window.addEventListener("focusly-focus-state", focus);
+    return () => { active = false; window.removeEventListener("focusly-companion-settings", reload);
+      window.removeEventListener("focusly-context-refresh", reload); window.removeEventListener("focusly-focus-state", focus);
+    };
+  }, [locale, preferences.proactive, preferences.motivation]);
 
   useEffect(() => {
-    if (!boot?.preference?.enabled) return;
+    if (!boot?.preference?.enabled || !preferences.proactive) return;
     let active = true;
     const poll = async () => {
+      if (focusActive.current || document.visibilityState !== "visible") return;
       const result = await dueStudyReminders();
-      if (!active || !result.ok || !result.value.length) return;
+      if (!active || focusActive.current || document.visibilityState !== "visible" || !result.ok || !result.value.length) return;
       const messages = result.value.map(item => companionCopy[locale].reminderDue(item.title));
       setNotice(previous => [...previous, ...messages].slice(-10));
       if (typeof Notification !== "undefined" && Notification.permission === "granted") {
@@ -71,7 +86,7 @@ export function CompanionHost() {
     void poll();
     const timer = window.setInterval(() => void poll(), 60_000);
     return () => { active = false; window.clearInterval(timer); };
-  }, [boot?.owner, boot?.preference?.enabled, locale]);
+  }, [boot?.owner, boot?.preference?.enabled, locale, preferences.proactive]);
 
   if (!boot || boot.preference?.enabled === false) return null;
   const name = boot.preference?.companion_name ?? null;
@@ -84,7 +99,7 @@ export function CompanionHost() {
       <ul className="grid gap-1">{notice.map((message, index) => <li key={index} dir="auto">{message}</li>)}</ul>
       <button type="button" className="mt-2 underline" onClick={() => setNotice([])} aria-label={locale === "ar" ? "إغلاق التذكيرات" : "Dismiss reminders"}>×</button>
     </div>}
-    {open && <Suspense fallback={null}><CompanionPanel name={name} greeting={greeting} onClose={close} selection={selection}
+    {open && <Suspense fallback={null}><CompanionPanel key={boot.owner} zone={zone} name={name} greeting={greeting} onClose={close} selection={selection}
       onNamed={next => {
         try { sessionStorage.setItem(`focusly-companion-greeted:${boot.owner}`, "1"); } catch { /* optional storage */ }
         setBoot({ ...boot, preference: { companion_name: next, enabled: true, auto_greeting_enabled: true } });

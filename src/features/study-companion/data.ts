@@ -3,6 +3,7 @@ import { getStudent } from "@/features/auth/session";
 import { dateAdd, dayInZone, occurrences, toInstant, validZone } from "@/features/planning/logic";
 import type { Progress } from "@/features/focus/logic";
 import type { CompanionContext, CompanionPreference, CompanionTask } from "./model";
+import { ownedRows } from "@/features/planning/rows";
 
 export async function companionStudent() {
   const student = await getStudent();
@@ -29,10 +30,8 @@ export async function ownedContext(): Promise<CompanionContext | null> {
   const today = dayInZone(now, zone);
   const tomorrow = dateAdd(today, 1);
   const start = toInstant(today, "00:00", zone) ?? new Date(Date.parse(now) - 86400000).toISOString();
-  const [tasks, subjects, oneOff, repeat, schedule, progress] = await Promise.all([
-    student.client.from("tasks").select("id,title,subject_id,priority,task_date,estimated_minutes")
-      .eq("user_id", owner).neq("status", "completed").lte("task_date", tomorrow)
-      .order("task_date").order("created_at").limit(40),
+  const [tasks, subjects, oneOff, repeat, schedule, progress, activeFocus] = await Promise.all([
+    ownedRows("tasks"),
     student.client.from("subjects").select("id,name").eq("user_id", owner).is("archived_at", null).limit(80),
     student.client.from("study_blocks").select("*").eq("user_id", owner).eq("repeat_weekly", false)
       .gte("ends_at", start).lte("starts_at", new Date(Date.parse(now) + 2 * 86400000).toISOString()).limit(100),
@@ -40,13 +39,16 @@ export async function ownedContext(): Promise<CompanionContext | null> {
     student.client.from("study_schedule_items").select("title,weekday,local_time,time_zone")
       .eq("user_id", owner).eq("enabled", true).limit(60),
     student.client.rpc("focus_progress"),
+    student.client.from("focus_sessions").select("id").eq("user_id", owner).in("timer_state", ["running", "paused"]).limit(1),
   ]);
-  if (tasks.error || subjects.error || oneOff.error || repeat.error || schedule.error) throw new Error("Companion context unavailable");
+  if (subjects.error || oneOff.error || repeat.error || schedule.error) throw new Error("Companion context unavailable");
   const names = new Map(subjects.data.map(subject => [subject.id, subject.name]));
-  const ownedTasks: CompanionTask[] = tasks.data.map(task => ({
+  const ownedTasks: CompanionTask[] = tasks.filter(task => task.status !== "completed" && task.task_date <= tomorrow).map(task => ({
     id: task.id, title: task.title, subjectId: task.subject_id,
     subjectName: task.subject_id ? names.get(task.subject_id) ?? null : null,
     day: task.task_date, priority: task.priority, estimatedMinutes: task.estimated_minutes,
+    status: task.status === "in_progress" ? "in_progress" : "todo",
+    dueAt: task.due_at,
   }));
   const blocks = occurrences([...oneOff.data, ...repeat.data], today, today, zone)
     .map(event => ({ startsAt: event.starts, endsAt: event.ends, title: event.block.title }));
@@ -63,5 +65,6 @@ export async function ownedContext(): Promise<CompanionContext | null> {
   const studiedMinutes = value?.today === today
     ? Math.floor((value.days.find(day => day.day === today)?.seconds ?? 0) / 60) : null;
   return { now, today, zone, goalMinutes: student.profile.daily_goal_minutes ?? 120,
-    studiedMinutes, tasks: ownedTasks, blocks: [...blocks, ...upcomingSchedule], upcoming };
+    studiedMinutes, tasks: ownedTasks, blocks: [...blocks, ...upcomingSchedule], upcoming,
+    activeFocus: activeFocus.error ? true : activeFocus.data.length > 0 };
 }

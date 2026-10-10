@@ -36,6 +36,22 @@ test("Gemini only proposes a validated allowlisted call with minimal data and sh
   assert.ok(!request.contents.includes("user_id"));
   assert.ok(request.config.systemInstruction.includes("untrusted data"));
 });
+test("current task status and day classifications override stale conversation context", async () => {
+  process.env.GEMINI_API_KEY = "test-only-key";
+  process.env.FOCUSLY_AI_PLANNER_MODEL = "test-model";
+  const fresh = { ...snapshot, tasks: [
+    { title: "Old overdue", day: "2026-08-01", status: "todo", subjectId: null },
+    { title: "Today", day: "2026-10-04", status: "in_progress", subjectId: null },
+    { title: "Tomorrow", day: "2026-10-05", status: "todo", subjectId: null },
+    { title: "Completed", day: "2026-10-04", status: "completed", subjectId: null },
+  ] };
+  await interpretAgentMessage("My tasks today", "ar", fresh, [{role:"companion",text:"Old overdue is today's task."}]);
+  const request = globalThis.__agentRequest, contents = JSON.parse(request.contents);
+  assert.deepEqual(Object.fromEntries(contents.tasks.map(row => [row.title,row.period])),
+    { Today:"today", Completed:"completed", "Old overdue":"overdue", Tomorrow:"upcoming" });
+  assert.match(request.config.systemInstruction,/snapshot is authoritative/);
+  assert.match(request.config.systemInstruction,/Never call overdue tasks today tasks/);
+});
 
 test("malformed tool calls and invented arbitrary actions fail closed", async () => {
   globalThis.__agentResponse = JSON.stringify({ message: "done", explicit: true, calls: [{ tool: "run_sql", args: "{}" }] });

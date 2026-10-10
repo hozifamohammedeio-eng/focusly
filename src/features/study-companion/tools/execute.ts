@@ -14,6 +14,8 @@ import { blockMatch, refFor, reminderMatch, subjectMatch, taskMatch, type AgentR
 import { dayEvents, type AgentSnapshot, type Student } from "./snapshot";
 import type { AgentUndo } from "./memory";
 import { companionTone } from "../tone";
+import { studyMessages } from "@/features/study-continuity/motivation";
+import { taskDayPeriod } from "@/features/planning/task-context";
 
 export type AgentCard = { kind: "task" | "block" | "reminder"; title: string; detail: string };
 export type AgentChoice = { ref: AgentRef; label: string };
@@ -107,8 +109,9 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         const day = a.day ? dayValue(a.day, snapshot, locale) : null; if (day && isError(day)) return day;
         const rows = snapshot.tasks.filter(task => (!day || task.day === day) &&
           (!a.query || task.title.toLocaleLowerCase().includes(a.query.toLocaleLowerCase()))).slice(0, 8);
-        return okay(rows.length ? rows.map(task => `${task.title} (${task.day}, ${task.status})`).join("; ") : "No matching tasks.",
-          rows.length ? rows.map(task => `${task.title} (${task.day})`).join("؛ ") : "مفيش مهام مطابقة.");
+          const label = { today: "اليوم", overdue: "متأخرة", upcoming: "قادمة", completed: "مكتملة" };
+          return okay(rows.length ? rows.map(task => `${task.title} (${task.day}, ${taskDayPeriod(task.day, task.status, snapshot.today)})`).join("; ") : "No matching tasks.",
+            rows.length ? rows.map(task => `${task.title} (${task.day}، ${label[taskDayPeriod(task.day, task.status, snapshot.today)]})`).join("؛ ") : "مفيش مهام مطابقة.");
       }
       case "list_subjects": {
         const names = snapshot.subjects.filter(subject => !subject.archived).map(subject => subject.name).slice(0, 20);
@@ -217,8 +220,8 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
           if (completed && task.status === "completed" || !completed && task.status !== "completed")
             return okay(`That task is already ${completed ? "complete" : "open"}.`, `المهمة ${completed ? "مكتملة" : "لسه مفتوحة"} بالفعل.`, refFor("task", task));
           const result = await mutate(form({ entity: "tasks", action: "complete", id: task.id, completed: String(completed) }));
-          return confirmMutation(result, locale) ?? okay(completed ? `Nice, ${task.title} is done 👏` : `${task.title} is back on your list.`,
-            completed ? `عاش، خلصت «${task.title}» 👏` : `رجّعت «${task.title}» للمهام.`, refFor("task", task));
+            return confirmMutation(result, locale) ?? okay(completed ? `${task.title}: ${studyMessages.en.task_completed}` : `${task.title} is back on your list.`,
+              completed ? `«${task.title}»: ${studyMessages.ar.task_completed}` : `رجّعت «${task.title}» للمهام.`, refFor("task", task));
         }
         const day = dayValue(a.day ?? task.day, snapshot, locale); if (isError(day)) return day;
         const time = a.time ? timeValue(a.time, locale) : task.dueAt ? localParts(task.dueAt, snapshot.zone).time : null;
