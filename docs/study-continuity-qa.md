@@ -358,3 +358,16 @@ running yet.
 Live review links: http://127.0.0.1:3000/login and http://127.0.0.1:3000/qa.
 The local server is left running. Browser-visible demo interaction is for manual
 review; native browser tooling remains blocked as recorded above.
+## QA preview layout correction — 2026-10-12
+
+The preview incorrectly used `study-shell` (the desktop two-column application grid) as a main containing separate banner, controls, navigation and page children. CSS places those children into the sidebar/content tracks and stretches grid rows; the flex toolbar inherited the stretched row. This also forced dashboard text into the narrow sidebar track. The real application shell already uses an aside and one content container; it does not have this structural mistake.
+
+The preview now follows that same structure and reuses liquid-navigation CSS, the real Button, DashboardExperience, FocusDial and read-only ConstructionCity. The notice is a compact localized paragraph in the topbar. Other views share one study-main container, while Dashboard retains its own main. Mobile navigation wraps below the topbar. No global CSS overrides, timer changes, backend actions, migrations or production changes were made.
+
+Evidence: /qa and both referenced stylesheet resources returned HTTP 200 locally. 34 focused rendering/domain/access tests passed (including EN/AR × light/dark preview frame tests). These are structural/rendering tests, NOT browser visual verification or computed-style measurements.
+
+Browser initialization still fails with `failed to write kernel assets: The system cannot find the path specified. (os error 3)`. Therefore desktop/mobile visuals, actual computed styles, overflow and interactive layout remain unverified in a real browser.
+
+Manual review: open http://127.0.0.1:3000/qa; check desktop and 390px viewport in English and Arabic, light and dark. Switch all preview tabs; ensure topbar controls remain content-sized, dashboard uses the full content track, text does not overlap and mobile navigation wraps without horizontal scrolling. Focus and City remain illustrative/read-only; this preview does not prove authenticated data flows.
+
+Final automated checks for this correction: TypeScript, ESLint, production build and git diff --check passed. The build used explicit empty Supabase/Gemini process variables. The dev server remained responsive at /qa and /login after the build. Real browser visual verification remains pending as stated above.

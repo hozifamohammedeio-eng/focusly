@@ -1,0 +1,6 @@
+.toolbar { flex-wrap: wrap; }
+.notice { flex: 1 1 16rem; min-width: 0; font-size: .8rem; line-height: 1.6; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.backLink { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
+.mobileNavigation { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: 1rem 1.25rem; }
+@media (min-width: 1024px) { .mobileNavigation { display: none; } }
