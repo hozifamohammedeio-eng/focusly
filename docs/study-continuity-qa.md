@@ -200,3 +200,112 @@ create no reward. Do not infer completion or readiness from a successful build.
 
 No hosted Supabase schema/data/Auth settings, Vercel environment, deployment,
 Git push or merge was changed. No new dependency was installed for Living City.
+## Local server and isolated-stack preparation — 2026-10-12
+
+Starting source HEAD: `f3ab598def19acc15e3c74e52b98b48a15c6fc99`;
+branch `focusly-city-3d`, initially clean. Application behavior was not changed.
+
+### Actually running now
+
+Next dev is listening on **http://127.0.0.1:3000**. GET `/`, `/login`, `/signup`
+returned HTTP 200. `/app/focus` returned a streamed HTTP 200 containing a
+`NEXT_REDIRECT`/login instruction, not authenticated content. This is not a
+successful authenticated smoke test. The process is left running.
+
+Process-only Supabase URL/key overrides are explicitly empty. Gemini and
+privileged credentials/rewards are disabled in this preview. The original
+`.env.local` was not edited or copied. Auth, onboarding, private data, Focus
+persistence/recovery, reward/part approval, notes, story and AI generation cannot
+be tested in this unconfigured server. Landing/login/signup UI is accessible.
+
+### Prepared, not applied
+
+`scripts/prepare-local-qa.mjs all` prepared 26 byte-verified SQL migrations,
+including `20261010104312_living_city_memory.sql`, local confirmation/recovery
+email templates and two existing security reconciliation patches in:
+`../work-cache/living-city-qa`. API/DB/Studio/Mail ports: 55321/55322/55323/55324.
+No linked metadata, env files or credentials were copied. A SHA-256 manifest
+records every source migration and the post-migration patches. The legacy
+preserve-schema script is deliberately NOT copied or run on a fresh database.
+
+`baseline` prepared 23 prior migrations separately in
+`../work-cache/living-city-upgrade-qa`, using ports 56321/56322/56323/56324.
+The `upgrade` mode later adds the three new reviewed migrations to that same
+baseline directory without deleting or rewriting existing files/data.
+
+Docker/Podman remain absent. `supabase status` in the isolated directory confirms
+`linked_project:null` and fails with `docker: command not found (podman also not
+found)`. No database was started; no migration was applied. No disposable Auth
+account or user data exists yet. Real Auth/REST, independent-connection races
+and the signed-in journey are BLOCKED, not passed. PGlite results remain separate.
+
+### Shortest way to unblock the full stack
+
+Install/start Docker Desktop with its supported Windows backend, then run the
+existing CLI against ONLY the prepared directory. Allow adequate image/data
+storage; C had roughly 1.8 GB free, while D has substantially more space.
+Do not link, reset, push, or use any hosted URL/key. Commands below have NOT run:
+
+```powershell
+$qaCli = (Resolve-Path '..\work-cache\npm\_npx\b96a6bd565c470ce\node_modules\@supabase\cli-windows-x64\bin\supabase.exe').Path
+$qaDir = (Resolve-Path '..\work-cache\living-city-qa').Path
+& $qaCli --workdir $qaDir start
+& $qaCli --workdir $qaDir db query --local --file (Join-Path $qaDir 'supabase\reconciliation\20261002101000_secure_push_subscription_claim.sql')
+& $qaCli --workdir $qaDir db query --local --file (Join-Path $qaDir 'supabase\reconciliation\20261002102000_validate_push_endpoint.sql')
+```
+
+Start applies the full migration chain to this new local project. Keep email
+confirmation enabled. In local Studio/Mailpit use a disposable address such as
+`focusly.qa+unique@example.com`, a strong password entered privately, and normal
+email/password signup + local confirmation. Do not use a production account.
+Set process-only `LOCAL_SUPABASE_URL=http://127.0.0.1:55321` and the actual local
+`LOCAL_SUPABASE_PUBLISHABLE_KEY` (obtain privately from the local stack). Stop
+ONLY this QA preview, then run `node scripts/run-local-qa.mjs`. The launcher
+rejects hosted URLs, unexpected ports and Admin keys, verifies local Auth health,
+and prevents `.env.local` fallback. AI remains disabled intentionally.
+
+To verify a real upgrade instead of only a fresh DB, start the already prepared
+baseline directory first, create confirmed local account + tasks/subject/planner
+and a genuine completed/rewarded session, and record balances/rows. Then run:
+
+```powershell
+node scripts/prepare-local-qa.mjs upgrade
+$qaDir = (Resolve-Path '..\work-cache\living-city-upgrade-qa').Path
+& $qaCli --workdir $qaDir migration up --local
+```
+
+Apply the two copied security patches once on that isolated baseline as above;
+verify existing rows/balances and new part/story tables through local SQL/REST.
+Use local API port 56321 for the app in this upgrade scenario. Do not start both
+projects unnecessarily and do not erase/reset the seeded baseline.
+
+### Manual desktop/phone checklist after backend is ready
+
+1. Sign up/confirm/login locally; finish onboarding in Cairo timezone. Create
+   yesterday/today/tomorrow tasks and one long mixed Arabic/English title.
+2. Select task + building in Focus; run Open Study for >=60 real seconds.
+   Pause/resume; reload while active and paused; confirm canonical recovery.
+3. Finish; wait for a trusted receipt. Save note + practice/revisit assessment.
+   Open City story; sign out/in and verify notes, parts and captured task title.
+4. Open a second independent authenticated tab/connection; retry the SAME receipt.
+   Local SQL/REST must show one reward, one part, one contribution. Read/story
+   calls must create nothing. Actual network connections, not PGlite, are required.
+5. Enable browser DevTools Offline, then reconnect/reload/retry. Never treat an
+   unconfirmed ghost as permanent. Check cancel, missing WebGL, static/hidden
+   preview and reduced-motion preference.
+6. English/Arabic, Light/Dark, desktop + 390px emulator: keyboard Tab/Enter/Space,
+   visible focus, navigation/dialogs, long text and no horizontal overflow.
+   A physical phone needs USB localhost port forwarding for both port 3000 and
+   the chosen local API port; no LAN exposure or auth-security relaxation is
+   configured by this task. Test actual Cairo midnight/day separation as well.
+
+The supported Computer Use initializer failed again:
+`failed to write kernel assets: The system cannot find the path specified.
+(os error 3)`. No interactive browser result is claimed.
+
+Validation for the new infrastructure: three QA-environment guard tests passed;
+preparation reruns were idempotent and existing files were byte-checked. Existing
+application validation at `f3ab598` (261 tests, 1028 PGlite assertions and build)
+was reused because no application source or migrations changed. New helper
+scripts are not product features. No production write, hosted migration, Auth
+setting change, push, merge or deployment occurred.
