@@ -33,6 +33,7 @@ export type ConstructionState = {
   pending: string | null;
   active: { sessionId: string; key: BuildingKey | null } | null;
   activity: ConstructionAward[];
+  recent?: { sessionId: string; key: BuildingKey | null } | null;
 };
 export function isBuildingKey(value: unknown): value is BuildingKey {
   return typeof value === "string" && CONSTRUCTION_KEYS.includes(value as BuildingKey);
@@ -50,6 +51,7 @@ export function constructionState(value: unknown): ConstructionState | null {
   if (v.target !== null && !isBuildingKey(v.target)) return null;
   if (v.pending !== null && typeof v.pending !== "string") return null;
   if (v.active !== null && (!v.active || typeof v.active !== "object" || typeof v.active.sessionId !== "string" || (v.active.key !== null && !isBuildingKey(v.active.key)))) return null;
+  if (v.recent !== undefined && v.recent !== null && (typeof v.recent.sessionId !== "string" || (v.recent.key !== null && !isBuildingKey(v.recent.key)))) return null;
   if (!Array.isArray(v.activity) || v.activity.some(a => !constructionAward(a))) return null;
   return v as ConstructionState;
 }

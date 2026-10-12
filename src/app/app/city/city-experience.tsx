@@ -23,7 +23,7 @@ function Status({ building, overview, locale }: { building: CityBuilding; overvi
   return <span className={`${styles.status} ${styles[view.state]}`}>{label}</span>;
 }
 
-export function CityExperience({ overview, focusProgress = null, dailyGoal = null, construction = null, saveTarget = async () => ({ ok: false }) }: { overview: CityOverview | null; focusProgress?: Progress | null; dailyGoal?: number | null; construction?: ConstructionState | null; saveTarget?: (key: string) => Promise<{ ok: boolean }> }) {
+export function CityExperience({ timezone = "UTC", overview, focusProgress = null, dailyGoal = null, construction = null, saveTarget = async () => ({ ok: false }) }: { timezone?: string; overview: CityOverview | null; focusProgress?: Progress | null; dailyGoal?: number | null; construction?: ConstructionState | null; saveTarget?: (key: string) => Promise<{ ok: boolean }> }) {
   const { locale } = useLocale();
   const t = cityCopy[locale];
   const ar = locale === "ar";
@@ -91,7 +91,7 @@ export function CityExperience({ overview, focusProgress = null, dailyGoal = nul
       </section>
     </div>
 
-    {construction ? <ConstructionCity state={construction} selected={selectedKey} onSelect={setSelectedKey} saveTarget={saveTarget} locale={locale} /> : papercut
+    {construction ? <ConstructionCity timezone={timezone} state={construction} selected={selectedKey} onSelect={setSelectedKey} saveTarget={saveTarget} locale={locale} /> : papercut
       ? <PapercutCity key={`${papercut.level}:${towerFrom ?? "steady"}`} scene={papercut} locale={locale} fromLevel={towerFrom} onSelect={() => setSelectedKey("focus_tower")} />
       : <div className={styles.unavailable} role="status">{ar ? "مش قادرين نعرض مشهد برج التركيز دلوقتي. تفاصيل المدينة موجودة تحت." : "The Focus Tower scene is unavailable right now. Your City details remain below."}</div>}
 

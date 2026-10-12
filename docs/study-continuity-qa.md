@@ -6,9 +6,9 @@ Branch: `focusly-city-3d`. No hosted database or deployment was touched.
 
 `tests/database.mjs` uses ephemeral PGlite PostgreSQL with minimal `auth.users`
 and `auth.uid()` platform fixtures. Every SQL migration in `supabase/migrations`
-is executed. Four migrations are deferred to upgrade fixtures rather than
+is executed. Five migrations are deferred to upgrade fixtures rather than
 omitted: immediate achievement evaluation, secure focus writes, construction
-City, and study continuity. Two existing reconciliation scripts also run.
+City, study continuity and Living City memory. Two existing reconciliation scripts also run.
 This is not a Supabase Auth, REST, browser, persistent database, or independent
 multi-connection test.
 
@@ -43,7 +43,7 @@ not prove simultaneous transactions over separate PostgreSQL connections.
    Do not link this QA directory to hosted Supabase.
 2. Create a new workspace sibling `work-cache/continuity-local-qa/supabase`.
    Copy only `supabase/config.toml` and earlier SQL migrations there, excluding
-   the two migrations named above. Do not copy `.temp`, link metadata or env.
+   the construction, study continuity and Living City memory migrations. Do not copy `.temp`, link metadata or env.
 3. Change the copied config `project_id` to `focusly-continuity-qa`; use unused
    local ports and disable seed if no seed file was copied. Keep Auth and RLS.
 4. Run `supabase start --workdir <isolated-directory>`. This starts the previous
@@ -53,7 +53,7 @@ not prove simultaneous transactions over separate PostgreSQL connections.
    a long Arabic/English subject, yesterday/today/tomorrow tasks, a planner block,
    and finish a real eligible Focus session. Capture existing balances, ledger,
    levels, tasks and planning rows through local Studio.
-6. Copy ONLY the two new migrations to that isolated migrations directory.
+6. Copy ONLY the three reviewed new migrations to that isolated migrations directory.
    Run `supabase migration up --local --workdir <isolated-directory>`.
    Compare all captured rows/balances; verify legacy levels backfill parts and
    no new reward event is created by migration. Check owner RLS using A and B.
@@ -120,3 +120,83 @@ Open Study shows the 60-second eligibility threshold, not session completion.
 Cancellation removes only the ghost; unconfirmed completion says waiting.
 Seven model/rendering tests and 17 existing UI tests passed; TypeScript, ESLint
 and production build passed. Actual browser/Auth/REST checks remain pending.
+
+## Living City completion — 2026-10-12
+
+The actual starting tree was clean at `502896b` on `focusly-city-3d`.
+Existing City geometry, pinned targets, one-part reward rules, task/day context,
+notes, personal assessments, Companion and appearance settings were retained.
+Phase 1 was committed as `412bf6f` (next-part Focus preview).
+
+### Implemented gaps
+
+- Focus can select a building before start without navigating away from the
+  chosen task. The server start snapshot remains authoritative. Pause/resume
+  and reload use the same canonical elapsed value as the existing TimerClock;
+  the preview engine has no clock or RAF growth loop. Timer dial CSS/geometry
+  and reward/currency rules were not changed.
+- Saved geometry and a temporary wireframe next part share the same twelve-part
+  building definition. Open Study explains 60-second eligibility, with no fake
+  session completion percentage. Cancel discards only the ghost. Completion
+  waits for actual server confirmation; recovered target data is read-only.
+- One additive migration, `20261010104312_living_city_memory.sql`, adds immutable
+  contribution snapshots after a trusted part award in the same transaction.
+  A task/subject rename or deletion does not erase captured labels. Account
+  deletion cascades the story. No historical parts are used to infer sessions.
+- Building story reads use verified server identity and an owner-scoped invoker
+  RPC. They show recorded sessions/time, captured task/subject, first recorded
+  contribution and recorded part-12 completion. Missing historical details are
+  explicitly unavailable; recorded-only zero is never labeled an old total.
+  Independent achievement events are not attributed to buildings without a
+  trustworthy stored relationship. Existing achievement evaluation is unchanged.
+- Three bounded appearance flags persist through existing preferences: preview
+  visibility, preview growth and optional full-City life. A direct City toggle
+  writes only its flag; it cannot silently save unsaved appearance drafts.
+  Failed/offline saves remain explicitly unconfirmed. Reset keeps its existing
+  meaning and restores defaults, including the new flags.
+- Four simple people use existing shared geometry in full City only. Opt-in
+  movement renders at most 20fps, stops offscreen/in background and honors OS
+  reduced motion. Preview has no people or distracting effects. Day/night,
+  camera controls, resource disposal and lightweight fallback are retained.
+- Reward retry and target changes notify the existing owner-scoped context bus.
+  The new public read includes the actual latest ended session target, rather
+  than inferring it from the current choice after reload.
+
+### Actual automated evidence
+
+**261 tests passed**: application 37, progression 88, UI 17, AI planner 13,
+PWA 3, construction 14, Companion 48, continuity 22, Living City 19.
+**1028 PGlite PostgreSQL assertions passed**, including additive upgrades with
+existing rewarded sessions/progress, preference preservation, story owner
+isolation, anonymous/direct-write denial, task-deletion durability, account
+cleanup, no reward on reads, replay and forced transactional rollback/retry.
+The SDK/provider boundary and Auth calls in application tests are mocks, not
+live services. The database harness has minimal Auth fixtures. It does not
+prove Supabase Auth/REST or simultaneous independent database connections.
+
+### Remaining gates — not passed
+
+Docker/Podman and local Supabase ports were still absent on inspection. No
+isolated full Supabase stack or authenticated app server is running. Local
+upgrade/Auth/REST QA must use the isolation steps above and ALL THREE reviewed
+migrations, never a hosted connection. Target app URL after startup remains
+http://127.0.0.1:3000/login; it is not currently a working QA session.
+
+The last supported CUA reset/retry exited its trusted Node process, then timed
+out (`timed out awaiting tools/call after 300s`). Earlier Windows sandbox/kernel
+asset failures are recorded above. Actual interactive desktop/tablet/390px,
+RTL/themes, keyboard, 200% zoom, reduced motion, console/network, smoothness,
+reconnect/reload and dual-tab behavior are therefore still NOT VERIFIED.
+
+Extend the manual checklist with this single journey: choose long-title task
+and building in Focus; start; inspect temporary next part; pause/resume;
+reload/recover; finish and approve trusted receipt; save note/assessment;
+return to City and open story; sign out/in and verify durability. Repeat with
+cancel, failed reward save + retry, hidden/static preview, OS reduced motion,
+WebGL failure, full building, legacy progress with missing history, and two
+independent tabs replaying the SAME receipt. Compare actual ledger/part/story
+counts through LOCAL authenticated/API connections. Reads and note saves must
+create no reward. Do not infer completion or readiness from a successful build.
+
+No hosted Supabase schema/data/Auth settings, Vercel environment, deployment,
+Git push or merge was changed. No new dependency was installed for Living City.

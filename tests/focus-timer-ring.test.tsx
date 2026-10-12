@@ -8,6 +8,7 @@ import React from "react";
 registerHooks({ resolve(specifier, context, nextResolve) {
   if (specifier === "./actions" && context.parentURL?.includes("study-continuity/reflections"))
     return { url: "data:text/javascript,export const saveReflection=async()=>false;export const sessionReflection=async()=>null;", shortCircuit: true };
+  if(specifier === "../study-continuity/preference-actions" && context.parentURL?.includes("use-city-preferences"))return {url:"data:text/javascript,export const saveExperience=async()=>false;export const saveCityPreference=async()=>false;",shortCircuit:true};
   return nextResolve(specifier, context);
 }, load(url, context, nextLoad) {
   if (url.endsWith(".module.css")) return { format: "module", source: "export default new Proxy({}, { get: (_, key) => String(key) });", shortCircuit: true };

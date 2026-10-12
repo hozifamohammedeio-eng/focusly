@@ -44,10 +44,21 @@ export function createCityEngine(host: HTMLDivElement, state: ConstructionState,
   for (const z of [-2.02, 2.02]) { const m = new THREE.Mesh(bank.geometries.box, bank.materials.accent); m.scale.set(4.45, .035, .035); m.position.set(0, .15, z); selection.add(m); }
   for (const x of [-2.2, 2.2]) { const m = new THREE.Mesh(bank.geometries.box, bank.materials.accent); m.scale.set(.035, .035, 4.05); m.position.set(x, .15, 0); selection.add(m); }
   let disposed = false, visible = true, raf = 0, touchOrbit = false;
+  let life = false, lastLifeFrame = 0;
+  const people = Array.from({ length: 4 }, (_, i) => {
+    const root = new THREE.Group();
+    const body = new THREE.Mesh(bank.geometries.cylinder, bank.materials.accent); body.scale.set(.12,.32,.12); body.position.y=.48; root.add(body);
+    const head = new THREE.Mesh(bank.geometries.sphere, bank.materials.stone); head.scale.setScalar(.1); head.position.y=.76; root.add(head);
+    const legs = [-.065,.065].map(x => { const leg=new THREE.Mesh(bank.geometries.box,bank.materials.metal); leg.scale.set(.05,.23,.05);leg.position.set(x,.2,0);root.add(leg);return leg; });
+    root.position.set(i*2-3,0,i%2 ? .65 : -.65);root.visible=false;scene.add(root);return {root,legs};
+  });
   let entering: { group: THREE.Group; started: number } | null = null;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   function frame(now: number) {
     raf = 0; if (disposed || !visible || document.hidden) return;
+    if (life && !motion.matches && !entering && now - lastLifeFrame < 50) { invalidate(); return; }
+    lastLifeFrame = now;
+    if (life && !motion.matches) people.forEach((person,i) => { const phase=now/10000+i/4;person.root.position.x=Math.sin(phase*Math.PI*2)*6;person.legs.forEach((leg,j)=>{leg.rotation.x=Math.sin(now/180+i+j*Math.PI)*.22;}); });
     if (entering) {
       const fraction = Math.min(1, (now - entering.started) / 850); const ease = 1 - (1 - fraction) ** 3;
       entering.group.position.y = 2.4 * (1 - ease); entering.group.scale.setScalar(.82 + .18 * ease);
@@ -55,9 +66,10 @@ export function createCityEngine(host: HTMLDivElement, state: ConstructionState,
     }
     try { renderer.render(scene, camera); }
     catch { options.onFailure(); return; }
-    if (entering) invalidate();
+    if (entering || (life && !motion.matches)) invalidate();
   }
   function invalidate() { if (!raf && !disposed && visible && !document.hidden) raf = requestAnimationFrame(frame); }
+  function setLife(enabled: boolean) { life=enabled;people.forEach(person=>{person.root.visible=enabled;});invalidate(); }
   function select(key: BuildingKey) { const [x, z] = LOTS[key]; selection.position.set(x, 0, z); invalidate(); }
   function theme(night: boolean) {
     ambient.intensity = night ? .8 : 2.4; sun.intensity = night ? .6 : 2.5;
@@ -72,7 +84,7 @@ export function createCityEngine(host: HTMLDivElement, state: ConstructionState,
     canvas.style.touchAction = controls.enabled ? "none" : "pan-y";
   }
   setInteraction(false);
-  const onChange = () => invalidate(); controls.addEventListener("change", onChange);
+  const onChange = () => invalidate(); controls.addEventListener("change", onChange); motion.addEventListener("change", onChange);
   const resize = new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; setInteraction(touchOrbit); renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); invalidate(); }); resize.observe(host);
   const visibility = new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? false; if (!visible && raf) { cancelAnimationFrame(raf); raf = 0; } else invalidate(); }); visibility.observe(host);
   const onVisibility = () => { if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; } else invalidate(); }; document.addEventListener("visibilitychange", onVisibility);
@@ -109,13 +121,13 @@ export function createCityEngine(host: HTMLDivElement, state: ConstructionState,
   update(state, options.award);
   select(options.selected); invalidate();
   return {
-    select, theme, setInteraction, update,
+    select, theme, setInteraction, setLife, update,
     zoom(direction: 1 | -1) { zoomCityCamera(camera, controls.target, direction); controls.update(); invalidate(); },
     rotate() { rotateCityCamera(camera, controls.target); controls.update(); invalidate(); },
     reset() { camera.position.set(17, 18, 21); controls.target.set(0, .8, 0); controls.update(); invalidate(); },
     dispose() {
       if (disposed) return;
-      disposed = true; cancelAnimationFrame(raf); resize.disconnect(); visibility.disconnect(); controls.removeEventListener("change", onChange); controls.dispose();
+      disposed = true; cancelAnimationFrame(raf); resize.disconnect(); visibility.disconnect(); controls.removeEventListener("change", onChange); motion.removeEventListener("change", onChange); controls.dispose();
       document.removeEventListener("visibilitychange", onVisibility); canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("pointerdown", pointerDown); canvas.removeEventListener("pointerup", pointerUp); canvas.removeEventListener("pointercancel", cancelPointer);
       bank.dispose(); hitGeometry.dispose(); hitMaterial.dispose(); renderer.dispose(); canvas.remove();

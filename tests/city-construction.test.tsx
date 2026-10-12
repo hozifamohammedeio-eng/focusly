@@ -8,7 +8,11 @@ import { CONSTRUCTION_KEYS, constructionState, constructionAward, confirmedPart,
 import { cityGeometry, LOTS } from "../src/features/city/city-geometry";
 import { CAMERA_LIMITS, zoomCityCamera, rotateCityCamera } from "../src/features/city/city-engine";
 
-registerHooks({ load(url, context, nextLoad) {
+registerHooks({ resolve(specifier, context, nextResolve) {
+  if (specifier === "./building-story-actions" && context.parentURL?.includes("/building-story.tsx")) return { url: "data:text/javascript,export const getBuildingStory=async()=>null;", shortCircuit: true };
+  if(specifier === "../study-continuity/preference-actions" && context.parentURL?.includes("use-city-preferences"))return {url:"data:text/javascript,export const saveExperience=async()=>false;export const saveCityPreference=async()=>false;",shortCircuit:true};
+  return nextResolve(specifier, context);
+}, load(url, context, nextLoad) {
   if (url.endsWith(".module.css")) return { format: "module", source: "export default new Proxy({}, { get: (_, key) => String(key) });", shortCircuit: true };
   if (url.endsWith("/next/navigation.js")) return { format: "module", source: "export const useRouter = () => ({refresh(){}});", shortCircuit: true };
   return nextLoad(url, context);

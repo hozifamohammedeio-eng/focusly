@@ -1,6 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useCityPreferences } from "./use-city-preferences";
+import { BuildingStoryCard } from "./building-story";
 import { Button } from "@/components/ui/button";
 import { cityCopy } from "@/features/i18n/city";
 import type { BuildingKey } from "./domain";
@@ -16,10 +19,11 @@ function takeReceipt(state: ConstructionState) {
   } catch { return null; }
 }
 
-export function ConstructionCity({ state, selected, onSelect, saveTarget, locale }: {
-  state: ConstructionState; selected: BuildingKey; onSelect: (key: BuildingKey) => void;
+export function ConstructionCity({ timezone = "UTC", state, selected, onSelect, saveTarget, locale }: {
+  timezone?: string; state: ConstructionState; selected: BuildingKey; onSelect: (key: BuildingKey) => void;
   saveTarget: (key: string) => Promise<{ ok: boolean }>; locale: "ar" | "en";
 }) {
+  const {value: preferences, status: preferenceStatus, change} = useCityPreferences();
   const t = constructionCopy[locale], names = cityCopy[locale].names;
   const router = useRouter(), host = useRef<HTMLDivElement>(null), engine = useRef<CityEngine | null>(null);
   const latestSelect = useRef(onSelect); const latestKey = useRef(selected);
@@ -59,6 +63,7 @@ export function ConstructionCity({ state, selected, onSelect, saveTarget, locale
     return () => { observer.disconnect(); media.removeEventListener("change", update); };
   }, [night, status]);
   useEffect(() => { engine.current?.setInteraction(touch); }, [touch, status]);
+  useEffect(() => { engine.current?.setLife(preferences.city_life); }, [preferences.city_life, status]);
   async function choose() {
     if (saveLock.current || state.parts[selected] === PART_COUNT) return;
     saveLock.current = true; setPending(true); setError(false);
@@ -83,6 +88,8 @@ export function ConstructionCity({ state, selected, onSelect, saveTarget, locale
       <button disabled={status !== "ready"} aria-pressed={night === true} onClick={() => setNight(true)}>{t.night}</button>
       <button disabled={status !== "ready"} aria-pressed={touch} onClick={() => setTouch(v => !v)}>{locale === "ar" ? "تدوير باللمس" : "Touch orbit"}</button>
     </div>
+    <label className="choice"><input type="checkbox" checked={preferences.city_life} disabled={preferenceStatus === "saving"} onChange={event => void change("city_life", event.target.checked)} />{locale === "ar" ? "سكان وحركة خفيفة (اختياري)" : "Light city life (optional)"}</label>
+    {preferenceStatus === "failed" && <p role="status">{locale === "ar" ? "اختيار العرض لم يُحفظ. احفظه من الإعدادات عند الاتصال." : "Display choice was not saved. Save it in Settings when connected."}</p>}
     {award && <p className={styles.success} role="status">✓ {t.awarded}: {names[award.key]} · {t.labels[award.part - 1]}</p>}
     <div className={styles.list} role="group" aria-label={cityCopy[locale].buildings}>
       {CONSTRUCTION_KEYS.map(key => <button key={key} className={styles.building} aria-pressed={selected === key} aria-controls="construction-details" onClick={() => onSelect(key)}>
@@ -99,7 +106,9 @@ export function ConstructionCity({ state, selected, onSelect, saveTarget, locale
       <p className={styles.muted}>{complete ? t.allComplete : !state.target ? t.choose : `${t.chosen}: ${names[state.target]}`}</p>
       <p className={styles.muted}>{t.frozen}</p><p className={styles.muted}>{t.rule}</p><p className={styles.muted}>{t.legacy}</p>
     </div>
+    <BuildingStoryCard key={selected} building={selected} locale={locale} timezone={timezone} />
+    {state.target === selected && <Link href="/app/focus">{locale === "ar" ? "ابدأ جلسة للمبنى ده" : "Start a session for this building"}</Link>}
     <h3 className={styles.muted} style={{ marginBlockStart: 18 }}>{t.activity}</h3>
-    {state.activity.length ? <ol className={styles.activity}>{state.activity.map(a => <li key={a.sessionId}><span>{names[a.key]} · {t.labels[a.part - 1]}</span><time dateTime={a.at}>{new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(a.at))}</time></li>)}</ol> : <p className={styles.muted}>{t.noActivity}</p>}
+    {state.activity.length ? <ol className={styles.activity}>{state.activity.map(a => <li key={a.sessionId}><span>{names[a.key]} · {t.labels[a.part - 1]}</span><time dateTime={a.at}>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: timezone }).format(new Date(a.at))}</time></li>)}</ol> : <p className={styles.muted}>{t.noActivity}</p>}
   </section>;
 }

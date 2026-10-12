@@ -10,5 +10,5 @@ export default async function CityPage() {
   const overview = city.status === "fulfilled" ? city.value : null;
   const progress = focus.status === "fulfilled" ? focus.value : null;
   const goal = student.profile.daily_goal_minutes;
-  return <CityExperience overview={overview} focusProgress={progress} dailyGoal={goal} construction={construction.status === "fulfilled" ? construction.value : null} saveTarget={selectConstructionTarget} />;
+  return <CityExperience timezone={student.settings.time_zone ?? "UTC"} overview={overview} focusProgress={progress} dailyGoal={goal} construction={construction.status === "fulfilled" ? construction.value : null} saveTarget={selectConstructionTarget} />;
 }

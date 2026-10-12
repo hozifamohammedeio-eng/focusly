@@ -19,7 +19,8 @@ export type Database = {
   public: {
     Tables: {
       study_reflections: Table<{ user_id: string; session_id: string; note: string; assessment: "understood" | "practice" | "revisit" | null; updated_at: string }, { user_id: string; session_id: string }>;
-      study_experience_preferences: Table<{ user_id: string; glass_opacity: number; background: "plain" | "gradient"; density: "compact" | "detailed"; response_length: "short" | "detailed"; motivation: "off" | "gentle"; proactive: boolean; updated_at: string }, { user_id: string }>;
+      study_experience_preferences: Table<{ user_id: string; glass_opacity: number; background: "plain" | "gradient"; density: "compact" | "detailed"; response_length: "short" | "detailed"; motivation: "off" | "gentle"; proactive: boolean; city_preview: boolean; city_preview_motion: boolean; city_life: boolean; updated_at: string }, { user_id: string }>;
+      city_building_contributions: Table<{ user_id: string; session_id: string; reward_event_id: string; building_key: string; part: number; duration_seconds: number; session_started_at: string; session_ended_at: string; task_id: string | null; task_title: string | null; subject_id: string | null; subject_name: string | null; awarded_at: string }, { user_id: string; session_id: string; reward_event_id: string; building_key: string; part: number; duration_seconds: number; session_started_at: string; session_ended_at: string; awarded_at: string }>;
       city_construction_parts: Table<{ user_id: string; building_key: string; parts: number; legacy_parts: number }, { user_id: string; building_key: string }>;
       city_construction_preferences: Table<{ user_id: string; building_key: string | null }, { user_id: string }>;
       city_construction_targets: Table<{ user_id: string; session_id: string; building_key: string | null }, { user_id: string; session_id: string }>;
@@ -240,6 +241,7 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      get_city_building_story: { Args: { p_key: string }; Returns: Json };
       get_city_construction: { Args: Record<string, never>; Returns: Json };
       select_city_construction_target: { Args: { p_key: string }; Returns: undefined };
       claim_due_study_reminders: { Args: Record<string, never>; Returns: Database["public"]["Tables"]["study_reminders"]["Row"][] };

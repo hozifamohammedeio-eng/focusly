@@ -63,3 +63,9 @@ been applied to hosted Supabase by this task.
 See [actual verification and pending manual gates](study-continuity-qa.md). Full
 local Supabase is blocked by a missing Docker-compatible runtime; browser tooling
 is blocked by Windows sandbox/kernel setup errors. No authenticated QA passed.
+
+
+Living City extends this work with shared Focus next-part preview, trusted
+building stories and optional full-City life. See the current QA report for
+261 test results, 1028 PGlite assertions and the still-pending real service and
+browser gates. The new local-only migration is 20261010104312_living_city_memory.sql.

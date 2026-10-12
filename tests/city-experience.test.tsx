@@ -11,7 +11,11 @@ import { cityGrowthFromClaim, confirmedRecentGrowth } from "../src/features/city
 import { confirmedTowerTransition, papercutState } from "../src/features/city/papercut";
 import type { Progress } from "../src/features/focus/logic";
 
-registerHooks({ load(url, context, nextLoad) {
+registerHooks({ resolve(specifier,context,nextResolve){
+  if(specifier === "../study-continuity/preference-actions" && context.parentURL?.includes("use-city-preferences"))return {url:"data:text/javascript,export const saveExperience=async()=>false;export const saveCityPreference=async()=>false;",shortCircuit:true};
+  if(specifier === "./building-story-actions" && context.parentURL?.includes("building-story"))return {url:"data:text/javascript,export const getBuildingStory=async()=>null;",shortCircuit:true};
+  return nextResolve(specifier,context);
+}, load(url, context, nextLoad) {
   if (url.endsWith(".module.css")) return { format: "module", source: "export default new Proxy({}, { get: (_, key) => String(key) });", shortCircuit: true };
   return nextLoad(url, context);
 } });

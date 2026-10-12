@@ -14,7 +14,7 @@ export function createPreviewEngine(host: HTMLDivElement, key: BuildingKey) {
   const camera = new THREE.PerspectiveCamera(35, 1, .1, 50); camera.position.set(7, 7, 10); camera.lookAt(0, 2.3, 0);
   host.appendChild(renderer.domElement);
   let visible = true, disposed = false;
-  const draw = () => { if (!disposed && visible && !document.hidden) renderer.render(scene, camera); };
+  const draw = () => { if (!disposed && visible && !document.hidden) { try { renderer.render(scene, camera); } catch { host.dispatchEvent(new Event("preview-unavailable")); } } };
   const size = new ResizeObserver(() => { renderer.setSize(host.clientWidth, host.clientHeight); camera.aspect = host.clientWidth / Math.max(1, host.clientHeight); camera.updateProjectionMatrix(); draw(); }); size.observe(host);
   const visibility = new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? false; draw(); }); visibility.observe(host);
   document.addEventListener("visibilitychange", draw);

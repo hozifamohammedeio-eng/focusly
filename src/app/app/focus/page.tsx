@@ -3,7 +3,7 @@ import { planningData } from "@/features/planning/data";
 import { FocusTimer } from "@/features/focus/timer";
 import { ConstructionTarget } from "@/features/city/construction-target";
 import { getCityConstruction } from "@/features/city/construction-data";
-import { retryConstructionReward } from "@/features/city/construction-actions";
+import { retryConstructionReward, selectConstructionTarget } from "@/features/city/construction-actions";
 import { studyReflections } from "@/features/study-continuity/actions";
 export default async function Page({ searchParams }: { searchParams: Promise<{ task?: string; subject?: string }> }) {
   const query = await searchParams;
@@ -15,7 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
     studyReflections(),
   ]);
   return (
-    <><ConstructionTarget state={construction} retryReward={retryConstructionReward} />
+    <><ConstructionTarget chooseTarget={selectConstructionTarget} state={construction} retryReward={retryConstructionReward} />
     <FocusTimer
       key={student.user.id}
       userId={student.user.id}
