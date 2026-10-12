@@ -4,3 +4,31 @@
 .backLink { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
 .mobileNavigation { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: 1rem 1.25rem; }
 @media (min-width: 1024px) { .mobileNavigation { display: none; } }
+
+/* Match the application: 24px cards, 18px section rhythm, readable body copy. */
+.page { min-width: 0; }
+.card { display: grid; gap: 18px; padding: 24px; min-width: 0; }
+.heading { display: grid; gap: 8px; min-width: 0; }
+.title { margin: 0; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.25; overflow-wrap: anywhere; }
+.description { margin: 0; max-width: 65ch; font-size: .96rem; line-height: 1.65; color: var(--muted); overflow-wrap: anywhere; }
+.sectionTitle { font-size: 1.1rem; line-height: 1.5; font-weight: 650; }
+.card > p { margin: 0; font-size: .96rem; line-height: 1.65; overflow-wrap: anywhere; }
+.card > button { justify-self: start; }
+.taskList { display: grid; gap: 12px; }
+.taskRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+.taskText { display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.65; }
+.taskText strong { font-weight: 650; }
+.taskMeta { color: var(--muted); font-size: .8rem; }
+.week { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.day { min-width: 0; border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
+.day > p { margin-block-start: 8px; font-size: .85rem; line-height: 1.65; overflow-wrap: anywhere; }
+:global([dir="rtl"]) .title { line-height: 1.5; }
+:global([dir="rtl"]) .description, :global([dir="rtl"]) .card > p, :global([dir="rtl"]) .taskText { line-height: 1.8; }
+@media (min-width: 600px) { .week { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .week { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+@media (max-width: 390px) {
+ .card { padding: 20px; }
+ .toolbar { align-items: flex-start; }
+ .controls { min-width: 0; }
+ .controls > button, .mobileNavigation > button { white-space: normal; text-align: center; }
+}

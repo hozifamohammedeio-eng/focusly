@@ -68,3 +68,8 @@
 @media (max-width: 760px) { .topGrid, .middleGrid, .bottomGrid { grid-template-columns: 1fr; } .bottomGrid > :last-child { grid-column: auto; } }
 @media (max-width: 390px) { .card { padding: 20px; } .metrics { gap: 5px; } .metrics > div { padding-inline-start: 9px; } .metrics strong { font-size: 1rem; } }
 @media (prefers-reduced-motion: reduce) { .track span { transition: none; } }
+
+/* The study suggestion is a separate section, like the existing grid sections. */
+.page > .card { margin-block-end: 18px; }
+.page[dir="rtl"] .card:not(.focus) h2 { line-height: 1.6; }
+.page[dir="rtl"] .metrics span { line-height: 1.65; }
