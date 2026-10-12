@@ -1,5 +1,6 @@
 "use server";
 
+import { isSupabaseConfigured } from "@/lib/env/client";
 import { siteUrl } from "@/lib/env/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -13,6 +14,7 @@ export async function login(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
+  if (!isSupabaseConfigured()) return { error: "unconfigured" };
   const email = textField(form, "email").trim();
   const password = textField(form, "password");
   if (!validEmail(email) || !password || password.length > 128)
@@ -38,6 +40,7 @@ export async function signup(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
+  if (!isSupabaseConfigured()) return { error: "unconfigured" };
   const name = textField(form, "name").trim();
   const email = textField(form, "email").trim();
   const password = textField(form, "password");
@@ -127,6 +130,7 @@ export async function forgot(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
+  if (!isSupabaseConfigured()) return { error: "unconfigured" };
   const email = textField(form, "email").trim();
   if (!validEmail(email)) return { error: "invalid" };
   try {
@@ -144,6 +148,7 @@ export async function reset(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
+  if (!isSupabaseConfigured()) return { error: "unconfigured" };
   const password = textField(form, "password");
   if (!validPassword(password) || password !== textField(form, "confirm"))
     return { error: "invalid" };

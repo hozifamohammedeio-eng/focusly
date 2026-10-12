@@ -106,6 +106,7 @@ const en = {
       "We couldn't create this account. Try logging in or resetting your password.",
     expired:
       "Your session has expired. Please log in again.",
+    unconfigured: "Sign-in is unavailable because the authentication service has not been configured.",
     unavailable: "We couldn't connect. Please try again shortly.",
     rateLimit: "Please wait a little before trying again.",
     password:
@@ -228,6 +229,7 @@ const ar: Copy = {
     exists: "تعذّر إنشاء الحساب. جرّب تسجّل الدخول أو تستعيد كلمة المرور.",
     expired:
       "انتهت جلستك. سجّل دخولك مرة أخرى.",
+    unconfigured: "تسجيل الدخول غير متاح لأن خدمة المصادقة لم تُجهَّز بعد. دي مش مشكلة في بريدك أو كلمة المرور.",
     unavailable: "تعذّر الاتصال. حاول تاني بعد شوية.",
     rateLimit: "استنى شوية قبل ما تحاول تاني.",
     password: "اختار كلمة مرور مختلفة وأقوى من ٨ أحرف على الأقل.",

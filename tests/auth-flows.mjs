@@ -21,7 +21,7 @@ const code = ts.transpileModule(source, {
     target: ts.ScriptTarget.ES2022,
   },
 }).outputText;
-function harness(auth) {
+function harness(auth, configured = true) {
   const exports = {};
   const values = new Map();
   const jar = {
@@ -29,6 +29,7 @@ function harness(auth) {
     set: (key, value) => values.set(key, value),
   };
   const boundary = {
+    "@/lib/env/client": { isSupabaseConfigured: () => configured },
     "@/lib/env/server": { siteUrl: () => "https://focusly.example" },
     "next/navigation": {
       redirect: (path) => {
@@ -238,4 +239,9 @@ test("password login handles unconfirmed email and redirects success to guarded 
     ),
     (error) => error.path === "/app",
   );
+});
+
+test("unconfigured Auth returns a setup error without attempting credentials or email",async()=>{
+ const boundary=new Proxy({}, {get(){throw new Error("No Auth call allowed")}});const app=harness(boundary,false);
+ for(const method of ["login","signup","forgot","reset"])assert.deepEqual(await app[method]({},form({email:"qa@example.com",password:"Temporary-private123!",confirm:"Temporary-private123!",name:"QA"})),{error:"unconfigured"});
 });

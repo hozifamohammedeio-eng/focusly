@@ -15,9 +15,11 @@ export type AuthMode = keyof typeof actions;
 export function AuthForm({
   mode,
   status,
+  qaUnavailable = false,
 }: {
   mode: AuthMode;
   status?: string | undefined;
+  qaUnavailable?: boolean;
 }) {
   const { locale } = useLocale();
   const e = emailCopy[locale];
@@ -63,6 +65,7 @@ export function AuthForm({
                 {e[status as "confirmed" | "changed" | "invalidLink"]}
               </p>
             )}
+          {qaUnavailable && <div className="auth-info mt-5 grid gap-3" role="status"><p lang="ar" dir="rtl">تسجيل الدخول واستعادة كلمة المرور غير متاحين حتى تجهيز بيئة الاختبار. دي مش مشكلة في بريدك أو كلمة المرور.</p>{locale === "en" && <p>The test backend is not configured. Sign-in and password recovery are unavailable.</p>}<Link href="/qa" className="underline">{locale === "ar" ? "راجع الواجهات ببيانات تجريبية" : "Review interfaces with demo data"}</Link></div>}
           {state.success ? (
             <div role="status" className="mt-6">
               <h2>{e.check}</h2>
@@ -74,7 +77,7 @@ export function AuthForm({
               className="mt-7 grid gap-5"
               aria-busy={pending}
               onSubmit={event => {
-                if (submitting.current) { event.preventDefault(); return; }
+                if (qaUnavailable || submitting.current) { event.preventDefault(); return; }
                 const form = event.currentTarget;
                 if (signingUp || mode === "reset") {
                   const password = form.elements.namedItem("password") as HTMLInputElement;
@@ -85,7 +88,7 @@ export function AuthForm({
                 submitting.current = true;
               }}
             >
-              <fieldset disabled={pending} className="grid min-w-0 gap-5">
+              <fieldset disabled={pending || qaUnavailable} className="grid min-w-0 gap-5">
                 {signingUp && (
                   <Field
                     label={t.name}
@@ -119,7 +122,7 @@ export function AuthForm({
                   <PasswordField label={t.confirm} name="confirm" fresh />
                 )}
               </fieldset>
-              {state.error && (
+              {state.error && !qaUnavailable && (
                 <p className="form-error" role="alert">
                   {state.error === "unconfirmed" ? e.unconfirmed : state.error === "credentials" ? locale === "ar" ? "الإيميل أو كلمة السر مش صح." : "The email or password isn’t right." : t.errors[state.error]}
                 </p>

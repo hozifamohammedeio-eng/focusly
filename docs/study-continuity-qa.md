@@ -309,3 +309,52 @@ application validation at `f3ab598` (261 tests, 1028 PGlite assertions and build
 was reused because no application source or migrations changed. New helper
 scripts are not product features. No production write, hosted migration, Auth
 setting change, push, merge or deployment occurred.
+## Unconfigured Auth messaging and labelled UI preview — 2026-10-12
+
+Confirmed cause: the running QA process intentionally has empty Supabase public
+configuration. Auth previously caught that configuration error and returned the
+same `unavailable` code used for transient network failures. It now returns
+`unconfigured` before calling Auth for login/signup/recovery/reset. Configured
+provider failures retain their existing safe transient/credential messages.
+
+Development auth pages display a clear Arabic setup notice (with English help
+when appropriate) and disable form inputs/submission. This does not alter
+production confirmation requirements, ownership, sessions or RLS.
+
+Actual HTTP checks: `/login`, `/forgot-password`, `/qa` return 200. The first two
+contain the Arabic test-environment notice and disabled fieldsets. `/qa` contains
+a prominent DEMO label and no authenticated account. Demo fixtures are synthetic
+and never use real user data. Dashboard is inert/read-only; the existing Focus
+dial uses a fixed illustrative value. City reuses existing geometry/selection
+with saving, persistent preference actions, real story RPC and receipt hints
+suppressed. Other demo panels illustrate subjects/tasks, weekly dates/progress
+and browser-only theme/locale changes. They do not claim functional backend QA.
+
+The preview route is gated by development AND missing Supabase configuration.
+The actual page function returned 404 for production (configured or not) and for
+configured development; it allowed only unconfigured development. Server Auth
+was stubbed only in that gate probe, not bypassed in the running app. `/app`
+remains protected. A production build lists `/qa` as dynamic; the runtime gate
+still rejects access, and preview data includes no secrets.
+
+Focused validation: 38 application/Auth tests, 15 construction tests, 17 UI
+regression tests, 88 progression tests, and one preview-access test: 159 passed.
+TypeScript, ESLint, production build with explicit non-production configuration,
+and git diff --check passed. Actual desktop/phone interactive/WebGL smoothness
+and live Auth/REST/concurrency remain unverified.
+
+Independent cloud test backend inspection: the current Supabase connection
+listed one organization and zero visible projects. The user selected that
+connected organization. `get_cost` then failed with
+`MCP tool get_cost was not returned by tools/list` (UNAVAILABLE). No price was
+assumed, no project/branch was created, and no production project was queried or
+written. Creating a separate QA project is therefore still pending verified
+creation capability/cost confirmation, or a separate user-created QA project.
+A staging project must be explicitly identified and kept separate from
+`lxlpnynpatnsfvvvxwwx` before any migrations or writes. Do not point this preview
+at production as a workaround. No Docker-independent authenticated backend is
+running yet.
+
+Live review links: http://127.0.0.1:3000/login and http://127.0.0.1:3000/qa.
+The local server is left running. Browser-visible demo interaction is for manual
+review; native browser tooling remains blocked as recorded above.

@@ -3,6 +3,7 @@ export type ErrorCode =
   | "credentials"
   | "exists"
   | "expired"
+  | "unconfigured"
   | "unavailable"
   | "rateLimit"
   | "password"

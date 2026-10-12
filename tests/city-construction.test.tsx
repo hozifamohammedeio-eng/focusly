@@ -131,3 +131,8 @@ test("part receipt extends current completion without replacing timer, message o
   const noReceipt = renderToStaticMarkup(<CompletionMoment locale="en" message={0} xp={null} growth={null} />);
   assert.doesNotMatch(noReceipt, /A new part was saved/);
 });
+
+test("demo City exposes scene selection but no save, story RPC or receipt celebration",()=>{
+ const html=renderToStaticMarkup(<ConstructionCity readOnly state={state()} selected="focus_tower" onSelect={()=>{}} saveTarget={async()=>{throw new Error("No demo save allowed")}} locale="en"/>);
+ assert.doesNotMatch(html,/Building story/);assert.match(html,/disabled=""[^>]*>Build here next/);assert.doesNotMatch(html,/href="\/app\/focus"/);
+});
