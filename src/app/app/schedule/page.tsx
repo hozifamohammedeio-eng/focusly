@@ -10,6 +10,8 @@ import {
   ScheduleManager,
 } from "@/features/schedule/schedule-manager";
 
+import { SectionTabs } from "@/components/shell/section-tabs";
+
 
 
 export default async function Page() {
@@ -54,6 +56,8 @@ export default async function Page() {
 
 
   return (
+    <>
+      <SectionTabs group="planner" />
       <ScheduleManager
         items={
           items
@@ -69,5 +73,6 @@ export default async function Page() {
           data.settings.locale
         }
       />
+    </>
   );
 }

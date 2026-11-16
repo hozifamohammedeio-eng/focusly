@@ -1,6 +1,7 @@
 import { planningData } from "@/features/planning/data";
 import { Workspace } from "@/features/planning/workspace";
+import { SectionTabs } from "@/components/shell/section-tabs";
 export default async function Page({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
   const { date } = await searchParams;
-  return <Workspace data={await planningData("planner", date)} view="planner" />;
+  return <><SectionTabs group="planner" /><Workspace data={await planningData("planner", date)} view="planner" /></>;
 }
