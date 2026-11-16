@@ -79,7 +79,7 @@ export function AppShell({ settings, name, stats, children }: {
   }, []);
 
   return (
-    <div className={styles.root}>
+    <div className={styles.root} data-fx-shell>
       <div className={styles.blobs} aria-hidden="true">
         <span className={`${styles.blob} ${styles.blobMint}`} />
         <span className={`${styles.blob} ${styles.blobLavender}`} />

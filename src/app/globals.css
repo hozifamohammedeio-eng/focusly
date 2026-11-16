@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
+@import "../styles/glass-app.css";
 
 :root {
   --accent-violet: #6558d3;
@@ -6993,3 +6994,4 @@ html[data-study-density="compact"] .study-shell .task-row { padding-block: 10px;
 @media (prefers-reduced-motion: reduce) {
   .study-shell *, .study-shell *::before, .study-shell *::after { scroll-behavior: auto !important; }
 }
+

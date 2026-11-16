@@ -26,3 +26,19 @@ export function activeDock(path: string): DockKey | null {
 export function meActive(path: string): boolean {
   return meRoutes.some((route) => routeIsActive(path, route));
 }
+
+export type TabGroup = "tasks" | "planner";
+export type TabKey = "tasks" | "subjects" | "planner" | "calendar" | "schedule";
+
+/** Segmented tabs shown at the top of related screens (one dock destination, several screens). */
+export const tabGroups: Record<TabGroup, ReadonlyArray<{ key: TabKey; href: string }>> = {
+  tasks: [
+    { key: "tasks", href: "/app/tasks" },
+    { key: "subjects", href: "/app/subjects" },
+  ],
+  planner: [
+    { key: "planner", href: "/app/planner" },
+    { key: "calendar", href: "/app/calendar" },
+    { key: "schedule", href: "/app/schedule" },
+  ],
+};

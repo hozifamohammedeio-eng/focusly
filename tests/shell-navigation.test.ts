@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { existsSync, readFileSync } from "node:fs";
-import { activeDock, dockItems, meActive, meRoutes } from "../src/components/shell/navigation";
+import { activeDock, dockItems, meActive, meRoutes, tabGroups } from "../src/components/shell/navigation";
 import { navigationGroups } from "../src/features/planning/navigation-model";
 
 const routeFile = (route: string) => new URL(`../src/app${route}/page.tsx`, import.meta.url);
@@ -48,4 +48,13 @@ test("icon-only controls in the shell have accessible names", () => {
   const shell = readFileSync(new URL("../src/components/shell/app-shell.tsx", import.meta.url), "utf8");
   for (const needle of ["t.assistant", "t.allPages", "t.settings", "t.me", "t.logo", "t.dock"]) assert.ok(shell.includes(`aria-label={${needle}}`), `aria-label for ${needle}`);
   assert.ok(shell.includes("aria-current"));
+});
+
+test("Tasks & Subjects and Planner screens are linked by section tabs on the real routes", () => {
+  const tasks = readFileSync(new URL("../src/app/app/tasks/page.tsx", import.meta.url), "utf8");
+  const subjects = readFileSync(new URL("../src/app/app/subjects/page.tsx", import.meta.url), "utf8");
+  assert.ok(tasks.includes('<SectionTabs group="tasks" />') && subjects.includes('<SectionTabs group="tasks" />'));
+  assert.deepEqual(tabGroups.tasks.map((t) => t.href), ["/app/tasks", "/app/subjects"]);
+  assert.deepEqual(tabGroups.planner.map((t) => t.href), ["/app/planner", "/app/calendar", "/app/schedule"]);
+  for (const tab of [...tabGroups.tasks, ...tabGroups.planner]) assert.ok(existsSync(routeFile(tab.href)), tab.href);
 });
