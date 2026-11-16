@@ -63,7 +63,7 @@ test("unavailable City, Focus or goal never renders invented Papercut progress",
   assert.equal(papercutState(overview(), progress(), null)?.goalMinutes, 120);
   assert.equal(papercutState(overview(), progress(), 0), null);
   const rendered = html(overview(), "en", null, 60);
-  assert.match(rendered, /Focus Tower scene is unavailable/);
+  assert.match(rendered, /Streak Tower scene is unavailable/);
   assert.doesNotMatch(rendered, /TODAY&#x27;S FOCUS/);
 });
 
@@ -91,13 +91,13 @@ test("all six authoritative buildings render with owner levels and bilingual dir
   const en = html(overview([0, 1, 2, 3, 0, 0]));
   const ar = html(overview([0, 1, 2, 3, 0, 0]), "ar");
   assert.equal((en.match(/aria-controls="city-building-details"/g) ?? []).length, 6);
-  assert.match(en, /Knowledge Center/);
-  assert.match(en, /Focus Tower, Level 1/);
-  assert.match(en, /Library District, Level 2/);
-  assert.match(en, /Science Lab, Level 3, Max Level/);
-  assert.match(en, /Language Academy, Level 0, Locked/);
+  assert.match(en, /Resolve Lighthouse/);
+  assert.match(en, /Streak Tower, Level 1/);
+  assert.match(en, /Continuity Library, Level 2/);
+  assert.match(en, /Patience Lab, Level 3, Max Level/);
+  assert.match(en, /Grit Observatory, Level 0, Locked/);
   assert.match(ar, /dir="rtl"/);
-  assert.match(ar, /مركز المعرفة/);
+  assert.match(ar, /منارة العزيمة/);
   assert.match(ar, /نقاط البناء/);
 });
 

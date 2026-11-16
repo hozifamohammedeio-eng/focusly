@@ -18,8 +18,8 @@ export type CityEngine = ReturnType<typeof createCityEngine>;
 export function createCityEngine(host: HTMLDivElement, state: ConstructionState, options: {
   selected: BuildingKey; award: ConstructionAward | null; onSelect: (key: BuildingKey) => void; onFailure: () => void;
 }) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, host.clientWidth < 600 ? 1.25 : 1.5));
+  const renderer = new THREE.WebGLRenderer({ antialias: document.documentElement.dataset.quality !== "light", alpha: true, powerPreference: "low-power" });
+  renderer.setPixelRatio(document.documentElement.dataset.quality === "light" ? 1 : Math.min(window.devicePixelRatio || 1, host.clientWidth < 600 ? 1.25 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
   const canvas = renderer.domElement; host.appendChild(canvas);

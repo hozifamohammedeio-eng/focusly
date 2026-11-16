@@ -20,6 +20,9 @@ export const shellCopy = {
     settings: "Settings",
     me: "Me: progress, challenges and achievements",
     allPages: "All pages",
+    graphics: "Graphics",
+    graphicsHigh: "High",
+    graphicsLight: "Light",
     tabs: { tasks: "Tasks", subjects: "Subjects", planner: "Week", calendar: "Calendar", schedule: "Lessons" },
   },
   ar: {
@@ -42,6 +45,9 @@ export const shellCopy = {
     settings: "الإعدادات",
     me: "أنا: التقدم والتحديات والإنجازات",
     allPages: "كل الصفحات",
+    graphics: "الرسومات",
+    graphicsHigh: "عالية",
+    graphicsLight: "خفيفة",
     tabs: { tasks: "المهام", subjects: "المواد", planner: "الأسبوع", calendar: "التقويم", schedule: "جدول الدروس" },
   },
 } as const;

@@ -31,7 +31,7 @@ export function PapercutCity({ scene, locale, fromLevel, onSelect }: {
   return <section className={styles.scene} data-ambient={scene.ambient} data-revealed={fromLevel !== null && visibleLevel === scene.level} aria-labelledby="papercut-title">
     <div className={styles.heading}>
       <div><p className={styles.eyebrow}>{ar ? "النور هو التقدّم" : "LIGHT IS PROGRESS"}</p><h2 id="papercut-title">{ar ? "ذاكر، وابنِ، ونوّر مدينتك" : "Study, build, light up your city"}</h2></div>
-      <p>{ar ? "برج التركيز بيتبني بمكافآت مذاكرتك المؤكدة." : "Your Focus Tower grows from confirmed study rewards."}</p>
+      <p>{ar ? "برج الاستمرار بيتبني بمكافآت مذاكرتك المؤكدة." : "Your Streak Tower grows from confirmed study rewards."}</p>
     </div>
     <svg className={styles.art} viewBox="0 0 640 310" role="img" aria-label={`${cityCopy[locale].names.focus_tower}: ${stageText[locale][scene.level]}, ${ar ? "المستوى" : "level"} ${scene.level}`}>
       <path className={styles.sky} d="M0 0h640v310H0Z" />
@@ -59,7 +59,7 @@ export function PapercutCity({ scene, locale, fromLevel, onSelect }: {
       <div><p className={styles.eyebrow}>{cityCopy[locale].names.focus_tower}</p><strong>{stage}</strong><span>{cityCopy[locale].level} <bdi dir="ltr">{scene.level} / 3</bdi></span></div>
       <div><p className={styles.eyebrow}>{ar ? "مذاكرة النهارده" : "TODAY'S FOCUS"}</p><strong><bdi dir="ltr">{scene.todayMinutes} / {scene.goalMinutes}</bdi> {ar ? "دقيقة" : "min"}</strong><span>{ar ? "من هدفك اليومي" : "of your daily goal"}</span></div>
       <div><p className={styles.eyebrow}>{ar ? "الاستمرارية" : "CONSISTENCY"}</p><strong>{scene.streak} {ar ? "يوم" : scene.streak === 1 ? "day" : "days"}</strong><span>{ar ? "نوافذ منورة من تقدمك" : "Your progress lights the windows"}</span></div>
-      <button type="button" onClick={onSelect} aria-controls="city-building-details">{ar ? "تفاصيل برج التركيز" : "Focus Tower details"}</button>
+      <button type="button" onClick={onSelect} aria-controls="city-building-details">{ar ? "تفاصيل برج الاستمرار" : "Streak Tower details"}</button>
     </div>
   </section>;
 }

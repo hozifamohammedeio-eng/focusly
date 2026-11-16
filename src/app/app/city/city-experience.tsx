@@ -14,6 +14,7 @@ import { buildings } from "./city-buildings";
 import { CityBuildingArt } from "./city-building-art";
 import { ConstructionCity } from "@/features/city/construction-city";
 import type { ConstructionState } from "@/features/city/construction";
+import { GraphicsToggle } from "@/components/shell/graphics-toggle";
 import styles from "./city.module.css";
 import { latinDigits } from "@/lib/format/latin";
 
@@ -65,6 +66,7 @@ export function CityExperience({ timezone = "UTC", overview, focusProgress = nul
     <header className={styles.header}>
       <div><p className="eyebrow">{t.eyebrow}</p><h1 className={styles.title}>{t.title}</h1><p className={styles.intro}>{t.intro}</p></div>
       <span className={styles.autoBadge}>{t.automatic}</span>
+      <GraphicsToggle />
     </header>
 
     <dl className={styles.resources}>
@@ -94,7 +96,7 @@ export function CityExperience({ timezone = "UTC", overview, focusProgress = nul
 
     {construction ? <ConstructionCity timezone={timezone} state={construction} selected={selectedKey} onSelect={setSelectedKey} saveTarget={saveTarget} locale={locale} /> : papercut
       ? <PapercutCity key={`${papercut.level}:${towerFrom ?? "steady"}`} scene={papercut} locale={locale} fromLevel={towerFrom} onSelect={() => setSelectedKey("focus_tower")} />
-      : <div className={styles.unavailable} role="status">{ar ? "مش قادرين نعرض مشهد برج التركيز دلوقتي. تفاصيل المدينة موجودة تحت." : "The Focus Tower scene is unavailable right now. Your City details remain below."}</div>}
+      : <div className={styles.unavailable} role="status">{ar ? "مش قادرين نعرض مشهد برج الاستمرار دلوقتي. تفاصيل المدينة موجودة تحت." : "The Streak Tower scene is unavailable right now. Your City details remain below."}</div>}
 
     <div className={styles.workspace} style={construction ? { gridTemplateColumns: "minmax(0,1fr)" } : undefined}>
       {!construction && <section className={styles.mapPanel} aria-labelledby="city-map-title">

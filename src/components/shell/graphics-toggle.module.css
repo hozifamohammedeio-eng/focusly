@@ -1,0 +1,5 @@
+.group { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--fx-edge); border-radius: var(--fx-radius-pill); background: var(--fx-sheen), var(--fx-chip); box-shadow: var(--fx-highlight); }
+.label { padding-inline: 10px 6px; color: var(--fx-muted); font-size: 0.8rem; font-weight: 600; }
+.group button { min-height: 36px; padding-inline: 14px; border: 0; border-radius: var(--fx-radius-pill); background: transparent; color: var(--fx-ink); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.group button[aria-pressed="true"] { background: var(--fx-mint-fill); color: var(--fx-on-bright); box-shadow: var(--fx-shadow-mint); }
+.group button:focus-visible { outline: 3px solid var(--fx-link); outline-offset: 2px; }
