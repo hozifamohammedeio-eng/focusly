@@ -15,28 +15,20 @@ registerHooks({ resolve(specifier, context, nextResolve) {
   return nextLoad(url, context);
 } });
 
-const { FocusDial, stopwatchDigits } = await import("../src/features/focus/timer");
+const { FocusDial, stopwatchDigits, orbFill } = await import("../src/features/focus/timer");
 const css = readFileSync(new URL("../src/features/focus/timer.module.css", import.meta.url), "utf8");
-const circumference = 2 * Math.PI * 162;
 
 function dial(value: string, progress: number | null, ariaLabel = "Focus") {
   return renderToStaticMarkup(<FocusDial value={value} progress={progress} status="Running" ariaLabel={ariaLabel} />);
 }
+const fillOf = (html: string) => Number(html.match(/--orb-fill:([0-9.]+)%/)?.[1]);
 
-function circles(html: string) {
-  return [...html.matchAll(/<circle\b[^>]*>/g)].map(([circle]) => circle);
-}
-
-function offset(circle: string) {
-  return Number(circle.match(/stroke-dashoffset="([^"]+)"/)?.[1]);
-}
-
-test("Open Study has a static full track but no progress arc or dash", () => {
+test("Open Study renders the orb at a constant calm level with no progress semantics", () => {
   const html = dial("00:00:04", null);
-  assert.equal(circles(html).length, 1);
-  assert.match(circles(html)[0]!, /ringTrack/);
-  assert.doesNotMatch(html, /ringProgress|ringIdle|stroke-dasharray|stroke-dashoffset|role="progressbar"/);
-  assert.doesNotMatch(css, /\.ringIdle|focusIdleRing/);
+  assert.match(html, /data-mode="open"/);
+  assert.equal(fillOf(html), 30);
+  assert.doesNotMatch(html, /role="progressbar"|<circle|<svg/);
+  assert.match(html, /role="timer"/);
 });
 
 test("Open Study clock increases and keeps a stable eight-digit format", () => {
@@ -47,42 +39,35 @@ test("Open Study clock increases and keeps a stable eight-digit format", () => {
   assert.match(dial(stopwatchDigits(4), null), /00:00:04/);
 });
 
-test("Pomodoro renders a complete background track and a separate progress circle", () => {
-  const html = dial("25:00", 1);
-  assert.equal(circles(html).length, 2);
-  assert.match(circles(html)[0]!, /ringTrack/);
-  assert.match(circles(html)[1]!, /ringProgress/);
-  assert.match(html, /viewBox="0 0 360 360"/);
-  assert.match(css, /rotate\(-90deg\)/);
-  assert.match(css, /transform-origin:\s*center/);
+test("the orb is empty at the start, half full at the midpoint and full at completion", () => {
+  // progress is the REMAINING fraction: 1 at the start, 0 at the end.
+  assert.equal(fillOf(dial("25:00", 1)), 0);
+  assert.equal(fillOf(dial("12:30", 0.5)), 50);
+  assert.equal(fillOf(dial("00:00", 0)), 100);
+  assert.match(dial("25:00", 1), /data-mode="fixed"/);
 });
 
-test("fixed ring is full at start, half at midpoint, and empty at completion", () => {
-  const start = circles(dial("25:00", 1))[1]!;
-  const half = circles(dial("12:30", 0.5))[1]!;
-  const end = circles(dial("00:00", 0))[1]!;
-  assert.equal(offset(start), 0);
-  assert.ok(Math.abs(offset(half) - circumference / 2) < 0.001);
-  assert.ok(Math.abs(offset(end) - circumference) < 0.001);
-  assert.equal(start.match(/stroke-dasharray="([^"]+)"/)?.[1], `${circumference} ${circumference}`);
-  assert.match(css, /stroke-linecap:\s*butt/);
-});
-
-test("fixed progress clamps to the valid range and rejects nonfinite values", () => {
-  assert.equal(offset(circles(dial("25:00", 2))[1]!), 0);
-  assert.ok(Math.abs(offset(circles(dial("00:00", -1))[1]!) - circumference) < 0.001);
-  assert.ok(Math.abs(offset(circles(dial("00:00", Number.NaN))[1]!) - circumference) < 0.001);
+test("fill clamps to the valid range and rejects nonfinite values", () => {
+  assert.equal(orbFill(2), 0);
+  assert.equal(orbFill(-1), 100);
+  assert.equal(orbFill(Number.NaN), 100);
 });
 
 test("pause and resume preserve the authoritative remaining fraction", () => {
-  const pausedOffset = offset(circles(dial("12:30", 0.5))[1]!);
-  const recoveredOffset = offset(circles(dial("12:30", 0.5))[1]!);
-  const resumedOffset = offset(circles(dial("12:15", 0.49))[1]!);
-  assert.ok(Math.abs(pausedOffset - circumference / 2) < 0.001);
-  assert.equal(recoveredOffset, pausedOffset);
-  assert.ok(resumedOffset > pausedOffset);
-  assert.match(css, /stroke-dashoffset 900ms linear/);
-  assert.match(css, /prefers-reduced-motion: reduce/);
+  const paused = fillOf(dial("12:30", 0.5));
+  const recovered = fillOf(dial("12:30", 0.5));
+  const resumed = fillOf(dial("12:15", 0.49));
+  assert.equal(recovered, paused);
+  assert.ok(resumed > paused, "the orb keeps filling after resume");
+  assert.match(css, /transition: height 900ms linear/);
+});
+
+test("reduced motion steps the level in 5% increments and the CSS stops all decorative animation", () => {
+  assert.equal(orbFill(0.52, true), 50);
+  assert.equal(orbFill(0.31, true), 70);
+  assert.ok(css.includes("@media (prefers-reduced-motion: reduce)") && css.includes(".orbWave, .orbBubble { animation: none; }"));
+  assert.ok(css.includes('html[data-motion="reduce"]) .orbWave'));
+  assert.ok(css.includes('html[data-quality="light"]) .orbBubble'));
 });
 
 test("long digits remain LTR and receive responsive, tabular typography", () => {

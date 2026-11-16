@@ -5,6 +5,8 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 
@@ -1601,6 +1603,30 @@ function ModePill({
   );
 }
 
+/** Level of the liquid for a fixed timer: empty at the start, full at completion (progress is the REMAINING fraction). */
+export function orbFill(progress: number | null, reduced = false): number {
+  if (progress === null) return 30; // Open Study has no end: a calm, constant level.
+  const remaining = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
+  const level = Math.round((1 - remaining) * 100);
+  // Reduced motion: no continuous change, the level steps in 5% increments instead.
+  return reduced ? Math.round(level / 5) * 5 : level;
+}
+
+function subscribeMotion(callback: () => void) {
+  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+function motionReduced() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce";
+}
+
+/**
+ * Focus Orb: a glass sphere that fills with mint liquid as the session
+ * progresses. Same props and timer semantics as the former ring: `progress`
+ * is the remaining fraction (1 at the start, 0 at the end) and null for Open
+ * Study. Purely presentational.
+ */
 export function FocusDial({
   value,
   progress,
@@ -1618,98 +1644,44 @@ export function FocusDial({
   status: string;
   ariaLabel: string;
 }) {
-  const radius = 162;
-
-  const circumference =
-    2 *
-    Math.PI *
-    radius;
-
-  const safeProgress =
-    progress === null
-      ? null
-      : Number.isFinite(progress)
-        ? Math.min(1, Math.max(0, progress))
-        : 0;
-
-  // Fixed timers display the remaining fraction: full at start, empty at end.
-  const dashOffset =
-    safeProgress === null
-      ? null
-      : circumference * (1 - safeProgress);
+  const reduced = useSyncExternalStore(subscribeMotion, motionReduced, () => false);
+  const fill = orbFill(progress, reduced);
+  const bubbles = [0, 1, 2, 3];
 
   return (
     <div className={styles.dialWrap}>
-    <div
-      className={
-        styles.dial
-      }
-      role="timer"
-      aria-label={
-        `${ariaLabel}: ${value}. ${status}`
-      }
-    >
-      <svg
-        className={
-          styles.ring
-        }
-        viewBox="0 0 360 360"
-        aria-hidden="true"
-      >
-        <circle
-          className={
-            styles.ringTrack
-          }
-          cx="180"
-          cy="180"
-          r={
-            radius
-          }
-        />
-
-        {safeProgress !== null ? (
-          <circle
-            className={styles.ringProgress}
-            cx="180"
-            cy="180"
-            r={radius}
-            strokeDasharray={`${circumference} ${circumference}`}
-            strokeDashoffset={dashOffset ?? 0}
-          />
-        ) : null}
-      </svg>
-
       <div
-        className={
-          styles.glassCore
-        }
+        className={styles.dial}
+        role="timer"
+        aria-label={`${ariaLabel}: ${value}. ${status}`}
       >
         <div
-          className={
-            styles.glassShine
-          }
-        />
-
-        <p
-          dir="ltr"
-          className={`${styles.time} ${value.length > 6 ? styles.timeLong : ""}`}
+          className={styles.orb}
+          data-mode={progress === null ? "open" : "fixed"}
+          data-motion={reduced ? "reduced" : "full"}
+          data-empty={fill === 0}
+          data-high={fill >= 42}
+          style={{ "--orb-fill": `${fill}%` } as CSSProperties}
         >
-          {value}
-        </p>
-
-        <p
-          className={
-            styles.status
-          }
-        >
-          {status}
-        </p>
+          <div className={styles.orbLiquid} aria-hidden="true">
+            <span className={styles.orbWave} />
+            <span className={`${styles.orbWave} ${styles.orbWaveBack}`} />
+            {bubbles.map((i) => <span key={i} className={styles.orbBubble} style={{ "--i": i } as CSSProperties} />)}
+          </div>
+          <div className={styles.orbShine} aria-hidden="true" />
+          <p
+            dir="ltr"
+            className={`${styles.time} ${value.length > 6 ? styles.timeLong : ""}`}
+          >
+            {value}
+          </p>
+        </div>
       </div>
-    </div>
-    {(subject || task) ? <div className={styles.context}>
-      {subject ? <p className={styles.subject}>{subject}</p> : null}
-      {task ? <p className={styles.task}>{task}</p> : null}
-    </div> : null}
+      <p className={styles.status}>{status}</p>
+      {(subject || task) ? <div className={styles.context}>
+        {subject ? <p className={styles.subject}>{subject}</p> : null}
+        {task ? <p className={styles.task}>{task}</p> : null}
+      </div> : null}
     </div>
   );
 }
