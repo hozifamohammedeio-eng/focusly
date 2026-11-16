@@ -1,0 +1,23 @@
+.group {
+  display: inline-flex;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--fx-edge);
+  border-radius: var(--fx-radius-pill);
+  background: var(--fx-sheen), var(--fx-chip);
+  box-shadow: var(--fx-highlight);
+}
+.group button {
+  min-height: 42px;
+  padding-inline: 22px;
+  border: 0;
+  border-radius: var(--fx-radius-pill);
+  background: transparent;
+  color: var(--fx-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--fx-dur) var(--fx-ease);
+}
+.group button[aria-pressed="true"] { background: var(--fx-mint-fill); color: var(--fx-on-bright); box-shadow: var(--fx-shadow-mint); }
+.group button:focus-visible { outline: 3px solid var(--fx-link); outline-offset: 2px; }

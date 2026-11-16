@@ -75,3 +75,11 @@ test("Settings holds logout, language, theme and the on-device display options",
   const display = readFileSync(new URL("../src/components/shell/display-settings.tsx", import.meta.url), "utf8");
   assert.ok(display.includes("focusly-motion") && display.includes("GraphicsToggle"));
 });
+
+test("Welcome and sign-in offer a language choice that does not touch the database", () => {
+  const form = readFileSync(new URL("../src/features/auth/auth-form.tsx", import.meta.url), "utf8");
+  assert.ok(form.includes("<LanguageChoice />") && form.includes("FocuslyLogo"));
+  const choice = readFileSync(new URL("../src/features/auth/language-choice.tsx", import.meta.url), "utf8");
+  assert.ok(choice.includes("setLocale(\"ar\")") && choice.includes("setLocale(\"en\")"));
+  assert.ok(!choice.includes("mutate(") && !choice.includes("supabase"), "guests have no account to write to");
+});
