@@ -146,3 +146,8 @@ html body [data-fx-shell] :is(input.completion-check, input[type="checkbox"], in
 }
 [dir="rtl"] [data-fx-shell] select.field { background-position: 16px center !important; }
 [data-fx-shell] select.field option { background: #1e1c3f; color: #efedf8; }
+
+/* Small screens: some earlier passes zero the card padding; keep comfortable insets. */
+@media (max-width: 560px) {
+  html body [data-fx-shell] :is(.surface, .card-neutral, .card-paper, .card-floating, .card-accent) { padding: var(--fx-space-5) !important; }
+}

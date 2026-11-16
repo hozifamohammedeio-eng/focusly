@@ -29,24 +29,23 @@ test("every route from the previous sidebar is still reachable after the redesig
   const dockOwned = new Set(dockItems.flatMap((item) => [...item.owns]));
   const me = new Set<string>(meRoutes);
   const shell = readFileSync(new URL("../src/components/shell/app-shell.tsx", import.meta.url), "utf8");
-  const more = readFileSync(new URL("../src/features/focus/more.tsx", import.meta.url), "utf8");
   const workspace = readFileSync(new URL("../src/features/planning/workspace.tsx", import.meta.url), "utf8");
   for (const route of old) {
-    const key = route.replace("/app/", "");
     const viaDockOrMe = dockOwned.has(route) || me.has(route);
     const viaShellLink = shell.includes(`href="${route}"`);
-    const viaMore = more.includes(`"${key}"`) || more.includes(`href="${route}"`);
+    const viaTabs = [...tabGroups.tasks, ...tabGroups.planner, ...tabGroups.me].some((tab) => tab.href === route);
     const viaWorkspace = workspace.includes(`href="${route}"`);
-    assert.ok(viaDockOrMe || viaShellLink || viaMore || viaWorkspace, `${route} is reachable`);
+    assert.ok(viaDockOrMe || viaShellLink || viaTabs || viaWorkspace, `${route} is reachable`);
   }
-  // Interim bridge until the Me and Settings steps: the shell links to the existing /app/more list.
-  assert.ok(shell.includes('href="/app/more"'));
-  assert.ok(existsSync(routeFile("/app/more")));
+  // The interim /app/more bridge is gone: every route is reached through the dock, the section tabs, Me or Settings.
+  assert.ok(!shell.includes("/app/more"));
+  assert.ok(!existsSync(routeFile("/app/more")));
+  assert.ok(shell.includes('href="/app/settings"'));
 });
 
 test("icon-only controls in the shell have accessible names", () => {
   const shell = readFileSync(new URL("../src/components/shell/app-shell.tsx", import.meta.url), "utf8");
-  for (const needle of ["t.assistant", "t.allPages", "t.settings", "t.me", "t.logo", "t.dock"]) assert.ok(shell.includes(`aria-label={${needle}}`), `aria-label for ${needle}`);
+  for (const needle of ["t.assistant", "t.settings", "t.me", "t.logo", "t.dock"]) assert.ok(shell.includes(`aria-label={${needle}}`), `aria-label for ${needle}`);
   assert.ok(shell.includes("aria-current"));
 });
 
@@ -67,4 +66,12 @@ test("Me groups progress, challenges, achievements and profile; the avatar opens
   for (const page of ["statistics", "challenges", "achievements", "profile"]) {
     assert.ok(readFileSync(new URL(`../src/app/app/${page}/page.tsx`, import.meta.url), "utf8").includes('<SectionTabs group="me" />'), page);
   }
+});
+
+test("Settings holds logout, language, theme and the on-device display options", () => {
+  const settings = readFileSync(new URL("../src/features/profile/profile-ui.tsx", import.meta.url), "utf8");
+  const panel = settings.slice(settings.indexOf("export function SettingsPanel"));
+  for (const piece of ["<LogoutButton />", "<LanguageSettings", "<AppearanceSettings />", "<DisplaySettings />"]) assert.ok(panel.includes(piece), piece);
+  const display = readFileSync(new URL("../src/components/shell/display-settings.tsx", import.meta.url), "utf8");
+  assert.ok(display.includes("focusly-motion") && display.includes("GraphicsToggle"));
 });

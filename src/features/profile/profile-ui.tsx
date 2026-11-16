@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import { DisplaySettings } from "@/components/shell/display-settings";
 import { useRouter } from "next/navigation";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -339,6 +340,7 @@ export function SettingsPanel({
       <ProfileForm profile={profile} title={t.educationSection} />
       <StudySettings settings={settings} />
       <AppearanceSettings />
+      <DisplaySettings />
       <ExperienceSettings />
       <LanguageSettings settings={settings} />
       <CompanionSettings />
