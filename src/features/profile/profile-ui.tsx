@@ -26,6 +26,7 @@ import { useInstallFocusly } from "@/features/pwa/install-provider";
 import { CompanionSettings } from "@/features/study-companion/settings";
 import { ExperienceSettings } from "@/features/study-continuity/experience-settings";
 import type { Database } from "@/types/database";
+import { latinDigits } from "@/lib/format/latin";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 type Settings = Database["public"]["Tables"]["user_settings"]["Row"];
@@ -398,11 +399,11 @@ export function ProfileView({
             ],
             [
               t.dailyGoal,
-              `${new Intl.NumberFormat(locale).format(profile.daily_goal_minutes ?? 0)} ${phase3[locale].minutes}`,
+              `${new Intl.NumberFormat(latinDigits(locale)).format(profile.daily_goal_minutes ?? 0)} ${phase3[locale].minutes}`,
             ],
             [
               t.subjectCount,
-              new Intl.NumberFormat(locale).format(subjectsCount),
+              new Intl.NumberFormat(latinDigits(locale)).format(subjectsCount),
             ],
             [
               t.completedFocus,
@@ -412,7 +413,7 @@ export function ProfileView({
             ],
             [
               t.currentStreak,
-              `${new Intl.NumberFormat(locale).format(progress.streak)} ${phase4[locale].days}`,
+              `${new Intl.NumberFormat(latinDigits(locale)).format(progress.streak)} ${phase4[locale].days}`,
             ],
           ].map(([label, value]) => (
             <div key={label}>

@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { Card } from "@/components/ui/card";
 import type { ChallengeProgress } from "./data";
+import { latinDigits } from "@/lib/format/latin";
 
 type Snapshot = { userId: string; challenges: readonly ChallengeProgress[] } | null;
 
 export function DailyChallengesWidget({ snapshot }: { snapshot: Snapshot }) {
   const { locale } = useLocale();
   const ar = locale === "ar";
-  const number = new Intl.NumberFormat(locale);
+  const number = new Intl.NumberFormat(latinDigits(locale));
   const daily = snapshot?.challenges.filter((row) => row.challenge_key === "daily_focus_25" || row.challenge_key === "daily_tasks_2") ?? [];
   const completed = daily.filter((row) => row.completed).length;
   return (

@@ -52,8 +52,8 @@ export async function Landing() {
             </Card>
             <Card variant="accent" className="preview-goal">
               <p className="eyebrow">{p.goal}</p>
-              <p className="preview-duration display-type"><bdi>{ar ? "١س ٤٥د" : "1h 45m"}</bdi></p>
-              <p>{ar ? "من هدف ٣ ساعات" : "of a 3 hour goal"}</p>
+              <p className="preview-duration display-type"><bdi>{ar ? "1س 45د" : "1h 45m"}</bdi></p>
+              <p>{ar ? "من هدف 3 ساعات" : "of a 3 hour goal"}</p>
               <div className="preview-track" aria-hidden="true"><span /></div>
               <p className="mt-5 text-sm">{t.intentText}</p>
             </Card>
@@ -87,9 +87,9 @@ export async function Landing() {
         <section className={styles.companion} aria-labelledby="companion-title">
           <div><p className="eyebrow">{ar ? "اتعرّف على رفيق المذاكرة" : "Meet your Study Companion"}</p><h2 id="companion-title">{ar ? "مساعدة بسيطة، في وقتها." : "A little help, right when you need it."}</h2><p>{ar ? "حوّل فكرتك لخطوة مترتبة. رفيقك يساعدك في المهام والتذكيرات والخطط والأهداف جوه Focusly." : "Turn a thought into an organized next step. Your Companion helps with tasks, reminders, plans, and goals across Focusly."}</p></div>
           <CompanionDemo ar={ar}><figure className={styles.chat}><figcaption>{ar ? "جرّب المحادثة التوضيحية" : "TRY THE ILLUSTRATIVE CONVERSATION"}</figcaption>
-            <p className={styles.student}>{ar ? "انقل جلسة البرمجة بتاعة بكرة للساعة ٧ مساءً." : "Move tomorrow’s programming session to 7 PM."}</p>
+            <p className={styles.student}>{ar ? "انقل جلسة البرمجة بتاعة بكرة للساعة 7 مساءً." : "Move tomorrow’s programming session to 7 PM."}</p>
             <p>{ar ? "تمام 👌 خلينا نتأكد إن الوقت فاضي." : "Sure 👌 Let’s check that the time is free."}</p>
-            <p className={styles.student}>{ar ? "وخلي هدفي اليومي ٩٠ دقيقة." : "And set my daily goal to 90 minutes."}</p>
+            <p className={styles.student}>{ar ? "وخلي هدفي اليومي 90 دقيقة." : "And set my daily goal to 90 minutes."}</p>
           </figure></CompanionDemo>
         </section>
         <section className={styles.final}><h2>{ar ? "جاهز تنظم مذاكرتك؟" : "Ready to make studying feel easier?"}</h2><p>{ar ? "ابدأ بخطوة بسيطة، وخلي كل يوم أقرب لهدفك." : "Build better study habits, one focused day at a time."}</p><ButtonLink href="/signup">{ar ? "ابدأ مع Focusly" : "Start Using Focusly"}</ButtonLink></section>

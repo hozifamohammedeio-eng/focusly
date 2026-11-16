@@ -46,6 +46,7 @@ import {
   type View,
   type Occurrence,
 } from "./logic";
+import { latinDigits } from "@/lib/format/latin";
 
 const FOCUSLY_DAILY_MOTIVATION = {
   ar: [
@@ -171,7 +172,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
     );
   const subjectColor = (id: string | null) =>
     data.subjects.find((s) => s.id === id)?.color || "var(--muted)";
-  const number = (n: number) => new Intl.NumberFormat(locale).format(n);
+  const number = (n: number) => new Intl.NumberFormat(latinDigits(locale)).format(n);
   function success(text: string) {
     setMessage(text);
     setError("");

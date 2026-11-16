@@ -1,4 +1,5 @@
 import type { Database } from "../../types/database.ts";
+import { latinDigits } from "../../lib/format/latin.ts";
 export type Subject = Database["public"]["Tables"]["subjects"]["Row"];
 export type Task = Database["public"]["Tables"]["tasks"]["Row"];
 export type Block = Database["public"]["Tables"]["study_blocks"]["Row"];
@@ -64,7 +65,7 @@ function dateFormatter(locale: string, options: Intl.DateTimeFormatOptions) {
   const key = JSON.stringify([locale, options]);
   let formatter = formatters.get(key);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(locale, options);
+    formatter = new Intl.DateTimeFormat(latinDigits(locale), options);
     if (formatters.size >= 64) formatters.delete(formatters.keys().next().value!);
     formatters.set(key, formatter);
   }

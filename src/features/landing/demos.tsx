@@ -23,7 +23,7 @@ export function TimerDemo({ ar }: { ar: boolean }) {
     <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" /><circle className={styles.ring} cx="50" cy="50" r="44" pathLength="1" strokeDasharray="1" strokeDashoffset={remaining === null ? 0 : 1 - remaining / 8} /></svg>
     <span className={styles.digits} dir="ltr">{remaining === null ? "25:00" : `00:0${remaining}`}</span>
     <Button disabled={remaining !== null && remaining > 0} onClick={() => setRemaining(8)}>{remaining === 0 ? (ar ? "جرّب تاني" : "Try again") : (ar ? "ابدأ جلسة تركيز" : "Start Focus Session")}</Button>
-    <small>{ar ? "تجربة توضيحية لمدة ٨ ثوانٍ" : "An 8-second illustrative demo"}</small>
+    <small>{ar ? "تجربة توضيحية لمدة 8 ثوانٍ" : "An 8-second illustrative demo"}</small>
     <span role="status" className="sr-only">{remaining === 0 ? (ar ? "انتهت التجربة" : "Demo complete") : ""}</span>
   </div>;
 }
@@ -80,8 +80,8 @@ export function CompanionDemo({ ar, children }: { ar: boolean; children: ReactNo
   }, [typing]);
   return <div className={styles.companion} data-played={played}>
     {children}
-    <span className={styles.typing} role="status" aria-live="polite">{typing ? (ar ? "الرفيق بيكتب…" : "Companion is typing…") : played ? (ar ? "تمام ✅ هدفك اليومي بقى ٩٠ دقيقة." : "Done ✅ Your daily goal is 90 minutes.") : (ar ? "اضغط عشان تشوف رد الرفيق" : "Press to see the Companion respond")}</span>
-    <p className={styles.goal} role="status">{ar ? "الهدف اليومي: " : "Daily goal: "}{played ? (ar ? "٩٠ دقيقة" : "90 minutes") : (ar ? "٣ ساعات" : "3 hours")}</p>
+    <span className={styles.typing} role="status" aria-live="polite">{typing ? (ar ? "الرفيق بيكتب…" : "Companion is typing…") : played ? (ar ? "تمام ✅ هدفك اليومي بقى 90 دقيقة." : "Done ✅ Your daily goal is 90 minutes.") : (ar ? "اضغط عشان تشوف رد الرفيق" : "Press to see the Companion respond")}</span>
+    <p className={styles.goal} role="status">{ar ? "الهدف اليومي: " : "Daily goal: "}{played ? (ar ? "90 دقيقة" : "90 minutes") : (ar ? "3 ساعات" : "3 hours")}</p>
     <Button variant="ghost" disabled={typing} onClick={() => { setPlayed(false); setTyping(true); }}>{ar ? "جرّب التغيير التوضيحي" : "Try the illustrative change"}</Button>
   </div>;
 }

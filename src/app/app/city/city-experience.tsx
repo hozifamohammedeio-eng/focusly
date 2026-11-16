@@ -15,6 +15,7 @@ import { CityBuildingArt } from "./city-building-art";
 import { ConstructionCity } from "@/features/city/construction-city";
 import type { ConstructionState } from "@/features/city/construction";
 import styles from "./city.module.css";
+import { latinDigits } from "@/lib/format/latin";
 
 function Status({ building, overview, locale }: { building: CityBuilding; overview: CityOverview; locale: "en" | "ar" }) {
   const t = cityCopy[locale];
@@ -27,7 +28,7 @@ export function CityExperience({ timezone = "UTC", overview, focusProgress = nul
   const { locale } = useLocale();
   const t = cityCopy[locale];
   const ar = locale === "ar";
-  const number = (value: number) => new Intl.NumberFormat(locale).format(value);
+  const number = (value: number) => new Intl.NumberFormat(latinDigits(locale)).format(value);
   const [selectedKey, setSelectedKey] = useState<BuildingKey>("knowledge_center");
   const [growing, setGrowing] = useState<BuildingKey[]>([]);
   const [towerFrom, setTowerFrom] = useState<number | null>(null);
@@ -153,7 +154,7 @@ export function CityExperience({ timezone = "UTC", overview, focusProgress = nul
     </div>
 
     <section className={styles.activity} aria-labelledby="city-activity-title"><h2 id="city-activity-title">{t.activity}</h2>
-      {overview.activity.length ? <ol>{overview.activity.map((event, index) => <li key={`${event.key}-${event.level}-${event.at}-${index}`}><span className={styles.activityDot} aria-hidden="true" /><span>{t.names[event.key]} {t.reached} {number(event.level)}</span><time dateTime={event.at}>{new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(event.at))}</time></li>)}</ol>
+      {overview.activity.length ? <ol>{overview.activity.map((event, index) => <li key={`${event.key}-${event.level}-${event.at}-${index}`}><span className={styles.activityDot} aria-hidden="true" /><span>{t.names[event.key]} {t.reached} {number(event.level)}</span><time dateTime={event.at}>{new Intl.DateTimeFormat(latinDigits(locale), { dateStyle: "medium" }).format(new Date(event.at))}</time></li>)}</ol>
         : <p>{t.noActivity}</p>}
     </section>
   </main>;

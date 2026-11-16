@@ -25,6 +25,7 @@ import {
   goalProgress,
   type Progress,
 } from "./logic";
+import { latinDigits } from "@/lib/format/latin";
 export function ProgressHeading({
   name,
   hour,
@@ -123,7 +124,7 @@ export function WeeklyChart({ progress }: { progress: Progress }) {
               />
             </div>
             <span>
-              {new Intl.DateTimeFormat(locale, {
+              {new Intl.DateTimeFormat(latinDigits(locale), {
                 weekday: "short",
                 timeZone: "UTC",
               }).format(new Date(d.day + "T12:00:00Z"))}
@@ -144,7 +145,7 @@ export function StreakCard({ streak }: { streak: number }) {
     <Card variant="paper" className="streak-card">
       <h2 className="font-semibold">{t.streak}</h2>
       <p className="my-4 text-3xl font-semibold">
-        {new Intl.NumberFormat(locale).format(streak)}{" "}
+        {new Intl.NumberFormat(latinDigits(locale)).format(streak)}{" "}
         <span className="text-base font-normal">{t.days}</span>
       </p>
       <p className="muted text-sm">{t.streakHint}</p>
@@ -232,7 +233,7 @@ export function NextSession({
             )}
           </p>
           <p className="muted mt-3">
-            {new Intl.DateTimeFormat(locale, {
+            {new Intl.DateTimeFormat(latinDigits(locale), {
               dateStyle: "medium",
               timeStyle: "short",
               timeZone: zone,
@@ -257,7 +258,7 @@ export function NextSession({
 export function StatsSummary({ progress }: { progress: Progress }) {
   const { locale } = useLocale(),
     t = phase4[locale],
-    n = (v: number) => new Intl.NumberFormat(locale).format(v);
+    n = (v: number) => new Intl.NumberFormat(latinDigits(locale)).format(v);
   return (
     <>
       <div className="stats-summary">
@@ -368,7 +369,7 @@ export function History({
         <div>
           <p className="muted text-sm">{t.totalSessions}</p>
           <p className="mt-2 text-2xl font-semibold">
-            {new Intl.NumberFormat(locale).format(progress.totalSessions)}
+            {new Intl.NumberFormat(latinDigits(locale)).format(progress.totalSessions)}
           </p>
         </div>
       </div>
@@ -389,7 +390,7 @@ export function History({
               </p>
               <p className="muted mt-1 text-sm">
                 {s.ended_at
-                  ? new Intl.DateTimeFormat(locale, {
+                  ? new Intl.DateTimeFormat(latinDigits(locale), {
                       dateStyle: "medium",
                       timeStyle: "short",
                       timeZone: progress.zone,

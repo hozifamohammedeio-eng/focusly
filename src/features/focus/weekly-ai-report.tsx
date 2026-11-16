@@ -94,7 +94,7 @@ function formatDate(
     new Date(`${date}T12:00:00`);
 
   return new Intl.DateTimeFormat(
-    ar ? "ar-EG" : "en-US",
+    ar ? "ar-EG-u-nu-latn" : "en-US",
     {
       weekday: "long",
       day: "numeric",
@@ -296,7 +296,7 @@ function PdfReport({
   const generatedLabel =
     generatedAt
       ? new Intl.DateTimeFormat(
-          ar ? "ar-EG" : "en-US",
+          ar ? "ar-EG-u-nu-latn" : "en-US",
           {
             dateStyle: "medium",
             timeStyle: "short",
@@ -1038,7 +1038,7 @@ export function WeeklyAiReport({
     report?.generated_at
       ? new Intl.DateTimeFormat(
           ar
-            ? "ar-EG"
+            ? "ar-EG-u-nu-latn"
             : "en-US",
           {
             dateStyle: "medium",

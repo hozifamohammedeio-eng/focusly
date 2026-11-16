@@ -4,13 +4,14 @@ import { useLab } from "./lab-shell";
 import { copy } from "./copy";
 import { Card, Icon } from "./primitives";
 import s from "./design-lab.module.css";
+import { latinDigits } from "@/lib/format/latin";
 export function DesignLab() {
  const { locale, state, setState, completed, toggleTask } = useLab();
  const complete = completed.includes("integration");
  const setComplete = () => toggleTask("integration");
  const [prepared,setPrepared] = useState(false);
  const t=copy[locale];
- const number=(n:number)=>new Intl.NumberFormat(locale).format(n);
+ const number=(n:number)=>new Intl.NumberFormat(latinDigits(locale)).format(n);
  return <>
         <div id="lab-overview" className={s.welcome}><div><p className={s.eyebrow}>{t.greeting}</p><h1>{t.welcome}</h1><p className={s.subtitle}>{t.intro}</p></div><p className={s.date}>{t.date}</p></div>
         <div className={s.sectionHead}><h2>{t.today}</h2></div>

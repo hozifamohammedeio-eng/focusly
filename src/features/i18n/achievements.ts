@@ -51,13 +51,13 @@ export const achievementCopy: Record<Locale, Copy> = {
     entries: {
       first_focus: { name: "أول تركيز", description: "أول جلسة مذاكرة مكتملة.", requirement: "أكمل جلسة تركيز مدتها دقيقة واحدة على الأقل.", encouragement: "جلسة واحدة بتركيز هي بداية تستحق التقدير.", unit: "جلسات" },
       focus_5: { name: "خمس جلسات", description: "خلّي التركيز عادة مستمرة.", requirement: "أكمل خمس جلسات تركيز مؤهلة.", encouragement: "كل مرة ترجع فيها لمذاكرتك بتفرق.", unit: "جلسات" },
-      focus_60_minutes: { name: "ساعة تركيز", description: "ساعة كاملة من الانتباه الحقيقي.", requirement: "اجمع ٦٠ دقيقة تركيز كاملة من جلسات مؤهلة.", encouragement: "الساعة الكاملة بتتكوّن دقيقة وراء دقيقة.", unit: "دقائق" },
-      focus_300_minutes: { name: "خمس ساعات تركيز", description: "وقت أعمق خصصته لمذاكرتك.", requirement: "اجمع ٣٠٠ دقيقة تركيز كاملة من جلسات مؤهلة.", encouragement: "استمرارك الهادئ بيصنع فرقًا واضحًا.", unit: "دقائق" },
+      focus_60_minutes: { name: "ساعة تركيز", description: "ساعة كاملة من الانتباه الحقيقي.", requirement: "اجمع 60 دقيقة تركيز كاملة من جلسات مؤهلة.", encouragement: "الساعة الكاملة بتتكوّن دقيقة وراء دقيقة.", unit: "دقائق" },
+      focus_300_minutes: { name: "خمس ساعات تركيز", description: "وقت أعمق خصصته لمذاكرتك.", requirement: "اجمع 300 دقيقة تركيز كاملة من جلسات مؤهلة.", encouragement: "استمرارك الهادئ بيصنع فرقًا واضحًا.", unit: "دقائق" },
       first_task: { name: "أول خطوة", description: "حوّل خطة إلى مهمة منجزة.", requirement: "أكمل مهمة مذاكرة واحدة.", encouragement: "المهمة المكتملة تسهّل عليك الخطوة الجاية.", unit: "مهام" },
       tasks_10: { name: "عشر مهام", description: "سجل واضح من العمل المنجز.", requirement: "أكمل عشر مهام مذاكرة.", encouragement: "خططك بتتحول إلى تقدم حقيقي.", unit: "مهام" },
-      level_2: { name: "المستوى الثاني", description: "مكافآت مذاكرتك بتتراكم.", requirement: "احصل على ١٠٠ XP من مكافآت موثوقة.", encouragement: "كمل مذاكرتك واجمع تقدمك الحقيقي.", unit: "XP" },
-      level_5: { name: "المستوى الخامس", description: "محطة مهمة من الاستمرار.", requirement: "احصل على ٥٥٠ XP من مكافآت موثوقة.", encouragement: "مجهودك بيكوّن عادة ثابتة.", unit: "XP" },
-      first_subject_level_2: { name: "مذاكر المادة", description: "سجل مذاكرتك في مادة واحدة. XP للنشاط، مش مقياس للفهم.", requirement: "احصل على ١٠٠ XP منسوبة إلى إحدى موادك.", encouragement: "امنح مادة تهمك مزيدًا من الوقت.", unit: "XP في مادة" },
+      level_2: { name: "المستوى الثاني", description: "مكافآت مذاكرتك بتتراكم.", requirement: "احصل على 100 XP من مكافآت موثوقة.", encouragement: "كمل مذاكرتك واجمع تقدمك الحقيقي.", unit: "XP" },
+      level_5: { name: "المستوى الخامس", description: "محطة مهمة من الاستمرار.", requirement: "احصل على 550 XP من مكافآت موثوقة.", encouragement: "مجهودك بيكوّن عادة ثابتة.", unit: "XP" },
+      first_subject_level_2: { name: "مذاكر المادة", description: "سجل مذاكرتك في مادة واحدة. XP للنشاط، مش مقياس للفهم.", requirement: "احصل على 100 XP منسوبة إلى إحدى موادك.", encouragement: "امنح مادة تهمك مزيدًا من الوقت.", unit: "XP في مادة" },
     },
   },
 };

@@ -8,6 +8,7 @@ import { NEW_ACHIEVEMENTS_KEY, recentAchievementKeys } from "@/features/progress
 import { almostThere, recentlyUnlocked, confirmedNewlyUnlockedKeys, type AchievementState, type AchievementView } from "@/features/progression/achievement-view";
 import type { AchievementKey } from "@/features/progression/achievements";
 import styles from "./achievements.module.css";
+import { latinDigits } from "@/lib/format/latin";
 
 type Filter = "all" | AchievementState;
 type Category = AchievementView["definition"]["category"];
@@ -28,7 +29,7 @@ function Badge({ category, state, newUnlock = false }: { category: Category; sta
 export function AchievementsExperience({ views }: { views: readonly AchievementView[] | null }) {
   const { locale } = useLocale();
   const t = achievementCopy[locale];
-  const number = (value: number) => new Intl.NumberFormat(locale).format(value);
+  const number = (value: number) => new Intl.NumberFormat(latinDigits(locale)).format(value);
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedKey, setSelectedKey] = useState<AchievementKey | null>(null);
   const [newKeys, setNewKeys] = useState<AchievementKey[]>([]);
@@ -107,7 +108,7 @@ export function AchievementsExperience({ views }: { views: readonly AchievementV
         <h2 id="achievements-recent-title">{t.recent}</h2>
         <div>{recent.map((view) => <button key={view.definition.key} type="button" onClick={() => setSelectedKey(view.definition.key)}>
           <Badge category={view.definition.category} state="unlocked" newUnlock={newKeys.includes(view.definition.key)} />
-          <span>{t.entries[view.definition.key].name}<small><time dateTime={view.unlockedAt!}>{new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(view.unlockedAt!))}</time></small></span>
+          <span>{t.entries[view.definition.key].name}<small><time dateTime={view.unlockedAt!}>{new Intl.DateTimeFormat(latinDigits(locale), { dateStyle: "medium" }).format(new Date(view.unlockedAt!))}</time></small></span>
         </button>)}</div>
       </section>}
     </>}
@@ -124,7 +125,7 @@ export function AchievementsExperience({ views }: { views: readonly AchievementV
         <div className={styles.track} role="progressbar" aria-label={t.progress} aria-valuenow={Math.min(selected.progress, selected.target)} aria-valuemin={0} aria-valuemax={selected.target}><i style={{ width: `${selected.percent}%` }} /></div>
         {!selected.unlockedAt && selected.progress >= selected.target && <p>{t.reached}</p>}
         <h4>{t.reward}</h4><p>+{number(selected.definition.rewards.xp)} XP · +{number(selected.definition.rewards.coins)} {t.coins}</p>
-        {selected.unlockedAt && <p>{t.earned} <time dateTime={selected.unlockedAt}>{new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(selected.unlockedAt))}</time></p>}
+        {selected.unlockedAt && <p>{t.earned} <time dateTime={selected.unlockedAt}>{new Intl.DateTimeFormat(latinDigits(locale), { dateStyle: "long" }).format(new Date(selected.unlockedAt))}</time></p>}
         <p className={styles.encouragement}>{t.entries[selected.definition.key].encouragement}</p>
       </div>
     </Dialog>}

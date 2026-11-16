@@ -1,5 +1,6 @@
 import type { Database } from "../../types/database.ts";
 import { dateAdd, dayInZone } from "../planning/logic.ts";
+import { latinDigits } from "../../lib/format/latin.ts";
 export type FocusSession =
   Database["public"]["Tables"]["focus_sessions"]["Row"];
 export type TimerReply = { session: FocusSession | null; serverNow: string };
@@ -91,7 +92,7 @@ export function formatDuration(seconds: number, locale: "en" | "ar") {
   const minutes = Math.floor(Math.max(0, seconds) / 60),
     h = Math.floor(minutes / 60),
     m = minutes % 60,
-    n = new Intl.NumberFormat(locale);
+    n = new Intl.NumberFormat(latinDigits(locale));
   if (!minutes) return locale === "ar" ? "أقل من دقيقة" : "Less than 1 min";
   return [
     h ? `${n.format(h)} ${locale === "ar" ? "س" : "h"}` : "",

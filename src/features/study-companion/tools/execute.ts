@@ -337,7 +337,7 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
       }
       case "set_goal": {
         const goal = Number(a.value);
-        if (!Number.isInteger(goal) || goal < 5 || goal > 720) return error(locale, "Choose a goal between 5 and 720 minutes.", "اختار هدف بين ٥ و٧٢٠ دقيقة.");
+        if (!Number.isInteger(goal) || goal < 5 || goal > 720) return error(locale, "Choose a goal between 5 and 720 minutes.", "اختار هدف بين 5 و720 دقيقة.");
         const result = await student.client.from("profiles").update({ daily_goal_minutes: goal }).eq("id", owner).select("id").single();
         if (result.error) return error(locale, "I couldn't change your goal.", "معرفتش أغير هدفك.");
         revalidatePath("/app", "layout");

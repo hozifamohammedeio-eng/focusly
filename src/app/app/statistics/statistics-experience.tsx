@@ -9,13 +9,14 @@ import { formatDuration, type Progress } from "@/features/focus/logic";
 import { statisticsWeek, subjectShare } from "@/features/focus/statistics-view";
 import { dateAdd, formatDay, formatRange, type Subject } from "@/features/planning/logic";
 import styles from "./statistics.module.css";
+import { latinDigits } from "@/lib/format/latin";
 
 export function StatisticsExperience({ progress, subjects }: { progress: Progress; subjects: Subject[] }) {
   const { locale } = useLocale();
   const t = statisticsCopy[locale];
   const p2 = useCopy();
   const week = statisticsWeek(progress);
-  const number = (value: number) => new Intl.NumberFormat(locale).format(value);
+  const number = (value: number) => new Intl.NumberFormat(latinDigits(locale)).format(value);
   const duration = (seconds: number) => seconds === 0 ? `${number(0)} ${t.minutes}` : formatDuration(seconds, locale);
   const subjectName = (id: string | null) => {
     if (id === null) return t.unassigned;
@@ -68,7 +69,7 @@ export function StatisticsExperience({ progress, subjects }: { progress: Progres
 
         <section className={styles.card} aria-labelledby="statistics-recent"><p className={styles.kicker}>{t.allTime}</p><h2 id="statistics-recent">{t.recent}</h2>
           <div className={styles.lifetime}><div><span>{t.allTime}</span><strong>{duration(progress.totalSeconds)}</strong></div><div><span>{t.totalSessions}</span><strong>{number(progress.totalSessions)}</strong></div></div>
-          {progress.recent.length ? <ol className={styles.recentList}>{progress.recent.map(session => <li key={session.id}><div><strong>{subjectName(session.subject_id)}</strong><small>{session.ended_at ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: progress.zone }).format(new Date(session.ended_at)) : ""}</small></div><span>{duration(session.duration_seconds)}</span></li>)}</ol> : <p className={styles.sectionHint}>{t.noRecent}</p>}
+          {progress.recent.length ? <ol className={styles.recentList}>{progress.recent.map(session => <li key={session.id}><div><strong>{subjectName(session.subject_id)}</strong><small>{session.ended_at ? new Intl.DateTimeFormat(latinDigits(locale), { dateStyle: "medium", timeStyle: "short", timeZone: progress.zone }).format(new Date(session.ended_at)) : ""}</small></div><span>{duration(session.duration_seconds)}</span></li>)}</ol> : <p className={styles.sectionHint}>{t.noRecent}</p>}
         </section>
       </div>
     </>}

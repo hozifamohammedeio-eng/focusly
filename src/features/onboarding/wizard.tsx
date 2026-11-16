@@ -24,6 +24,7 @@ import {
   type Stage,
 } from "@/features/education/config";
 import { EducationFields } from "@/features/education/fields";
+import { latinDigits } from "@/lib/format/latin";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export function OnboardingWizard({ profile }: { profile: Profile }) {
@@ -63,7 +64,7 @@ export function OnboardingWizard({ profile }: { profile: Profile }) {
   );
   const titles = [t.step1, t.step2, t.step3, t.step4, t.step5, t.step6];
   const intros = [t.intro1, t.intro2, t.intro3, t.intro4, t.intro5, t.intro6];
-  const format = (value: number) => new Intl.NumberFormat(locale).format(value);
+  const format = (value: number) => new Intl.NumberFormat(latinDigits(locale)).format(value);
 
   function updateEducation(next: typeof education) {
     const previous = new Set(

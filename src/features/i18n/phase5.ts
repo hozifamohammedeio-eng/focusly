@@ -50,7 +50,7 @@ export const phase5 = {
     stage: "المرحلة الدراسية",
     schoolYear: "السنة الدراسية",
     dailyGoal: "هدف المذاكرة اليومي",
-    dailyGoalHint: "اختار من ٥ إلى ٧٢٠ دقيقة يوميًا.",
+    dailyGoalHint: "اختار من 5 إلى 720 دقيقة يوميًا.",
     saveProfile: "حفظ الملف الشخصي",
     profileSaved: "تم حفظ الملف الشخصي.",
     profileError: "تعذر حفظ ملفك الشخصي. راجع البيانات وحاول مرة أخرى.",

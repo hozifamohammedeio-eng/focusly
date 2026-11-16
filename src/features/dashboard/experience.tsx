@@ -17,6 +17,7 @@ import { challengesCopy } from "@/features/i18n/challenges";
 import { achievementCopy } from "@/features/i18n/achievements";
 import type { DashboardData } from "./data";
 import styles from "./dashboard.module.css";
+import { latinDigits } from "@/lib/format/latin";
 
 function SectionHead({ id, title, href, label }: { id: string; title: string; href: string; label: string }) {
   return <div className={styles.sectionHead}><h2 id={id}>{title}</h2><Link href={href}>{label}<span aria-hidden="true"> ↗</span></Link></div>;
@@ -39,7 +40,7 @@ export function DashboardExperience({ data }: { data: DashboardData }) {
   const challengeText = challengesCopy[locale];
   const achievementText = achievementCopy[locale];
   const subjectText = useCopy();
-  const number = (value: number) => new Intl.NumberFormat(locale).format(value);
+  const number = (value: number) => new Intl.NumberFormat(latinDigits(locale)).format(value);
   const duration = (seconds: number) => seconds === 0 ? `${number(0)} ${t.minutes}` : formatDuration(seconds, locale);
   const hour = Number(new Intl.DateTimeFormat("en", { hour: "numeric", hourCycle: "h23", timeZone: data.zone }).format(new Date(data.now)));
   const greeting = hour < 12 ? t.morning : hour < 18 ? t.afternoon : t.evening;

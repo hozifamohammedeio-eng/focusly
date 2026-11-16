@@ -19,6 +19,7 @@ import type { AgentCall } from "./tools/registry";
 import type { AgentMemory, AgentPage } from "./tools/memory";
 import { companionTone } from "./tone";
 import styles from "./companion.module.css";
+import { latinDigits } from "@/lib/format/latin";
 
 type Message = { role: "student" | "companion"; text: string; taskId?: string | null; card?: AgentCard };
 const keep = (items: Message[]) => items.slice(-12);
@@ -221,7 +222,7 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
       </div>}
       {plan && <div className="grid gap-2 border-t border-[var(--border)] px-4 py-3 text-sm">
         {plan.blocks.map(block => <p key={block.startsAt}>
-          <time dateTime={block.startsAt}>{new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-US", { hour: "numeric", minute: "2-digit", timeZone: plan.zone }).format(new Date(block.startsAt))}</time>
+          <time dateTime={block.startsAt}>{new Intl.DateTimeFormat(latinDigits(locale) === "ar" ? "ar-EG-u-nu-latn" : "en-US", { hour: "numeric", minute: "2-digit", timeZone: plan.zone }).format(new Date(block.startsAt))}</time>
           {" · "}<span dir="auto">{block.title}</span>
         </p>)}
         <div className="flex gap-2"><Button type="button" onClick={apply} disabled={pending}>{t.applyPlan}</Button>
@@ -251,7 +252,7 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
       </div>}
       {upcoming.length > 0 && <details className="border-t border-[var(--border)] px-4 py-2 text-xs">
         <summary>{locale === "ar" ? "التذكيرات القادمة" : "Upcoming reminders"}</summary>
-        <ul className="mt-2 grid gap-1">{upcoming.map(item => <li key={item.id} dir="auto">{item.title} · {new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-US", { dateStyle: "short", timeStyle: "short", timeZone: zone }).format(new Date(item.remindAt))}</li>)}</ul>
+        <ul className="mt-2 grid gap-1">{upcoming.map(item => <li key={item.id} dir="auto">{item.title} · {new Intl.DateTimeFormat(latinDigits(locale) === "ar" ? "ar-EG-u-nu-latn" : "en-US", { dateStyle: "short", timeStyle: "short", timeZone: zone }).format(new Date(item.remindAt))}</li>)}</ul>
       </details>}
       <div className={styles.quick}>
         <button type="button" disabled={pending} onClick={() => { setMemory(null); setSessionMemory({}); setAgentPending(undefined); setAgentChoice(undefined); setMessages([{ role: "companion", text: locale === "ar" ? "مسحت سياق المحادثة المؤقت. المهام الحالية بنجيبها من التطبيق." : "Temporary conversation context cleared. Current tasks come from the app." }]); }}>

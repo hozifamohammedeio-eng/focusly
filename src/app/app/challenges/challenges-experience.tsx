@@ -9,6 +9,7 @@ import { challengeViews, nextChallenge, type ChallengeView } from "@/features/ch
 import { challengesCopy } from "@/features/i18n/challenges";
 import { useLocale } from "@/features/i18n/locale-provider";
 import styles from "./challenges.module.css";
+import { latinDigits } from "@/lib/format/latin";
 
 type ChallengeKind = "daily" | "weekly";
 
@@ -33,8 +34,8 @@ function ChallengeIcon({ keyName }: { keyName: ChallengeKey }) {
 export function ChallengesExperience({ challenges, timeZone = "UTC" }: { challenges: readonly ChallengeProgress[] | null; timeZone?: string }) {
   const { locale } = useLocale();
   const t = challengesCopy[locale];
-  const number = (value: number) => new Intl.NumberFormat(locale).format(value);
-  const date = (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone }).format(new Date(value));
+  const number = (value: number) => new Intl.NumberFormat(latinDigits(locale)).format(value);
+  const date = (value: string) => new Intl.DateTimeFormat(latinDigits(locale), { dateStyle: "medium", timeStyle: "short", timeZone }).format(new Date(value));
   const [kind, setKind] = useState<ChallengeKind>("daily");
   const [selectedKey, setSelectedKey] = useState<ChallengeKey | null>(null);
   const views = challengeViews(challenges);
