@@ -117,7 +117,7 @@ export function AppShell({ settings, name, stats, children }: {
           <Link href="/app/more" className={`${styles.iconButton} ${styles.navButton}`} aria-label={t.allPages}><Icon name="pages" /></Link>
           <Link href="/app/settings" className={`${styles.iconButton} ${styles.navButton}`} aria-label={t.settings}
             aria-current={path.startsWith("/app/settings") ? "page" : undefined}><Icon name="settings" /></Link>
-          <Link href="/app/profile" className={styles.avatar} aria-label={t.me}
+          <Link href="/app/statistics" className={styles.avatar} aria-label={t.me}
             aria-current={meActive(path) ? "page" : undefined}>{initials(name)}</Link>
         </div>
       </header>

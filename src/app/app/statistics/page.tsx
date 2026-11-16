@@ -1,4 +1,5 @@
 import { progressData } from "@/features/focus/data";
+import { SectionTabs } from "@/components/shell/section-tabs";
 import { WeeklyAiReport } from "@/features/focus/weekly-ai-report";
 import { StatisticsExperience } from "./statistics-experience";
 import { studyReflections } from "@/features/study-continuity/actions";
@@ -10,6 +11,7 @@ export default async function Page() {
 
   return (
     <main id="main" className="study-main">
+      <SectionTabs group="me" />
       <StatisticsExperience progress={progress} subjects={subjects} />
       <ReviewList rows={await studyReflections()} />
       {progress.totalSessions > 0 && <WeeklyAiReport

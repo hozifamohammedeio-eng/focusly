@@ -23,7 +23,7 @@ export const shellCopy = {
     graphics: "Graphics",
     graphicsHigh: "High",
     graphicsLight: "Light",
-    tabs: { tasks: "Tasks", subjects: "Subjects", planner: "Week", calendar: "Calendar", schedule: "Lessons" },
+    tabs: { tasks: "Tasks", subjects: "Subjects", planner: "Week", calendar: "Calendar", schedule: "Lessons", progress: "Progress", challenges: "Challenges", achievements: "Achievements", profile: "Profile" },
   },
   ar: {
     skip: "انتقل إلى المحتوى",
@@ -48,6 +48,6 @@ export const shellCopy = {
     graphics: "الرسومات",
     graphicsHigh: "عالية",
     graphicsLight: "خفيفة",
-    tabs: { tasks: "المهام", subjects: "المواد", planner: "الأسبوع", calendar: "التقويم", schedule: "جدول الدروس" },
+    tabs: { tasks: "المهام", subjects: "المواد", planner: "الأسبوع", calendar: "التقويم", schedule: "جدول الدروس", progress: "التقدم", challenges: "التحديات", achievements: "الإنجازات", profile: "الملف الشخصي" },
   },
 } as const;

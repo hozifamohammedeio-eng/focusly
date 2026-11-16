@@ -60,3 +60,31 @@
 @media (max-width: 760px) { .detailsGrid { grid-template-columns: 1fr; } .sectionHead { flex-wrap: wrap; } .streak { max-width: none; } }
 @media (max-width: 520px) { .summary { grid-template-columns: 1fr 1fr; gap: 9px; } .summary > div { padding: 14px; gap: 7px; } .summary > div:first-child { grid-column: 1 / -1; } .summary strong { font-size: 1.4rem; } .weekCard, .card, .progression { padding: 18px; border-radius: 19px; } .chart { gap: 2px; } .barArea { height: 105px; } .day { padding-inline: 1px; font-size: .62rem; } .day strong { font-size: .6rem; } .day small { font-size: .58rem; } .progression dl { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .page *, .page *::before, .page *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ==========================================================================
+   Liquid Glass (design step 7). Presentation only. Tokens: src/styles/tokens.css.
+   ========================================================================== */
+.page {
+  --muted: var(--fx-muted);
+  --foreground: var(--fx-ink);
+  --border: var(--fx-line);
+  --surface: var(--fx-surface);
+  --surface-subtle: var(--fx-chip);
+  --accent: var(--fx-mint-b);
+  --accent-contrast: var(--fx-on-bright);
+  color: var(--fx-ink);
+  padding-inline: var(--fx-space-6);
+}
+.page :is(h1, h2, h3) { font-family: var(--fx-font-display); letter-spacing: 0; }
+.card, .summary, .weekCard, .lifetime, .progression, .links, .empty {
+  border: 1px solid var(--fx-edge);
+  border-radius: var(--fx-radius-xl);
+  background: var(--fx-sheen), var(--fx-glass-fill);
+  -webkit-backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
+  backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
+  box-shadow: var(--fx-shadow), var(--fx-highlight);
+}
+.track { background: var(--fx-track); box-shadow: inset 0 1px 3px rgb(23 20 58 / 0.14); }
+.track i, .track span { background: var(--fx-mint-fill); }
+@media (max-width: 560px) { .page { padding-inline: var(--fx-space-4); } }
+:global(html[data-quality="light"]) .page :is(.card, .summary, .weekCard, .lifetime, .progression, .links, .empty) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--fx-surface); }

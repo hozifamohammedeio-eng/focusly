@@ -58,3 +58,13 @@ test("Tasks & Subjects and Planner screens are linked by section tabs on the rea
   assert.deepEqual(tabGroups.planner.map((t) => t.href), ["/app/planner", "/app/calendar", "/app/schedule"]);
   for (const tab of [...tabGroups.tasks, ...tabGroups.planner]) assert.ok(existsSync(routeFile(tab.href)), tab.href);
 });
+
+test("Me groups progress, challenges, achievements and profile; the avatar opens it", () => {
+  assert.deepEqual(tabGroups.me.map((t) => t.href), ["/app/statistics", "/app/challenges", "/app/achievements", "/app/profile"]);
+  for (const tab of tabGroups.me) assert.ok(existsSync(routeFile(tab.href)), tab.href);
+  const shell = readFileSync(new URL("../src/components/shell/app-shell.tsx", import.meta.url), "utf8");
+  assert.ok(shell.includes('href="/app/statistics" className={styles.avatar}'));
+  for (const page of ["statistics", "challenges", "achievements", "profile"]) {
+    assert.ok(readFileSync(new URL(`../src/app/app/${page}/page.tsx`, import.meta.url), "utf8").includes('<SectionTabs group="me" />'), page);
+  }
+});

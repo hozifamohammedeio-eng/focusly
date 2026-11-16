@@ -27,14 +27,20 @@ export function meActive(path: string): boolean {
   return meRoutes.some((route) => routeIsActive(path, route));
 }
 
-export type TabGroup = "tasks" | "planner";
-export type TabKey = "tasks" | "subjects" | "planner" | "calendar" | "schedule";
+export type TabGroup = "tasks" | "planner" | "me";
+export type TabKey = "tasks" | "subjects" | "planner" | "calendar" | "schedule" | "progress" | "challenges" | "achievements" | "profile";
 
 /** Segmented tabs shown at the top of related screens (one dock destination, several screens). */
 export const tabGroups: Record<TabGroup, ReadonlyArray<{ key: TabKey; href: string }>> = {
   tasks: [
     { key: "tasks", href: "/app/tasks" },
     { key: "subjects", href: "/app/subjects" },
+  ],
+  me: [
+    { key: "progress", href: "/app/statistics" },
+    { key: "challenges", href: "/app/challenges" },
+    { key: "achievements", href: "/app/achievements" },
+    { key: "profile", href: "/app/profile" },
   ],
   planner: [
     { key: "planner", href: "/app/planner" },

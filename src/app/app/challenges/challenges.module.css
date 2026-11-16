@@ -67,3 +67,31 @@
 @media (max-width: 760px) { .header { flex-direction: column; gap: 12px; } .autoMark { max-width: none; } .hero { grid-template-columns: minmax(0,1fr) 130px; padding: 22px; } .heroOrb { width: 124px; height: 124px; } .heroOrb::before { inset: 8px; } .heroOrb strong { font-size: 1.45rem; } .grid { grid-template-columns: 1fr; } }
 @media (max-width: 540px) { .hero { grid-template-columns: 1fr; gap: 15px; } .heroFigure { justify-content: start; } .heroOrb { width: 115px; height: 115px; } .feature { align-items: start; flex-direction: column; padding: 20px; } .tabs button { padding-inline: 9px; } .tabs small { font-size: .65rem; } .card { padding: 20px; min-height: 300px; } .sectionHead { align-items: start; flex-direction: column; gap: 4px; } .periodNote { text-align: start; } }
 @media (prefers-reduced-motion: reduce) { .card, .heroTrack i, .track i { transition: none; } .card:hover { transform: none; } }
+
+/* ==========================================================================
+   Liquid Glass (design step 7). Presentation only. Tokens: src/styles/tokens.css.
+   ========================================================================== */
+.page {
+  --muted: var(--fx-muted);
+  --foreground: var(--fx-ink);
+  --border: var(--fx-line);
+  --surface: var(--fx-surface);
+  --surface-subtle: var(--fx-chip);
+  --accent: var(--fx-mint-b);
+  --accent-contrast: var(--fx-on-bright);
+  color: var(--fx-ink);
+  padding-inline: var(--fx-space-6);
+}
+.page :is(h1, h2, h3) { font-family: var(--fx-font-display); letter-spacing: 0; }
+.card, .hero, .feature, .detail, .explainer, .notice {
+  border: 1px solid var(--fx-edge);
+  border-radius: var(--fx-radius-xl);
+  background: var(--fx-sheen), var(--fx-glass-fill);
+  -webkit-backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
+  backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
+  box-shadow: var(--fx-shadow), var(--fx-highlight);
+}
+.track { background: var(--fx-track); box-shadow: inset 0 1px 3px rgb(23 20 58 / 0.14); }
+.track i, .track span { background: var(--fx-mint-fill); }
+@media (max-width: 560px) { .page { padding-inline: var(--fx-space-4); } }
+:global(html[data-quality="light"]) .page :is(.card, .hero, .feature, .detail, .explainer, .notice) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--fx-surface); }

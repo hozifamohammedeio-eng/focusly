@@ -30,3 +30,11 @@
   box-shadow: var(--fx-shadow-mint), inset 0 1px 0 rgb(255 255 255 / 0.9);
 }
 .tabs a:focus-visible { outline: 3px solid var(--fx-link); outline-offset: 2px; }
+
+/* Narrow screens: tabs wrap onto a second row instead of overflowing. */
+.tabs ul { max-width: 100%; flex-wrap: wrap; justify-content: center; }
+@media (max-width: 560px) {
+  .tabs { padding-inline: var(--fx-space-3); }
+  .tabs ul { border-radius: var(--fx-radius-lg); }
+  .tabs a { min-height: 38px; padding-inline: 14px; font-size: 0.9rem; }
+}
