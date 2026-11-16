@@ -10,7 +10,7 @@ if(!unconfigured){
  if(!ok)throw new Error('Isolated Auth health failed; the app was not started.');
 }
 console.log(unconfigured?'Unconfigured local preview: Auth, persistence and rewards are unavailable.':'Isolated local stack connected. AI provider intentionally disabled for QA.');
-const child=spawn(process.execPath,[resolve(source,'node_modules/next/dist/bin/next'),'dev','--hostname','127.0.0.1','--port','3000'],{cwd:source,env,stdio:'inherit',windowsHide:true});
+const child=spawn(process.execPath,[resolve(source,'node_modules/next/dist/bin/next'),'dev','--experimental-next-config-strip-types','--hostname','127.0.0.1','--port','3000'],{cwd:source,env,stdio:'inherit',windowsHide:true});
 child.on('error',()=>{console.error('Local Next process could not start.');process.exitCode=1;});
 child.on('exit',code=>{process.exitCode=code??1;});
 process.on('SIGINT',()=>child.kill());process.on('SIGTERM',()=>child.kill());
