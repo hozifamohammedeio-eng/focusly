@@ -1,0 +1,198 @@
+/*
+ * Focusly "Liquid Glass" design tokens.
+ *
+ * One source of truth for colour, glass, radius, shadow, spacing, motion and
+ * type. Everything is prefixed --fx- so it cannot collide with the legacy
+ * variables in globals.css (--surface, --foreground, ...), which keep working
+ * for screens that have not been redesigned yet.
+ *
+ * Themes: light is the default; dark applies for data-theme="dark" and for
+ * data-theme="system" when the OS prefers dark. The two dark blocks MUST stay
+ * identical (tests/design-tokens.test.ts enforces this and the contrast
+ * ratios of the text colours below).
+ *
+ * Contrast notes (WCAG, measured against the worst glass composite, see test):
+ *   --fx-link light is #09695F (spec #0B7A6E reached only 4.15:1).
+ *   --fx-muted dark is #D2CFEA (spec #AEABCB reached only 3.16:1 over the
+ *   brightest blob under glass).
+ */
+
+:root {
+  /* ---- palette (theme independent) ---- */
+  --fx-mint-a: #86e8d9;
+  --fx-mint-b: #3dc4b2;
+  --fx-sun-a: #ffe29a;
+  --fx-sun-b: #f5b93a;
+  --fx-coral: #f2806b;
+  --fx-lavender: #b7a6ff;
+  --fx-sky: #8fd3ff;
+  --fx-gold: #f5b93a;
+  --fx-mint-fill: linear-gradient(180deg, var(--fx-mint-a) 0%, var(--fx-mint-b) 100%);
+  --fx-sun-fill: linear-gradient(180deg, var(--fx-sun-a) 0%, var(--fx-sun-b) 100%);
+
+  /* ---- light theme ---- */
+  --fx-bg-a: #f1eef8;
+  --fx-bg-b: #e4f0ef;
+  --fx-bg-c: #f8f0e2;
+  --fx-ink: #1e1c3f;
+  --fx-muted: #5a5778;
+  --fx-link: #09695f;
+  --fx-on-bright: #17143a;
+  --fx-glass-fill: linear-gradient(135deg, rgb(255 255 255 / 0.64), rgb(255 255 255 / 0.34));
+  --fx-sheen: linear-gradient(125deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 42%);
+  --fx-edge: rgb(255 255 255 / 0.8);
+  --fx-shadow: 0 12px 36px rgb(60 55 110 / 0.11);
+  --fx-highlight: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.4);
+  --fx-chip: rgb(255 255 255 / 0.55);
+  --fx-tint-base: rgb(255 255 255 / 0.3);
+  --fx-line: rgb(23 20 58 / 0.1);
+  --fx-track: rgb(23 20 58 / 0.09);
+  --fx-blob-opacity: 0.7;
+
+  /* ---- derived (theme independent definitions, theme dependent inputs) ---- */
+  --fx-bg: linear-gradient(135deg, var(--fx-bg-a) 0%, var(--fx-bg-b) 55%, var(--fx-bg-c) 100%);
+  --fx-tint-mint: linear-gradient(135deg, rgb(45 212 191 / 0.32), var(--fx-tint-base));
+  --fx-tint-sun: linear-gradient(135deg, rgb(255 200 61 / 0.34), var(--fx-tint-base));
+  --fx-tint-coral: linear-gradient(135deg, rgb(255 122 98 / 0.32), var(--fx-tint-base));
+  --fx-tint-lavender: linear-gradient(135deg, rgb(183 166 255 / 0.42), var(--fx-tint-base));
+  --fx-tint-sky: linear-gradient(135deg, rgb(143 211 255 / 0.42), var(--fx-tint-base));
+
+  /* ---- glass recipe ---- */
+  --fx-blur: 26px;
+  --fx-saturate: 1.7;
+  --fx-blur-sm: 14px;
+  --fx-blur-dock: 30px;
+
+  /* ---- radius ---- */
+  --fx-radius-xs: 12px;
+  --fx-radius-sm: 16px;
+  --fx-radius-md: 22px;
+  --fx-radius-lg: 28px;
+  --fx-radius-xl: 32px;
+  --fx-radius-dock: 44px;
+  --fx-radius-pill: 999px;
+
+  /* ---- spacing (4px base) ---- */
+  --fx-space-1: 4px;
+  --fx-space-2: 8px;
+  --fx-space-3: 12px;
+  --fx-space-4: 16px;
+  --fx-space-5: 20px;
+  --fx-space-6: 24px;
+  --fx-space-7: 32px;
+  --fx-space-8: 40px;
+
+  /* ---- elevation (extra shadows beyond --fx-shadow) ---- */
+  --fx-shadow-sm: 0 6px 18px rgb(60 50 120 / 0.16);
+  --fx-shadow-mint: 0 10px 26px rgb(45 212 191 / 0.45);
+  --fx-shadow-sun: 0 8px 20px rgb(255 184 31 / 0.4);
+
+  /* ---- motion ---- */
+  --fx-dur-fast: 0.15s;
+  --fx-dur: 0.3s;
+  --fx-dur-slow: 0.45s;
+  --fx-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fx-ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1.25);
+
+  /* ---- type ---- */
+  --fx-font-display: var(--font-fx-display), "Marhey", "Readex Pro", system-ui, sans-serif;
+  --fx-font-body: var(--font-fx-body), "Readex Pro", system-ui, sans-serif;
+
+  /* Legacy font variables used by existing CSS now resolve to the new pair. */
+  --font-focusly-en: var(--font-fx-body);
+  --font-focusly-ar: var(--font-fx-body);
+
+  /* ---- layout ---- */
+  --fx-dock-clearance: 112px;
+  --fx-topbar-height: 76px;
+  --fx-content-max: 1240px;
+}
+
+html[data-theme="dark"] {
+  --fx-bg-a: #12142a;
+  --fx-bg-b: #14243a;
+  --fx-bg-c: #1f1b38;
+  --fx-ink: #efedf8;
+  --fx-muted: #d2cfea;
+  --fx-link: #5eead4;
+  --fx-glass-fill: linear-gradient(135deg, rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.05));
+  --fx-sheen: linear-gradient(125deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 42%);
+  --fx-edge: rgb(255 255 255 / 0.2);
+  --fx-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
+  --fx-highlight: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(255 255 255 / 0.06);
+  --fx-chip: rgb(255 255 255 / 0.1);
+  --fx-tint-base: rgb(255 255 255 / 0.04);
+  --fx-line: rgb(255 255 255 / 0.12);
+  --fx-track: rgb(255 255 255 / 0.12);
+  --fx-blob-opacity: 0.3;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"] {
+    --fx-bg-a: #12142a;
+    --fx-bg-b: #14243a;
+    --fx-bg-c: #1f1b38;
+    --fx-ink: #efedf8;
+    --fx-muted: #d2cfea;
+    --fx-link: #5eead4;
+    --fx-glass-fill: linear-gradient(135deg, rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.05));
+    --fx-sheen: linear-gradient(125deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 42%);
+    --fx-edge: rgb(255 255 255 / 0.2);
+    --fx-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
+    --fx-highlight: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(255 255 255 / 0.06);
+    --fx-chip: rgb(255 255 255 / 0.1);
+    --fx-tint-base: rgb(255 255 255 / 0.04);
+    --fx-line: rgb(255 255 255 / 0.12);
+    --fx-track: rgb(255 255 255 / 0.12);
+    --fx-blob-opacity: 0.3;
+  }
+}
+
+/*
+ * Graphics quality. "light" lowers blur cost and removes decorative layers
+ * (blobs, drift animation) for weak devices. Set from the data-quality
+ * attribute on <html> (cookie focusly-quality, written by the Settings screen).
+ */
+html[data-quality="light"] {
+  --fx-blur: 10px;
+  --fx-saturate: 1.15;
+  --fx-blur-sm: 6px;
+  --fx-blur-dock: 12px;
+}
+
+/*
+ * Reduced motion. Honoured from the OS (prefers-reduced-motion) and from the
+ * in-app setting (data-motion="reduce"). Decorative animation stops and
+ * transitions become effectively instant.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fx-dur-fast: 0.01ms;
+    --fx-dur: 0.01ms;
+    --fx-dur-slow: 0.01ms;
+  }
+}
+
+html[data-motion="reduce"] {
+  --fx-dur-fast: 0.01ms;
+  --fx-dur: 0.01ms;
+  --fx-dur-slow: 0.01ms;
+}
+
+/* Reusable glass surfaces. Components compose these classes; they never
+   restate the recipe. */
+.fx-glass {
+  position: relative;
+  background: var(--fx-sheen), var(--fx-glass-fill);
+  -webkit-backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
+  backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
+  border: 1px solid var(--fx-edge);
+  box-shadow: var(--fx-shadow), var(--fx-highlight);
+  border-radius: var(--fx-radius-xl);
+}
+
+.fx-glass--mint { background: var(--fx-sheen), var(--fx-tint-mint); }
+.fx-glass--sun { background: var(--fx-sheen), var(--fx-tint-sun); }
+.fx-glass--coral { background: var(--fx-sheen), var(--fx-tint-coral); }
+.fx-glass--lavender { background: var(--fx-sheen), var(--fx-tint-lavender); }
+.fx-glass--sky { background: var(--fx-sheen), var(--fx-tint-sky); }

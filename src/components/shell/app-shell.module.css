@@ -1,0 +1,231 @@
+/* Liquid Glass app shell: top bar, floating dock, ambient background. Tokens come from src/styles/tokens.css. */
+
+.root {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  background: var(--fx-bg);
+  color: var(--fx-ink);
+  font-family: var(--fx-font-body);
+}
+
+/* ---- ambient background ---- */
+.blobs {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  opacity: var(--fx-blob-opacity);
+  filter: blur(80px);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.blobMint { width: 520px; height: 520px; background: rgb(45 212 191 / 0.42); inset-block-start: -120px; inset-inline-end: -80px; }
+.blobLavender { width: 460px; height: 460px; background: rgb(183 166 255 / 0.5); inset-block-start: 320px; inset-inline-start: -140px; animation-duration: 31s; }
+.blobSun { width: 420px; height: 420px; background: rgb(255 200 61 / 0.34); inset-block-end: -100px; inset-inline-end: 20%; animation-duration: 28s; }
+.blobSky { width: 360px; height: 360px; background: rgb(143 211 255 / 0.5); inset-block-start: 36%; inset-inline-end: 32%; animation-duration: 34s; }
+
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(28px, -22px, 0) scale(1.07); }
+}
+
+:global(html[data-quality="light"]) .blobs { display: none; }
+:global(html[data-motion="reduce"]) .blob { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .blob { animation: none; }
+}
+
+/* ---- top bar ---- */
+.topbar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fx-space-3) var(--fx-space-4);
+  max-width: var(--fx-content-max);
+  min-height: var(--fx-topbar-height);
+  margin-inline: auto;
+  padding: var(--fx-space-4) var(--fx-space-6) var(--fx-space-2);
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--fx-radius-pill);
+  color: var(--fx-ink);
+  text-decoration: none;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--fx-space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding-inline: 14px;
+  border: 1px solid var(--fx-edge);
+  border-radius: var(--fx-radius-pill);
+  background: var(--fx-sheen), var(--fx-tint-base);
+  -webkit-backdrop-filter: blur(var(--fx-blur-sm));
+  backdrop-filter: blur(var(--fx-blur-sm));
+  box-shadow: var(--fx-highlight);
+  color: var(--fx-ink);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.chipCoral { background: var(--fx-sheen), var(--fx-tint-coral); }
+.chipSun { background: var(--fx-sheen), var(--fx-tint-sun); }
+.chipMint { background: var(--fx-sheen), var(--fx-tint-mint); }
+.num { font-variant-numeric: tabular-nums; }
+.levelLabel { font-size: 0.7rem; letter-spacing: 0.08em; opacity: 0.8; }
+
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--fx-edge);
+  border-radius: var(--fx-radius-pill);
+  background: var(--fx-sheen), var(--fx-glass-fill);
+  -webkit-backdrop-filter: blur(var(--fx-blur-sm));
+  backdrop-filter: blur(var(--fx-blur-sm));
+  box-shadow: var(--fx-highlight);
+  color: var(--fx-ink);
+  cursor: pointer;
+  transition: transform var(--fx-dur) var(--fx-ease-spring), box-shadow var(--fx-dur) var(--fx-ease);
+}
+.iconButton:hover { transform: translateY(-2px); box-shadow: var(--fx-shadow-sm), var(--fx-highlight); }
+.iconButton[aria-current="page"] { background: var(--fx-sheen), var(--fx-tint-mint); }
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 0.85);
+  border-radius: var(--fx-radius-pill);
+  background: linear-gradient(180deg, #ffe07a, #ffb91f);
+  box-shadow: var(--fx-shadow-sun), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  color: var(--fx-on-bright);
+  font-family: var(--fx-font-display);
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform var(--fx-dur) var(--fx-ease-spring);
+}
+.avatar:hover { transform: translateY(-2px); }
+.avatar[aria-current="page"] { outline: 3px solid var(--fx-link); outline-offset: 2px; }
+
+/* ---- content ---- */
+.content {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  max-width: var(--fx-content-max);
+  margin-inline: auto;
+  padding-block-end: var(--fx-dock-clearance);
+}
+
+/* ---- floating dock ---- */
+.dock {
+  position: fixed;
+  z-index: 50;
+  inset-inline: 0;
+  inset-block-end: max(14px, env(safe-area-inset-bottom));
+  width: fit-content;
+  max-width: calc(100vw - 20px);
+  margin-inline: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--fx-edge);
+  border-radius: var(--fx-radius-dock);
+  background: var(--fx-sheen), var(--fx-glass-fill);
+  -webkit-backdrop-filter: blur(var(--fx-blur-dock)) saturate(1.8);
+  backdrop-filter: blur(var(--fx-blur-dock)) saturate(1.8);
+  box-shadow: var(--fx-shadow), var(--fx-highlight);
+}
+.dock ul {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dockLink {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 62px;
+  min-height: 56px;
+  padding: 8px 6px 6px;
+  border-radius: var(--fx-radius-lg);
+  color: var(--fx-muted);
+  text-decoration: none;
+  transition: background var(--fx-dur) var(--fx-ease), color var(--fx-dur) var(--fx-ease), transform var(--fx-dur) var(--fx-ease-spring);
+}
+.dockLink:hover { color: var(--fx-ink); transform: translateY(-2px); }
+.dockActive { background: var(--fx-chip); color: var(--fx-ink); box-shadow: var(--fx-highlight); }
+.dockIcon { display: grid; place-items: center; }
+.dockLabel { font-size: 0.7rem; font-weight: 500; line-height: 1.2; text-align: center; }
+
+.centerItem { margin-inline: 4px; }
+.dockCenter {
+  min-width: 72px;
+  margin-block-start: -22px;
+  padding-block: 10px 6px;
+  border: 1px solid rgb(255 255 255 / 0.85);
+  border-radius: var(--fx-radius-xl);
+  background: var(--fx-mint-fill);
+  box-shadow: var(--fx-shadow-mint), inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -2px 6px rgb(0 120 110 / 0.22);
+  color: var(--fx-on-bright);
+}
+.dockCenter:hover { color: var(--fx-on-bright); transform: translateY(-4px); }
+.dockCenter.dockActive { background: var(--fx-mint-fill); color: var(--fx-on-bright); outline: 3px solid var(--fx-on-bright); outline-offset: 2px; }
+
+/* ---- keyboard focus: always visible, on every glass surface ---- */
+.logo:focus-visible,
+.iconButton:focus-visible,
+.avatar:focus-visible,
+.dockLink:focus-visible {
+  outline: 3px solid var(--fx-link);
+  outline-offset: 3px;
+}
+.dockCenter:focus-visible { outline-color: var(--fx-on-bright); }
+
+/* Theme icon follows the active theme through CSS, so there is no icon flash before hydration:
+   moon while light (switch to dark), sun while dark (switch to light). */
+.iconSun { display: none; }
+:global(html[data-theme="dark"]) .iconSun { display: inline; }
+:global(html[data-theme="dark"]) .iconMoon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :global(html[data-theme="system"]) .iconSun { display: inline; }
+  :global(html[data-theme="system"]) .iconMoon { display: none; }
+}
+
+/* ---- small screens: dock stays at the bottom, top bar wraps ---- */
+@media (max-width: 560px) {
+  .topbar { justify-content: flex-start; padding-inline: var(--fx-space-4); }
+  /* Row 1: logo, All pages, Settings, avatar. Row 2: streak, coins, level, theme, assistant. */
+  .actions { display: contents; }
+  .logo { order: 1; margin-inline-end: auto; }
+  .avatar { order: 2; }
+  .actions > *:not(.avatar) { order: 3; }
+  .actions > .navButton { order: 2; }
+  .topbar::after { content: ""; flex: 0 0 100%; height: 0; order: 2; }
+  .chip { min-height: 34px; padding-inline: 8px; gap: 4px; font-size: 0.8rem; }
+  .dockLink { min-width: 54px; padding-inline: 4px; }
+  .dockCenter { min-width: 64px; }
+  .dockLabel { font-size: 0.65rem; }
+}

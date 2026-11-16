@@ -18,8 +18,8 @@ import type {
 } from "react";
 
 import {
-  Alexandria,
-  Manrope,
+  Marhey,
+  Readex_Pro,
 } from "next/font/google";
 
 import {
@@ -29,40 +29,37 @@ import {
 import "./globals.css";
 
 /*
- * Focusly Typography
+ * Focusly Typography ("Liquid Glass" design system)
  *
- * English:
- * Manrope
- *
- * Arabic:
- * Alexandria
- *
- * Both are variable fonts and are handled
- * through Next.js font optimization.
+ * Display: Marhey. Body: Readex Pro. Both cover Arabic and Latin, so one
+ * pair serves both languages. They are variable fonts handled by Next.js
+ * font optimization. The legacy --font-focusly-en/-ar names are re-pointed
+ * to these in src/styles/tokens.css so existing CSS keeps working.
  */
 
-const manrope =
-  Manrope({
-    subsets: [
-      "latin",
-    ],
-
-    variable:
-      "--font-focusly-en",
-
-    display:
-      "swap",
-  });
-
-const alexandria =
-  Alexandria({
+const readexPro =
+  Readex_Pro({
     subsets: [
       "arabic",
       "latin",
     ],
 
     variable:
-      "--font-focusly-ar",
+      "--font-fx-body",
+
+    display:
+      "swap",
+  });
+
+const marhey =
+  Marhey({
+    subsets: [
+      "arabic",
+      "latin",
+    ],
+
+    variable:
+      "--font-fx-display",
 
     display:
       "swap",
@@ -196,9 +193,19 @@ export default async function RootLayout({
           : "ltr"
       }
       className={
-        manrope.variable +
+        readexPro.variable +
         " " +
-        alexandria.variable
+        marhey.variable
+      }
+      data-motion={
+        preferences.get("focusly-motion")?.value === "reduce"
+          ? "reduce"
+          : "auto"
+      }
+      data-quality={
+        preferences.get("focusly-quality")?.value === "light"
+          ? "light"
+          : "high"
       }
       data-theme={
         initial.theme

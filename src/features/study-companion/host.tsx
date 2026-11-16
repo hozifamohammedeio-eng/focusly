@@ -13,7 +13,12 @@ import { useExperience } from "@/features/study-continuity/experience-provider";
 const CompanionPanel = lazy(() => import("./panel"));
 type Boot = { owner: string; preference: CompanionPreference | null };
 
-export function CompanionHost({ zone }: { zone: string }) {
+/**
+ * `launcher={false}` hides the floating bubble: the app shell opens the panel
+ * through the "focusly-companion-open" event and learns whether the companion
+ * is enabled from "focusly-companion-availability". Default behaviour is unchanged.
+ */
+export function CompanionHost({ zone, launcher = true }: { zone: string; launcher?: boolean }) {
   const { locale } = useLocale();
   const { value: preferences } = useExperience();
   const [boot, setBoot] = useState<Boot | null>(null);
@@ -33,6 +38,17 @@ export function CompanionHost({ zone }: { zone: string }) {
     window.addEventListener("focusly-agent-selection", onSelection);
     return () => window.removeEventListener("focusly-agent-selection", onSelection);
   }, []);
+
+  useEffect(() => {
+    const onOpen = () => { setGreeting(null); setOpen(true); };
+    window.addEventListener("focusly-companion-open", onOpen);
+    return () => window.removeEventListener("focusly-companion-open", onOpen);
+  }, []);
+
+  const companionEnabled = !!boot && boot.preference?.enabled !== false;
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("focusly-companion-availability", { detail: companionEnabled }));
+  }, [companionEnabled]);
 
   useEffect(() => {
     let active = true;
@@ -105,7 +121,7 @@ export function CompanionHost({ zone }: { zone: string }) {
         setBoot({ ...boot, preference: { companion_name: next, enabled: true, auto_greeting_enabled: true } });
         setGreeting(null);
       }} /></Suspense>}
-    {!open && <button ref={trigger} type="button" className={styles.bubble} aria-label={name ? `${companionCopy[locale].open}: ${name}` : companionCopy[locale].open}
+    {!open && launcher && <button ref={trigger} type="button" className={styles.bubble} aria-label={name ? `${companionCopy[locale].open}: ${name}` : companionCopy[locale].open}
       onClick={() => { setGreeting(null); setOpen(true); }}><CompanionAvatar mood={notice.length ? "reminder" : "neutral"} size={43} /></button>}
   </div>;
 }
