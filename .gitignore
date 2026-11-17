@@ -104,3 +104,11 @@ study-schedule-context.txt
 # =========================
 *.tmp
 *.temp
+
+
+# =========================
+# Env files (any variant) and backups
+# =========================
+.env*
+!.env.example
+_backups/
