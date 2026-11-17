@@ -88,3 +88,6 @@
 .track i, .track span { background: var(--fx-mint-fill); }
 @media (max-width: 560px) { .page { padding-inline: var(--fx-space-4); } }
 :global(html[data-quality="light"]) .page :is(.card, .summary, .feature, .detail, .recent, .notice) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--fx-surface); }
+/* Review pass: the glass wrappers around "Almost there" and "Recently unlocked" need their own inset. */
+.feature, .recent { padding: var(--fx-space-5); }
+.feature h2, .recent h2 { margin-block-end: var(--fx-space-3); }

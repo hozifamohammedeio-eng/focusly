@@ -199,3 +199,14 @@ html[data-motion="reduce"] {
 .fx-glass--coral { background: var(--fx-sheen), var(--fx-tint-coral); }
 .fx-glass--lavender { background: var(--fx-sheen), var(--fx-tint-lavender); }
 .fx-glass--sky { background: var(--fx-sheen), var(--fx-tint-sky); }
+
+/*
+ * Saved accent preference (Settings > Appearance). It tints DECORATIVE surfaces
+ * only: the ambient background glow and icon chips. Primary actions, text and
+ * focus rings stay on the mint/ink tokens, so contrast never depends on it.
+ */
+:root { --fx-decor: 183 166 255; }
+:root[data-accent="violet"] { --fx-decor: 183 166 255; }
+:root[data-accent="blue"] { --fx-decor: 131 186 255; }
+:root[data-accent="green"] { --fx-decor: 115 216 173; }
+:root[data-accent="orange"] { --fx-decor: 255 178 128; }

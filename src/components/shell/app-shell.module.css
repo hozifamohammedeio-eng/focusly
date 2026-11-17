@@ -25,7 +25,7 @@
   animation: drift 26s ease-in-out infinite alternate;
 }
 .blobMint { width: 520px; height: 520px; background: rgb(45 212 191 / 0.42); inset-block-start: -120px; inset-inline-end: -80px; }
-.blobLavender { width: 460px; height: 460px; background: rgb(183 166 255 / 0.5); inset-block-start: 320px; inset-inline-start: -140px; animation-duration: 31s; }
+.blobLavender { width: 460px; height: 460px; background: rgb(var(--fx-decor) / 0.5); inset-block-start: 320px; inset-inline-start: -140px; animation-duration: 31s; }
 .blobSun { width: 420px; height: 420px; background: rgb(255 200 61 / 0.34); inset-block-end: -100px; inset-inline-end: 20%; animation-duration: 28s; }
 .blobSky { width: 360px; height: 360px; background: rgb(143 211 255 / 0.5); inset-block-start: 36%; inset-inline-end: 32%; animation-duration: 34s; }
 

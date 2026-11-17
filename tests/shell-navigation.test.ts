@@ -83,3 +83,20 @@ test("Welcome and sign-in offer a language choice that does not touch the databa
   assert.ok(choice.includes("setLocale(\"ar\")") && choice.includes("setLocale(\"en\")"));
   assert.ok(!choice.includes("mutate(") && !choice.includes("supabase"), "guests have no account to write to");
 });
+
+test("the saved accent tints decorative surfaces only, never actions or text", () => {
+  const tokens = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
+  for (const accent of ["violet", "blue", "green", "orange"]) assert.ok(tokens.includes(`:root[data-accent="${accent}"] { --fx-decor:`), accent);
+  const used: string[] = [];
+  for (const file of ["../src/styles/glass-app.css", "../src/styles/glass-auth.css", "../src/components/shell/app-shell.module.css", "../src/features/ai-planner/planner.module.css"]) {
+    for (const line of readFileSync(new URL(file, import.meta.url), "utf8").split("\n")) {
+      if (line.includes("var(--fx-decor)") || line.includes("rgb(var(--fx-decor)")) used.push(line.trim());
+    }
+  }
+  assert.ok(used.length >= 3, "the accent is used for decoration");
+  for (const line of used) {
+    assert.ok(/background:[^;]*--fx-decor/.test(line), `used as a background fill: ${line}`);
+    assert.ok(!/(^|[s;{])(color|border-color|outline-color|fill|stroke):[^;]*--fx-decor/.test(line), `never text, border or focus colour: ${line}`);
+    assert.ok(!/(button|btn|primary|action|link)/i.test(line.split("{")[0] ?? ""), `not a control: ${line}`);
+  }
+});

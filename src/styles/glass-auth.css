@@ -32,7 +32,7 @@
   pointer-events: none;
 }
 .auth-page::before { inset-block-start: -120px; inset-inline-end: -80px; background: rgb(45 212 191 / 0.45); }
-.auth-page::after { inset-block-end: -120px; inset-inline-start: -100px; background: rgb(183 166 255 / 0.5); }
+.auth-page::after { inset-block-end: -120px; inset-inline-start: -100px; background: rgb(var(--fx-decor) / 0.5); }
 :root[data-quality="light"] .auth-page::before,
 :root[data-quality="light"] .auth-page::after { display: none; }
 

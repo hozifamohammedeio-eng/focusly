@@ -151,3 +151,6 @@ html body [data-fx-shell] :is(input.completion-check, input[type="checkbox"], in
 @media (max-width: 560px) {
   html body [data-fx-shell] :is(.surface, .card-neutral, .card-paper, .card-floating, .card-accent) { padding: var(--fx-space-5) !important; }
 }
+
+/* Review pass: the profile column aligns with its heading instead of floating centred. */
+[data-fx-shell] .profile-content { margin-inline: 0; }
