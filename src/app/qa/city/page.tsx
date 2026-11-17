@@ -4,6 +4,7 @@ import { CityExperience } from "@/app/app/city/city-experience";
 import { buildingCatalog } from "@/features/city/domain";
 import type { CityOverview } from "@/features/city/overview";
 import type { ConstructionState } from "@/features/city/construction";
+import type { Progress } from "@/features/focus/logic";
 import { qaPreviewEnabled } from "@/features/qa/access";
 import { isSupabaseConfigured } from "@/lib/env/client";
 import type { Database } from "@/types/database";
@@ -27,12 +28,29 @@ const construction: ConstructionState = {
   parts: { focus_tower: 12, knowledge_center: 8, library_district: 4, science_lab: 0, language_academy: 1, planner_hall: 6 },
   target: "science_lab", pending: null, active: null, activity: [],
 };
+/** Focus progress for the fallback scene (today's minutes, streak, goal). Fixture values only. */
+const focusProgress: Progress = {
+  zone: "Africa/Cairo", today: "2026-11-16", weekStart: "2026-11-14", streak: 5, totalSeconds: 90000, totalSessions: 31,
+  days: [{ day: "2026-11-16", seconds: 4500, sessions: 3 }], subjects: [], recent: [],
+};
 
-export default function Page() {
+/**
+ * ?scene=fallback renders the frozen-release City: construction=null, so the page shows the Papercut Focus Tower,
+ * the six-building map and the details sheet. ?tower=0..3 sets the Focus Tower level (stage).
+ * Without parameters it renders the 3D City fixture used earlier.
+ */
+export default async function Page({ searchParams }: { searchParams: Promise<{ scene?: string; tower?: string }> }) {
   if (!qaPreviewEnabled(process.env.NODE_ENV, isSupabaseConfigured())) notFound();
+  const { scene, tower } = await searchParams;
+  const fallback = scene === "fallback";
+  const level = Number(tower);
+  const shown: CityOverview = tower !== undefined && Number.isInteger(level) && level >= 0 && level <= 3
+    ? { ...overview, buildings: overview.buildings.map(b => b.key === "focus_tower" ? { ...b, level } : b) }
+    : overview;
   return (
     <AppShell settings={settings} name="Mona" stats={{ streak: 5, coins: 37, level: 7 }}>
-      <CityExperience timezone="Africa/Cairo" overview={overview} construction={construction} />
+      <CityExperience timezone="Africa/Cairo" overview={shown} construction={fallback ? null : construction}
+        {...(fallback ? { focusProgress, dailyGoal: 120 } : {})} />
     </AppShell>
   );
 }

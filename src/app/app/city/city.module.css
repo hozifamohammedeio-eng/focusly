@@ -161,16 +161,8 @@
 .available, .upgradeable, .max { border-color: var(--fx-mint-b); background: var(--fx-sheen), var(--fx-tint-mint); }
 .links a { color: var(--fx-link); font-weight: 600; }
 
-/* Bottom sheet: the selected building's name, level, requirements and cost. */
-.workspace { grid-template-columns: minmax(0, 1fr) !important; }
+/* Details card: shared glass surface. The selected building's name, level, requirements and cost. */
 .workspace .details {
-  position: sticky;
-  inset-block-end: calc(var(--fx-dock-clearance) - 12px);
-  z-index: 20;
-  width: min(760px, 100%);
-  max-height: min(60vh, 540px);
-  margin-inline: auto;
-  overflow-y: auto;
   border: 1px solid var(--fx-edge);
   border-radius: var(--fx-radius-xl);
   background: var(--fx-sheen), var(--fx-glass-fill);
@@ -179,9 +171,60 @@
   box-shadow: var(--fx-shadow), var(--fx-highlight);
 }
 .workspace .details h2 { font-family: var(--fx-font-display); letter-spacing: 0; }
-.workspace .details .detailArt { display: none; }
+/* 3D layout (no map panel): one column, details as a bottom glass sheet over the stage. */
+.workspace:not(:has(> .mapPanel)) { grid-template-columns: minmax(0, 1fr) !important; }
+.workspace:not(:has(> .mapPanel)) .details {
+  position: sticky;
+  inset-block-end: calc(var(--fx-dock-clearance) - 12px);
+  z-index: 20;
+  width: min(760px, 100%);
+  max-height: min(60vh, 540px);
+  margin-inline: auto;
+  overflow-y: auto;
+}
+.workspace:not(:has(> .mapPanel)) .details .detailArt { display: none; }
+/* Fallback layout (map panel present): the map and a details card sit side by side, nothing floats over the map. */
+.workspace:has(> .mapPanel) .details { position: sticky; inset-block-start: calc(var(--fx-topbar-height) + var(--fx-space-4)); }
+@media (max-width: 1120px) { .workspace:has(> .mapPanel) .details { position: static; } }
 .eligibility { background: var(--fx-chip); border-radius: var(--fx-radius-sm); }
-@media (max-width: 560px) { .city { padding-inline: var(--fx-space-4); } .workspace .details { max-height: 52vh; } }
+@media (max-width: 560px) { .city { padding-inline: var(--fx-space-4); } .workspace:not(:has(> .mapPanel)) .details { max-height: 52vh; } }
 :global(html[data-quality="light"]) .city :is(.resources > div, .summary, .milestone, .mapPanel, .activity, .unavailable, .workspace .details) {
   -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--fx-surface);
 }
+
+/* ==========================================================================
+   Fallback map (frozen City release): the six-building district, labels and
+   details card use the same tokens, in light and dark. Decorative colors only;
+   text uses --fx-ink / --fx-muted. Building art and logic are unchanged.
+   ========================================================================== */
+.mapHeader h2 { font-family: var(--fx-font-display); letter-spacing: 0; color: var(--fx-ink); }
+.mapHeader > p { color: var(--fx-muted); }
+.districtShadow { fill: #2d2a50; opacity: 0.12; }
+.districtSide { fill: #b7d6c9; }
+.districtGround { fill: #d3e8de; stroke: rgb(255 255 255 / 0.85); stroke-width: 2; }
+.districtRoad { fill: none; stroke: #f2f7f3; opacity: 0.95; }
+.districtLane { fill: none; stroke: #ffffff; opacity: 0.7; }
+.districtGarden { fill: #a9d3b5; opacity: 0.7; }
+.districtTrees { fill: #7fb08f; stroke: #eaf5e6; }
+:global(:root[data-theme="dark"]) .districtShadow { fill: #000000; opacity: 0.3; }
+:global(:root[data-theme="dark"]) .districtSide { fill: #1e3a44; }
+:global(:root[data-theme="dark"]) .districtGround { fill: #274a52; stroke: rgb(255 255 255 / 0.18); }
+:global(:root[data-theme="dark"]) .districtRoad { stroke: #3b4a6b; opacity: 0.9; }
+:global(:root[data-theme="dark"]) .districtLane { stroke: rgb(255 255 255 / 0.4); opacity: 0.6; }
+:global(:root[data-theme="dark"]) .districtGarden { fill: #2f6a5e; opacity: 0.75; }
+:global(:root[data-theme="dark"]) .districtTrees { fill: #3e7f78; stroke: #1d3a3a; }
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .districtShadow { fill: #000000; opacity: 0.3; }
+  :global(:root:not([data-theme="light"])) .districtSide { fill: #1e3a44; }
+  :global(:root:not([data-theme="light"])) .districtGround { fill: #274a52; stroke: rgb(255 255 255 / 0.18); }
+  :global(:root:not([data-theme="light"])) .districtRoad { stroke: #3b4a6b; opacity: 0.9; }
+  :global(:root:not([data-theme="light"])) .districtLane { stroke: rgb(255 255 255 / 0.4); opacity: 0.6; }
+  :global(:root:not([data-theme="light"])) .districtGarden { fill: #2f6a5e; opacity: 0.75; }
+  :global(:root:not([data-theme="light"])) .districtTrees { fill: #3e7f78; stroke: #1d3a3a; }
+}
+.buildingName { border: 1px solid var(--fx-edge); background: var(--fx-surface); color: var(--fx-ink); font-weight: 600; box-shadow: var(--fx-highlight); }
+.buildingLevel { padding-block: 1px; padding-inline: 8px; border-radius: var(--fx-radius-pill); background: var(--fx-chip); color: var(--fx-muted); }
+.workspace .details .detailArt { background: var(--fx-sheen), var(--fx-tint-mint); border: 1px solid var(--fx-edge); border-radius: var(--fx-radius-md); }
+:global(html[data-motion="reduce"]) .city :is(.building, .progressTrack i) { transition: none; }
+:global(html[data-motion="reduce"]) .city .building:hover { transform: translate(-50%, -50%); }
+:global(html[data-motion="reduce"]) .city .justGrew { animation: none; }

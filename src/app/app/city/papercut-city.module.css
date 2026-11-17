@@ -1,40 +1,134 @@
-.scene { --sky: #d7d5df; --horizon: #b1b4b1; --sun: #f0d6b1; --ground: #879d8c; display: grid; gap: 1rem; overflow: hidden; margin-block: 1.5rem; border: 1px solid var(--border); border-radius: 1.75rem; background: var(--surface); }
-.scene[data-ambient="morning"] { --sky: #c1d9dc; --horizon: #c2cfbb; --sun: #f8dfaa; --ground: #8aab93; }
-.scene[data-ambient="golden"] { --sky: #f2cda5; --horizon: #e7c49c; --sun: #fff0bb; --ground: #9baa81; }
-.heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; padding: 1.5rem 1.5rem 0; }
-.heading h2 { font-size: clamp(1.25rem, 2.5vw, 1.9rem); line-height: 1.35; font-weight: 700; }
-.heading > p { max-width: 32ch; color: var(--muted); font-size: .86rem; line-height: 1.6; }
-.eyebrow { color: var(--muted); font-size: .69rem; font-weight: 700; letter-spacing: .04em; }
-.heading .eyebrow { margin-bottom: .35rem; }
-.art { display: block; width: 100%; max-height: 310px; }
-.sky { fill: var(--sky); }
-.sun { fill: var(--sun); }
-.hillBack { fill: var(--horizon); }
-.hillFront { fill: var(--ground); }
-.path { fill: #c6b6a5; }
-.plaza { fill: #ddd2bf; }
-.tree path { fill: none; stroke: #645f59; stroke-width: 4; }
-.tree circle { fill: #577d63; }
-.paperShadow { fill: #313837; opacity: .16; }
-.foundation { fill: #778c88; stroke: #4e6766; stroke-width: 2; }
-.scaffold { fill: none; stroke: #8a6b57; stroke-width: 5; stroke-linejoin: round; }
-.wall { fill: #e0d3b8; stroke: #927c70; stroke-width: 2; }
-.wallSide { fill: #a48e7c; }
-.arch { fill: #566965; stroke: #f1e4c7; stroke-width: 3; }
-.window, .windowLit { stroke: #877a68; stroke-width: 2; }
-.window { fill: #667e82; }
-.windowLit { fill: #ffe9a5; }
-.roof { fill: #656d73; stroke: #d6c8b7; stroke-width: 3; stroke-linejoin: round; }
-.spire { fill: none; stroke: #8c6955; stroke-width: 4; }
-.spireDot { fill: #efc982; }
-.info { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 0 1.5rem 1.5rem; }
-.info > div { display: grid; gap: .2rem; flex: 1 1 9rem; }
-.info strong { font-size: 1rem; }
-.info span { color: var(--muted); font-size: .75rem; }
-.info button { min-height: 44px; border: 1px solid var(--border); border-radius: 999px; padding: .5rem 1rem; background: var(--surface-subtle); font-size: .8rem; }
-.info button:hover { border-color: var(--accent); }
-.info button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.scene[data-revealed="true"] .tower { animation: built .7s ease-out; transform-origin: 50% 100%; }
-@keyframes built { from { opacity: .55; transform: translateY(9px); } to { opacity: 1; transform: none; } }
-@media (max-width: 600px) { .heading { display: block; padding: 1.1rem 1.1rem 0; } .heading > p { margin-top: .5rem; } .info { padding: 0 1.1rem 1.1rem; } .art { min-height: 175px; } }
-@media (prefers-reduced-motion: reduce) { .scene[data-revealed="true"] .tower { animation: none; } }
+/*
+ * Papercut Focus Tower scene (the City page fallback while the 3D City is frozen).
+ * Liquid Glass restyle: a glass card around a soft illustrated scene. Presentation only:
+ * the SVG structure, data attributes and behavior are unchanged. Tokens: src/styles/tokens.css.
+ * Palettes below are scene art (decorative); all text uses --fx-ink / --fx-muted (contrast-checked).
+ */
+.scene {
+  /* Light palette, dawn by default. data-ambient switches the sky and hills. */
+  --sky-a: #dcd6f4; --sky-b: #f6e3e0; --sun: #fbe3b6; --hill-back: #c9cfdb; --hill-front: #a9c0b4; --sun-glow: rgb(251 227 182 / 0.7);
+  --art-path: #d8c9b5; --art-plaza: #e8dcc6; --art-trunk: #6f6a63; --art-crown: #7fb08f;
+  --art-shadow: #2d2a50; --art-shadow-opacity: 0.16;
+  --art-foundation: #98adaa; --art-foundation-line: #6b8583; --art-scaffold: #b48f72;
+  --art-wall: #f3e8d4; --art-wall-line: #a8957f; --art-wall-side: #cdbba9;
+  --art-arch: #5e7773; --art-arch-line: #f6ecd6;
+  --art-window: #7f98a0; --art-window-lit: #ffe9a5; --art-window-line: #a8957f;
+  --art-roof: #7d8794; --art-roof-line: #eadfce; --art-spire: #a5775f; --art-spire-dot: #f2cf8c;
+  display: grid;
+  gap: var(--fx-space-4);
+  overflow: hidden;
+  margin-block: var(--fx-space-6);
+  border: 1px solid var(--fx-edge);
+  border-radius: var(--fx-radius-xl);
+  background: var(--fx-sheen), var(--fx-glass-fill);
+  -webkit-backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
+  backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
+  box-shadow: var(--fx-shadow), var(--fx-highlight);
+  color: var(--fx-ink);
+}
+.scene[data-ambient="morning"] { --sky-a: #bfe3ee; --sky-b: #e8f3e6; --sun: #fbe6ae; --hill-back: #b8d4c6; --hill-front: #8fc0a4; --sun-glow: rgb(251 230 174 / 0.7); }
+.scene[data-ambient="golden"] { --sky-a: #f6cfa3; --sky-b: #fdeccd; --sun: #fff2c2; --hill-back: #e5c79a; --hill-front: #a9bb86; --sun-glow: rgb(255 242 194 / 0.8); }
+
+/* Dusk palette for the dark theme (explicit choice, or the system when nothing is chosen). */
+:global(:root[data-theme="dark"]) .scene {
+  --sky-a: #1c1f45; --sky-b: #3a2e5c; --sun: #f2e6c4; --hill-back: #2b3358; --hill-front: #2a4a52; --sun-glow: rgb(242 230 196 / 0.35);
+  --art-path: #5a5870; --art-plaza: #6b6a86; --art-trunk: #9a96b0; --art-crown: #3e7f78;
+  --art-shadow: #000000; --art-shadow-opacity: 0.35;
+  --art-foundation: #7f93a3; --art-foundation-line: #aab8c6; --art-scaffold: #d6b894;
+  --art-wall: #e3d7c3; --art-wall-line: #c9bdaa; --art-wall-side: #a99a90;
+  --art-arch: #3e5a63; --art-window: #55708a; --art-window-line: #c9bdaa;
+  --art-roof: #6c7690; --art-roof-line: #d4c8b8;
+}
+:global(:root[data-theme="dark"]) .scene[data-ambient="morning"] { --sky-a: #17294f; --sky-b: #284a63; --sun: #f6e2a8; --hill-back: #25466a; --hill-front: #276060; --sun-glow: rgb(246 226 168 / 0.35); }
+:global(:root[data-theme="dark"]) .scene[data-ambient="golden"] { --sky-a: #3b2a55; --sky-b: #7a4a5a; --sun: #ffd9a0; --hill-back: #5a4263; --hill-front: #3c6054; --sun-glow: rgb(255 217 160 / 0.45); }
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .scene {
+    --sky-a: #1c1f45; --sky-b: #3a2e5c; --sun: #f2e6c4; --hill-back: #2b3358; --hill-front: #2a4a52; --sun-glow: rgb(242 230 196 / 0.35);
+    --art-path: #5a5870; --art-plaza: #6b6a86; --art-trunk: #9a96b0; --art-crown: #3e7f78;
+    --art-shadow: #000000; --art-shadow-opacity: 0.35;
+    --art-foundation: #7f93a3; --art-foundation-line: #aab8c6; --art-scaffold: #d6b894;
+    --art-wall: #e3d7c3; --art-wall-line: #c9bdaa; --art-wall-side: #a99a90;
+    --art-arch: #3e5a63; --art-window: #55708a; --art-window-line: #c9bdaa;
+    --art-roof: #6c7690; --art-roof-line: #d4c8b8;
+  }
+  :global(:root:not([data-theme="light"])) .scene[data-ambient="morning"] { --sky-a: #17294f; --sky-b: #284a63; --sun: #f6e2a8; --hill-back: #25466a; --hill-front: #276060; --sun-glow: rgb(246 226 168 / 0.35); }
+  :global(:root:not([data-theme="light"])) .scene[data-ambient="golden"] { --sky-a: #3b2a55; --sky-b: #7a4a5a; --sun: #ffd9a0; --hill-back: #5a4263; --hill-front: #3c6054; --sun-glow: rgb(255 217 160 / 0.45); }
+}
+:global(html[data-quality="light"]) .scene { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--fx-surface); }
+
+/* Heading */
+.heading { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--fx-space-4); padding-block-start: var(--fx-space-6); padding-inline: var(--fx-space-6); }
+.heading h2 { font-family: var(--fx-font-display); font-size: clamp(1.25rem, 2.5vw, 1.9rem); line-height: 1.35; font-weight: 700; letter-spacing: 0; color: var(--fx-ink); }
+.heading > p { max-inline-size: 32ch; color: var(--fx-muted); font-size: 0.88rem; line-height: 1.6; }
+.eyebrow { color: var(--fx-muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; }
+.heading .eyebrow { margin-block-end: 0.35rem; }
+
+/* Illustration: a framed, rounded picture that scales with the card and never crops the tower. */
+.art {
+  display: block;
+  justify-self: center;
+  inline-size: min(calc(100% - 2 * var(--fx-space-6)), 780px);
+  block-size: auto;
+  border-radius: var(--fx-radius-lg);
+  background: linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 100%);
+  box-shadow: var(--fx-shadow-sm), var(--fx-highlight);
+  direction: ltr;
+}
+.sky { fill: none; }
+.sun { fill: var(--sun); filter: drop-shadow(0 0 14px var(--sun-glow)); }
+.hillBack { fill: var(--hill-back); }
+.hillFront { fill: var(--hill-front); }
+.path { fill: var(--art-path); }
+.plaza { fill: var(--art-plaza); }
+.tree path { fill: none; stroke: var(--art-trunk); stroke-width: 4; stroke-linecap: round; }
+.tree circle { fill: var(--art-crown); }
+.paperShadow { fill: var(--art-shadow); opacity: var(--art-shadow-opacity); }
+.foundation { fill: var(--art-foundation); stroke: var(--art-foundation-line); stroke-width: 2; }
+.scaffold { fill: none; stroke: var(--art-scaffold); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.wall { fill: var(--art-wall); stroke: var(--art-wall-line); stroke-width: 2; }
+.wallSide { fill: var(--art-wall-side); }
+.arch { fill: var(--art-arch); stroke: var(--art-arch-line); stroke-width: 3; }
+.window, .windowLit { stroke: var(--art-window-line); stroke-width: 2; }
+.window { fill: var(--art-window); }
+.windowLit { fill: var(--art-window-lit); filter: drop-shadow(0 0 5px rgb(255 233 165 / 0.8)); }
+.roof { fill: var(--art-roof); stroke: var(--art-roof-line); stroke-width: 3; stroke-linejoin: round; }
+.spire { fill: none; stroke: var(--art-spire); stroke-width: 4; stroke-linecap: round; }
+.spireDot { fill: var(--art-spire-dot); }
+
+/* Info row */
+.info { display: flex; flex-wrap: wrap; gap: var(--fx-space-4); align-items: center; padding-block: 0 var(--fx-space-6); padding-inline: var(--fx-space-6); }
+.info > div { display: grid; gap: 0.2rem; flex: 1 1 9rem; min-inline-size: 0; }
+.info strong { font-family: var(--fx-font-display); font-size: 1.05rem; font-weight: 700; color: var(--fx-ink); }
+.info span { color: var(--fx-muted); font-size: 0.78rem; line-height: 1.5; }
+.info button {
+  min-block-size: 44px;
+  border: 1px solid var(--fx-edge);
+  border-radius: var(--fx-radius-pill);
+  padding-block: 0.5rem;
+  padding-inline: 1.1rem;
+  background: var(--fx-sheen), var(--fx-chip);
+  box-shadow: var(--fx-highlight);
+  color: var(--fx-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--fx-dur) var(--fx-ease), transform var(--fx-dur) var(--fx-ease);
+}
+.info button:hover { background: var(--fx-sheen), var(--fx-tint-mint); transform: translateY(-1px); }
+.info button:focus-visible { outline: 3px solid var(--fx-link); outline-offset: 3px; }
+
+/* Motion: the tower rise runs only when motion is allowed. */
+.scene[data-revealed="true"] .tower { animation: built 0.7s var(--fx-ease); transform-origin: 50% 100%; }
+@keyframes built { from { opacity: 0.55; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .scene[data-revealed="true"] .tower { animation: none; } .info button { transition: none; } .info button:hover { transform: none; } }
+:global(html[data-motion="reduce"]) .scene[data-revealed="true"] .tower { animation: none; }
+:global(html[data-motion="reduce"]) .info button { transition: none; }
+:global(html[data-motion="reduce"]) .info button:hover { transform: none; }
+
+@media (max-width: 600px) {
+  .heading { display: block; padding-block-start: var(--fx-space-5); padding-inline: var(--fx-space-4); }
+  .heading > p { margin-block-start: 0.5rem; }
+  .info { padding-block-end: var(--fx-space-5); padding-inline: var(--fx-space-4); }
+  .art { inline-size: calc(100% - 2 * var(--fx-space-4)); min-block-size: 175px; }
+}
