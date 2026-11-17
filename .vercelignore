@@ -28,3 +28,8 @@ out/
 *.log
 .DS_Store
 Thumbs.db
+
+# Local Supabase link data (points at a real project), CLI state and build cache
+supabase/.temp/
+tsconfig.tsbuildinfo
+.vercel/
