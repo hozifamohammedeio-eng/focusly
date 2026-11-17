@@ -60,3 +60,10 @@ test("contrast pass: light trees are #a6cdb2 and dark trees are unchanged", () =
 test("contrast pass: the selected building ring is the full-alpha link color, also for a maxed building", () => {
   assert.match(city, /\.building\[aria-pressed="true"\]::before,\s*\.building\[data-state="max"\]\[aria-pressed="true"\]::before \{ border-color: var\(--fx-link\); \}/);
 });
+
+test("contrast pass 2: in dark the scene button hover uses the surface and a link-colored border (explicit and system dark)", () => {
+  assert.match(scene, /:global\(:root\[data-theme="dark"\]\) \.info button:hover \{ background: var\(--fx-sheen\), var\(--fx-surface\); border-color: var\(--fx-link\); \}/);
+  assert.match(scene, /@media \(prefers-color-scheme: dark\) \{ :global\(:root:not\(\[data-theme="light"\]\)\) \.info button:hover \{ background: var\(--fx-sheen\), var\(--fx-surface\); border-color: var\(--fx-link\); \} \}/);
+  // Light keeps the mint tint, which measures 12:1 there.
+  assert.match(scene, /\n\.info button:hover \{ background: var\(--fx-sheen\), var\(--fx-tint-mint\); transform: translateY\(-1px\); \}/);
+});

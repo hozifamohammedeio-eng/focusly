@@ -116,6 +116,9 @@
   transition: background var(--fx-dur) var(--fx-ease), transform var(--fx-dur) var(--fx-ease);
 }
 .info button:hover { background: var(--fx-sheen), var(--fx-tint-mint); transform: translateY(-1px); }
+/* Dark: ink on the mint tint measured 3.6:1 (worst case), so hover moves to the darker surface and the border turns link-colored as the cue. */
+:global(:root[data-theme="dark"]) .info button:hover { background: var(--fx-sheen), var(--fx-surface); border-color: var(--fx-link); }
+@media (prefers-color-scheme: dark) { :global(:root:not([data-theme="light"])) .info button:hover { background: var(--fx-sheen), var(--fx-surface); border-color: var(--fx-link); } }
 .info button:focus-visible { outline: 3px solid var(--fx-link); outline-offset: 3px; }
 
 /* Motion: the tower rise runs only when motion is allowed. */
