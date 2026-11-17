@@ -154,3 +154,23 @@ html body [data-fx-shell] :is(input.completion-check, input[type="checkbox"], in
 
 /* Review pass: the profile column aligns with its heading instead of floating centred. */
 [data-fx-shell] .profile-content { margin-inline: 0; }
+
+/*
+ * Settings cards. The v1.0 "editorial" layout (globals.css, rule added in 3281000) forced
+ * padding: 24px 0 !important on these rows, which was invisible while they had no chrome.
+ * As glass cards they need the same inner padding as the other cards: 24px, and 20px on phones.
+ * The selector is specific enough to beat that rule, including its :hover variant.
+ */
+html body [data-fx-shell] .settings-editorial > .surface,
+html body [data-fx-shell] .settings-editorial > .surface:hover { padding: var(--fx-space-6) !important; }
+@media (max-width: 560px) {
+  html body [data-fx-shell] .settings-editorial > .surface,
+  html body [data-fx-shell] .settings-editorial > .surface:hover { padding: var(--fx-space-5) !important; }
+}
+/* The same late editorial rule also flattened these cards on :hover (border 0, radius 0, transparent). Keep the glass chrome. */
+html body [data-fx-shell] .settings-editorial > .surface:hover {
+  border: 1px solid var(--fx-edge) !important;
+  border-radius: var(--fx-radius-xl) !important;
+  background: var(--fx-sheen), var(--fx-glass-fill) !important;
+  box-shadow: var(--fx-shadow), var(--fx-highlight) !important;
+}
