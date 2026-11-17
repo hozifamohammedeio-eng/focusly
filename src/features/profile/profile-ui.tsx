@@ -317,10 +317,13 @@ export function SettingsPanel({
   profile,
   settings,
   email,
+  cityControls = false,
 }: {
   profile: Profile;
   settings: Settings;
   email: string;
+  /** Server flag FOCUSLY_CITY_CONSTRUCTION: shows the City options in the appearance settings. */
+  cityControls?: boolean;
 }) {
   const { locale } = useLocale();
   const t = phase5[locale];
@@ -341,7 +344,7 @@ export function SettingsPanel({
       <StudySettings settings={settings} />
       <AppearanceSettings />
       <DisplaySettings />
-      <ExperienceSettings />
+      <ExperienceSettings cityControls={cityControls} />
       <LanguageSettings settings={settings} />
       <CompanionSettings />
       <InstallSettings />

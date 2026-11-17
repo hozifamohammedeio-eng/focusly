@@ -10,7 +10,8 @@ import { experienceDefaults } from "./preferences";
 import { saveExperience } from "./preference-actions";
 import { reflectionCopy } from "./model";
 
-export function ExperienceSettings() {
+/** `cityControls` comes from the server flag FOCUSLY_CITY_CONSTRUCTION; the three City options are hidden while the City is frozen. */
+export function ExperienceSettings({ cityControls = false }: { cityControls?: boolean } = {}) {
   const { locale } = useLocale(); const ar = locale === "ar", t = reflectionCopy[locale];
   const { value, preview, commit, available } = useExperience();
   const [state, setState] = useState<"ready" | "saving" | "saved" | "failed" | "offline">("ready");
@@ -40,7 +41,7 @@ export function ExperienceSettings() {
       {select("response_length", ar ? "طول رد المساعد" : "Companion response length", [["short", ar ? "مختصر" : "Short"], ["detailed", ar ? "تفاصيل مفيدة" : "More detail"]])}
       {select("motivation", ar ? "الرسائل التحفيزية" : "Motivational messages", [["gentle", ar ? "خفيفة" : "Gentle"], ["off", ar ? "إيقاف" : "Off"]])}
       <label className="choice"><input type="checkbox" checked={value.proactive} onChange={event => { preview({ ...value, proactive: event.target.checked }); setState("ready"); }} />{ar ? "السماح بمبادرات المساعد خارج جلسات التركيز" : "Allow proactive companion messages outside focus sessions"}</label>
-      {(["city_preview", "city_preview_motion", "city_life"] as const).map(key => <label key={key} className="choice"><input type="checkbox" checked={value[key]} onChange={event => { preview({ ...value, [key]: event.target.checked }); setState("ready"); }} />{key === "city_preview" ? ar ? "إظهار معاينة البناء مع المؤقت" : "Show construction preview with Focus" : key === "city_preview_motion" ? ar ? "نمو المعاينة المؤقتة" : "Temporary preview growth" : ar ? "سكان وحركة خفيفة في المدينة الكاملة فقط" : "Light city life in full City only"}</label>)}
+      {cityControls && (["city_preview", "city_preview_motion", "city_life"] as const).map(key => <label key={key} className="choice"><input type="checkbox" checked={value[key]} onChange={event => { preview({ ...value, [key]: event.target.checked }); setState("ready"); }} />{key === "city_preview" ? ar ? "إظهار معاينة البناء مع المؤقت" : "Show construction preview with Focus" : key === "city_preview_motion" ? ar ? "نمو المعاينة المؤقتة" : "Temporary preview growth" : ar ? "سكان وحركة خفيفة في المدينة الكاملة فقط" : "Light city life in full City only"}</label>)}
       <div className="flex flex-wrap gap-3"><Button type="button" disabled={!available} onClick={() => void save()}>{t.save}</Button>
         <Button type="button" variant="ghost" disabled={!available} onClick={() => void save(true)}>{ar ? "مسح التفضيلات والرجوع للافتراضي" : "Delete preferences and restore defaults"}</Button></div>
     </fieldset>{state !== "ready" && <p role="status" className="mt-3">{t[state]}</p>}

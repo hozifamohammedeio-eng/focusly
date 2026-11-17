@@ -3,6 +3,7 @@ import type { Database } from "@/types/database";
 import { revalidatePath } from "next/cache";
 import { companionStudent } from "@/features/study-companion/data";
 import { experienceDefaults, validExperience, type ExperiencePreferences } from "./preferences";
+import { cityConstructionEnabled } from "@/features/city/flag";
 
 export async function experiencePreferences(): Promise<ExperiencePreferences | null> {
   try {
@@ -22,7 +23,10 @@ export async function saveExperience(value: ExperiencePreferences, remove = fals
     const result = remove ? await student.client.from("study_experience_preferences").delete().eq("user_id", student.user.id)
       : await student.client.from("study_experience_preferences").upsert({ user_id: student.user.id,
         glass_opacity: value.glass_opacity, background: value.background, density: value.density,
-        response_length: value.response_length, motivation: value.motivation, proactive: value.proactive, city_preview: value.city_preview, city_preview_motion: value.city_preview_motion, city_life: value.city_life, updated_at: new Date().toISOString() });
+        response_length: value.response_length, motivation: value.motivation, proactive: value.proactive,
+        // The three city_* columns exist only after living_city_memory. While the City is frozen they are never written.
+        ...(cityConstructionEnabled() ? { city_preview: value.city_preview, city_preview_motion: value.city_preview_motion, city_life: value.city_life } : {}),
+        updated_at: new Date().toISOString() });
     if (result.error) return false;
     revalidatePath("/app", "layout"); return true;
   } catch { return false; }
@@ -30,7 +34,7 @@ export async function saveExperience(value: ExperiencePreferences, remove = fals
 
 /** Save only the requested City flag; never persist an unsaved appearance draft. */
 export async function saveCityPreference(key: "city_preview" | "city_preview_motion" | "city_life", value: boolean): Promise<boolean> {
-  if (!["city_preview", "city_preview_motion", "city_life"].includes(key) || typeof value !== "boolean") return false;
+  if (!cityConstructionEnabled() || !["city_preview", "city_preview_motion", "city_life"].includes(key) || typeof value !== "boolean") return false;
   try {
     const student = await companionStudent(); if (!student) return false;
     const table = student.client.from("study_experience_preferences");
