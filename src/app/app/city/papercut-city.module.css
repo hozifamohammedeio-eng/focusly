@@ -102,7 +102,7 @@
 .info span { color: var(--fx-muted); font-size: 0.78rem; line-height: 1.5; }
 .info button {
   min-block-size: 44px;
-  border: 1px solid var(--fx-edge);
+  border: 1px solid var(--fx-control-edge);
   border-radius: var(--fx-radius-pill);
   padding-block: 0.5rem;
   padding-inline: 1.1rem;

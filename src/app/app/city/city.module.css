@@ -205,7 +205,7 @@
 .districtRoad { fill: none; stroke: #f2f7f3; opacity: 0.95; }
 .districtLane { fill: none; stroke: #ffffff; opacity: 0.7; }
 .districtGarden { fill: #a9d3b5; opacity: 0.7; }
-.districtTrees { fill: #7fb08f; stroke: #eaf5e6; }
+.districtTrees { fill: #a6cdb2; stroke: #eaf5e6; }
 :global(:root[data-theme="dark"]) .districtShadow { fill: #000000; opacity: 0.3; }
 :global(:root[data-theme="dark"]) .districtSide { fill: #1e3a44; }
 :global(:root[data-theme="dark"]) .districtGround { fill: #274a52; stroke: rgb(255 255 255 / 0.18); }
@@ -228,3 +228,18 @@
 :global(html[data-motion="reduce"]) .city :is(.building, .progressTrack i) { transition: none; }
 :global(html[data-motion="reduce"]) .city .building:hover { transform: translate(-50%, -50%); }
 :global(html[data-motion="reduce"]) .city .justGrew { animation: none; }
+
+/* ==========================================================================
+   Contrast pass (frozen release). Measured with the same method before and
+   after; see docs/manual-qa-checklist.md for the release notes.
+   ========================================================================== */
+/* Dark: the level chip and the status pill sit on --fx-surface, as the name chip already does. */
+:global(:root[data-theme="dark"]) .buildingLevel,
+:global(:root[data-theme="dark"]) .city .status { background: var(--fx-surface); }
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .buildingLevel,
+  :global(:root:not([data-theme="light"])) .city .status { background: var(--fx-surface); }
+}
+/* Selected building: the ring uses the full-alpha link color (it was the accent at 60% alpha). */
+.building[aria-pressed="true"]::before,
+.building[data-state="max"][aria-pressed="true"]::before { border-color: var(--fx-link); }

@@ -78,3 +78,41 @@ test("reduced motion and light quality have token-level switches", () => {
   assert.match(css, /html\[data-motion="reduce"\]/);
   assert.match(css, /html\[data-quality="light"\]/);
 });
+
+// Contrast pass (frozen City release). Estimates, same style as the helpers above.
+const alphaOf = (value: string) => Number(/rgb\(255 255 255 \/ ([\d.]+)\)/.exec(value)![1]);
+
+test("dark sheen is 0.10 (was 0.22), light sheen is unchanged, in both dark blocks", () => {
+  assert.equal(alphaOf(dark["--fx-sheen"]!), 0.1);
+  assert.equal(alphaOf(systemDark["--fx-sheen"]!), 0.1);
+  assert.equal(alphaOf(light["--fx-sheen"]!), 0.55);
+});
+
+test("dark body text on glass with the sheen stacked on the fill meets 4.5:1 when no ambient blob is behind it", () => {
+  const fill = alphaOf(dark["--fx-glass-fill"]!), sheen = alphaOf(dark["--fx-sheen"]!);
+  const stacked = 1 - (1 - fill) * (1 - sheen);
+  for (const name of ["--fx-ink", "--fx-muted", "--fx-link"]) {
+    let worst = Infinity;
+    for (const stop of ["--fx-bg-a", "--fx-bg-b", "--fx-bg-c"]) worst = Math.min(worst, contrast(hex({ ...light, ...dark }[name]!), over([255, 255, 255], stacked, hex(dark[stop]!))));
+    assert.ok(worst >= 4.5, `dark ${name} ${worst.toFixed(2)}:1 at stacked alpha ${stacked.toFixed(3)}`);
+  }
+  // The previous sheen (0.22) would have failed for the muted text; this guards against restoring it.
+  const old = 1 - (1 - fill) * (1 - 0.22);
+  let before = Infinity;
+  for (const stop of ["--fx-bg-a", "--fx-bg-b", "--fx-bg-c"]) before = Math.min(before, contrast(hex(dark["--fx-muted"]!), over([255, 255, 255], old, hex(dark[stop]!))));
+  assert.ok(before < 4.5, `sanity: the old sheen gave ${before.toFixed(2)}:1`);
+});
+
+test("--fx-control-edge exists in light, dark and system dark, and reaches 3:1 against the glass it borders", () => {
+  assert.equal(light["--fx-control-edge"], "rgb(23 20 58 / 0.55)");
+  assert.equal(dark["--fx-control-edge"], "rgb(255 255 255 / 0.55)");
+  assert.equal(systemDark["--fx-control-edge"], "rgb(255 255 255 / 0.55)");
+  const lightEdge = [23, 20, 58], darkEdge = [255, 255, 255];
+  let worstLight = Infinity, worstDark = Infinity;
+  for (const stop of ["--fx-bg-a", "--fx-bg-b", "--fx-bg-c"]) {
+    for (const glass of [0.34, 0.64]) { const back = over([255, 255, 255], glass, hex(light[stop]!)); worstLight = Math.min(worstLight, contrast(over(lightEdge, 0.55, back), back)); }
+    for (const glass of [0.05, 0.235]) { const back = over([255, 255, 255], glass, hex(dark[stop]!)); worstDark = Math.min(worstDark, contrast(over(darkEdge, 0.55, back), back)); }
+  }
+  assert.ok(worstLight >= 3, `light control edge ${worstLight.toFixed(2)}:1`);
+  assert.ok(worstDark >= 3, `dark control edge ${worstDark.toFixed(2)}:1`);
+});

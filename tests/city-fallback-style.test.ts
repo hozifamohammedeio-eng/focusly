@@ -41,3 +41,22 @@ test("the QA City page can render the frozen fallback (construction=null) with a
   assert.match(page, /construction=\{fallback \? null : construction\}/);
   assert.match(page, /qaPreviewEnabled/);
 });
+
+test("contrast pass: the scene button uses the control-edge token, not the decorative edge", () => {
+  assert.match(scene, /\.info button \{[^}]*border: 1px solid var\(--fx-control-edge\)/);
+});
+
+test("contrast pass: in dark the level chip and the status pill sit on --fx-surface (explicit and system dark)", () => {
+  assert.match(city, /:global\(:root\[data-theme="dark"\]\) \.buildingLevel,\s*:global\(:root\[data-theme="dark"\]\) \.city \.status \{ background: var\(--fx-surface\); \}/);
+  assert.match(city, /@media \(prefers-color-scheme: dark\) \{\s*:global\(:root:not\(\[data-theme="light"\]\)\) \.buildingLevel,\s*:global\(:root:not\(\[data-theme="light"\]\)\) \.city \.status \{ background: var\(--fx-surface\); \}/);
+});
+
+test("contrast pass: light trees are #a6cdb2 and dark trees are unchanged", () => {
+  assert.match(city, /\n\.districtTrees \{ fill: #a6cdb2; stroke: #eaf5e6; \}/);
+  assert.doesNotMatch(city, /fill: #7fb08f/);
+  assert.match(city, /:global\(:root\[data-theme="dark"\]\) \.districtTrees \{ fill: #3e7f78; stroke: #1d3a3a; \}/);
+});
+
+test("contrast pass: the selected building ring is the full-alpha link color, also for a maxed building", () => {
+  assert.match(city, /\.building\[aria-pressed="true"\]::before,\s*\.building\[data-state="max"\]\[aria-pressed="true"\]::before \{ border-color: var\(--fx-link\); \}/);
+});
