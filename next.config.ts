@@ -3,6 +3,16 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  async redirects() {
+    return [{
+      // The old "More" page (a plain link list) was replaced by the dock, the section tabs and Me.
+      // Me (/app/statistics) is the closest page: it holds Challenges, Achievements and Profile,
+      // which were most of that list. Permanent (308) so bookmarks and search results move over.
+      source: "/app/more",
+      destination: "/app/statistics",
+      permanent: true,
+    }];
+  },
   async headers() {
     return [{
       source: "/sw.js",
