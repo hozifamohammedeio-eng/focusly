@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
+// Default is OFF (frozen City). The tests in this file cover the construction-enabled path, which must stay exactly the current behavior.
+process.env.FOCUSLY_CITY_CONSTRUCTION = "true";
 let client;
 globalThis.__livingStoryClient=()=>client;
 registerHooks({resolve(specifier,context,nextResolve){if(specifier==='@/features/study-companion/data')return {url:'data:text/javascript,export const companionStudent=async()=>{const client=globalThis.__livingStoryClient();const result=await client.auth.getUser();return result.data.user?{client,user:result.data.user}:null};',shortCircuit:true};if(specifier==='next/cache')return {url:'data:text/javascript,export const revalidatePath=()=>{};',shortCircuit:true};if(specifier==='@/lib/supabase/server')return {url:'data:text/javascript,export const createClient=async()=>globalThis.__livingStoryClient();',shortCircuit:true};return nextResolve(specifier,context);}});

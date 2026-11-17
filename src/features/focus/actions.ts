@@ -10,6 +10,7 @@ import { challengeAwardsFromClaim, type ChallengeAward } from "@/features/challe
 import { cityGrowthFromClaim, type CityGrowth } from "@/features/city/receipt";
 import { achievementAwardsFromEvaluation, type AchievementAward } from "@/features/progression/achievement-receipt";
 import { constructionState, type ConstructionState, type ConstructionAward } from "@/features/city/construction";
+import { cityConstructionEnabled } from "@/features/city/flag";
 import { confirmedSessionMessage, type StudyMessage } from "@/features/study-continuity/motivation";
 import { dayInZone } from "@/features/planning/logic";
 import type { Progress } from "./logic";
@@ -83,7 +84,8 @@ export async function focusAction(
     }
     let construction: ConstructionState | null | undefined;
     let cityPart: ConstructionAward | null = null;
-    if (action === "start" || reply.session?.completed) {
+    // Frozen release: with the flag off the construction RPC is not called and `construction` stays undefined.
+    if ((action === "start" || reply.session?.completed) && cityConstructionEnabled()) {
       try {
         const read = await client.rpc("get_city_construction");
         construction = read.error ? null : constructionState(read.data);

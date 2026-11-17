@@ -5,6 +5,9 @@ import ts from "typescript";
 import { constructionState, isBuildingKey } from "../src/features/city/construction.ts";
 import { confirmedFocusXp } from "../src/features/focus/completion.ts";
 
+
+// Default is OFF (frozen City). The tests in this file cover the construction-enabled path, which must stay exactly the current behavior.
+process.env.FOCUSLY_CITY_CONSTRUCTION = "true";
 const id = "c1000000-0000-4000-8000-000000000001";
 const keys = ["focus_tower", "knowledge_center", "library_district", "science_lab", "language_academy", "planner_hall"];
 const empty = () => ({ parts: Object.fromEntries(keys.map(key => [key, 0])), target: "focus_tower", active: null, pending: id, activity: [] });
@@ -34,6 +37,7 @@ test("Focus construction confirmation is gated by a NEW receipt; read failure ne
     if (name === "next/cache") return { revalidatePath() {} };
     if (name === "./completion") return { confirmedFocusXp };
     if (name === "@/features/city/construction") return { constructionState };
+    if (name === "@/features/city/flag") return { cityConstructionEnabled: () => process.env.FOCUSLY_CITY_CONSTRUCTION === "true" };
     if (name === "@/features/challenges/receipt") return { challengeAwardsFromClaim: () => [] };
     if (name === "@/features/city/receipt") return { cityGrowthFromClaim: () => null };
     if (name === "@/features/progression/achievement-receipt") return { achievementAwardsFromEvaluation: () => [] };
@@ -58,6 +62,7 @@ test("target mutation validates identity and key and never accepts owner or prog
   const actions = moduleAt("../src/features/city/construction-actions.ts", name => {
     if (name === "next/cache") return { revalidatePath() {} };
     if (name === "./construction") return { isBuildingKey };
+    if (name === "./flag") return { cityConstructionEnabled: () => process.env.FOCUSLY_CITY_CONSTRUCTION === "true" };
     if (name === "@/features/planning/logic") return { UUID: /^[0-9a-f-]{36}$/ };
     if (name === "@/lib/supabase/server") return { createClient: async () => ({ auth: { getUser: async () => ({ data: { user: authenticated ? { id: "owner" } : null } }) }, rpc: async (...args) => { calls.push(args); return {}; } }) };
     return {};
@@ -74,6 +79,7 @@ test("safe save retry reuses existing gated reward RPC and cannot award a foreig
   const actions = moduleAt("../src/features/city/construction-actions.ts", name => {
     if (name === "next/cache") return { revalidatePath() {} };
     if (name === "./construction") return { isBuildingKey };
+    if (name === "./flag") return { cityConstructionEnabled: () => process.env.FOCUSLY_CITY_CONSTRUCTION === "true" };
     if (name === "@/features/planning/logic") return { UUID: /^[0-9a-f-]{36}$/ };
     if (name === "./construction-data") return { getCityConstruction: async () => claimed ? saved() : empty() };
     if (name === "@/lib/supabase/server") return { createClient: async () => ({

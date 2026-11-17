@@ -2,8 +2,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { isBuildingKey } from "./construction";
 import { buildingStory, type BuildingStory } from "./building-story-model";
+import { cityConstructionEnabled } from "./flag";
 export async function getBuildingStory(key: string): Promise<BuildingStory | null> {
- if (!isBuildingKey(key)) return null;
+ if (!cityConstructionEnabled() || !isBuildingKey(key)) return null;
  try {
   const client=await createClient();
   const identity=await client.auth.getUser();

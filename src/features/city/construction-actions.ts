@@ -5,9 +5,10 @@ import { isBuildingKey } from "./construction";
 import type { ConstructionAward, ConstructionState } from "./construction";
 import { getCityConstruction } from "./construction-data";
 import { UUID } from "@/features/planning/logic";
+import { cityConstructionEnabled } from "./flag";
 
 export async function selectConstructionTarget(key: string): Promise<{ ok: boolean }> {
-  if (!isBuildingKey(key)) return { ok: false };
+  if (!cityConstructionEnabled() || !isBuildingKey(key)) return { ok: false };
   try {
     const client = await createClient();
     const { data: auth, error: authError } = await client.auth.getUser();
@@ -20,7 +21,7 @@ export async function selectConstructionTarget(key: string): Promise<{ ok: boole
 }
 
 export async function retryConstructionReward(sessionId: string): Promise<{ ok: boolean; state?: ConstructionState; part?: ConstructionAward | null }> {
-  if (!UUID.test(sessionId) || process.env.FOCUSLY2_REWARDS_ENABLED !== "true") return { ok: false };
+  if (!cityConstructionEnabled() || !UUID.test(sessionId) || process.env.FOCUSLY2_REWARDS_ENABLED !== "true") return { ok: false };
   try {
     const client = await createClient();
     const { data: auth, error } = await client.auth.getUser();

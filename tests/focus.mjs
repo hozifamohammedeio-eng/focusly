@@ -4,6 +4,8 @@ import ts from "typescript";
 import assert from "node:assert/strict";
 import { confirmedFocusXp, isNewCompletion, completionAlreadyShowsCityGrowth, completionMessages } from "../src/features/focus/completion.ts";
 import { constructionState } from "../src/features/city/construction.ts";
+// Default is OFF (frozen City). The tests in this file cover the construction-enabled path, which must stay exactly the current behavior.
+process.env.FOCUSLY_CITY_CONSTRUCTION = "true";
 
 test("one trusted City reward uses the completion announcement without hiding other rewards", () => {
   const growth = { eventId: "city-event", source: "direct", buildings: [{ key: "focus_tower", level: 1 }] };
@@ -69,6 +71,7 @@ test("Focus claim evaluates achievements only for a new trusted reward", async (
     new Function("require", "exports", code)((name) => {
       if (name === "./completion") return { confirmedFocusXp };
       if (name === "@/features/city/construction") return { constructionState };
+      if (name === "@/features/city/flag") return { cityConstructionEnabled: () => process.env.FOCUSLY_CITY_CONSTRUCTION === "true" };
       if (name === "next/cache") return { revalidatePath: () => {} };
       if (name === "@/lib/supabase/server") return { createClient: async () => ({
         auth: { getUser: async () => ({ data: { user: { id: "owner" } } }) },
