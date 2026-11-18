@@ -40,7 +40,7 @@ export const messages: Record<Locale, Messages> = {
     },
     theme: { light: "Light", dark: "Dark", system: "System" },
     accent: {
-      violet: "Violet",
+      violet: "Amber",
       blue: "Blue",
       green: "Green",
       orange: "Orange",
@@ -67,7 +67,7 @@ export const messages: Record<Locale, Messages> = {
     },
     theme: { light: "فاتح", dark: "داكن", system: "النظام" },
     accent: {
-      violet: "بنفسجي",
+      violet: "كهرماني",
       blue: "أزرق",
       green: "أخضر",
       orange: "برتقالي",

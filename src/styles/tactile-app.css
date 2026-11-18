@@ -36,6 +36,8 @@
   --focusly-glass-shadow: var(--fx-shadow);
   --focusly-glass-inset: var(--fx-highlight);
   --focusly-card-radius: var(--fx-radius-xl);
+  /* The stored accent value "violet" is the default and renders (and is labelled) as amber. */
+  --accent-violet: #ee9627;
 }
 
 /* ---- card primitive: explicit padding, overridable by utilities / component rules ---- */

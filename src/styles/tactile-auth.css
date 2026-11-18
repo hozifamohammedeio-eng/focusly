@@ -141,3 +141,8 @@ html body .auth-page {
   html body .auth-page { padding-inline: var(--fx-space-3); }
   .onboarding-page { padding-inline: var(--fx-space-3); }
 }
+
+/* Action groups on the confirmation screen stack into one tidy full-width column. */
+.auth-page .auth-form .grid[class*="grid-cols-2"] { grid-template-columns: minmax(0, 1fr); }
+.auth-page .auth-form .grid[class*="grid-cols-2"] :is(.focusly-button, form) { inline-size: 100%; }
+.auth-page .auth-form .grid[class*="grid-cols-2"] .focusly-button { align-self: stretch; justify-content: center; }
