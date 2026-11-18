@@ -17,7 +17,7 @@
 .heroOrb small { max-width: 100px; color: var(--muted); font-size: .67rem; line-height: 1.3; }
 .tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: min(510px,100%); gap: 7px; padding: 5px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface-subtle); margin-block: 22px; }
 .tabs button { min-height: 58px; padding: 8px 16px; border-radius: 13px; text-align: start; line-height: 1.25; }
-.tabs button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 5px rgb(0 0 0 / .08); }
+.tabs button[aria-pressed="true"] { background: var(--surface); box-shadow: var(--fx-shadow-sm); }
 .tabs span { display: block; font-size: .88rem; font-weight: 700; }
 .tabs small { display: block; color: var(--muted); font-size: .7rem; margin-block-start: 2px; }
 .notice { border: 1px solid var(--border); border-radius: 16px; padding: 15px 18px; background: var(--surface); color: var(--muted); margin-block-end: 18px; }
@@ -89,6 +89,6 @@
   background: var(--fx-raised);
   box-shadow: var(--fx-shadow), var(--fx-highlight);
 }
-.track { background: var(--fx-inset-bg); box-shadow: inset 0 1px 3px rgb(23 20 58 / 0.14); }
+.track { background: var(--fx-inset-bg); box-shadow: var(--fx-shadow-in); }
 .track i, .track span { background: var(--fx-accent-fill); }
 @media (max-width: 560px) { .page { padding-inline: var(--fx-space-4); } }

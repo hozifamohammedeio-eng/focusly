@@ -10,7 +10,7 @@
   margin: 12px;
   height: calc(100dvh - 24px);
   top: 12px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / .06);
+  box-shadow: var(--fx-shadow-sm);
 }
 
 .logo, .mobileLogo {
@@ -85,7 +85,7 @@
 :global(.study-shell) .topbar .menuButton:hover,
 :global(.study-shell) .drawer .closeButton:hover { background: var(--surface-subtle); }
 .drawer { position: fixed; inset-block: 0; inset-inline-start: 0; margin: 0; width: min(310px, 88vw); height: 100dvh; max-height: none; padding: 20px 15px; border: 0; border-inline-end: 1px solid var(--border); background: var(--surface); color: var(--foreground); overflow-y: auto; }
-.drawer::backdrop { background: rgb(0 0 0 / .45); }
+.drawer::backdrop { background: var(--fx-overlay); }
 .drawer[open] { display: flex; flex-direction: column; gap: 17px; }
 .drawerHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline: 8px 0; }
 .drawer .account { margin-top: auto; }

@@ -30,8 +30,8 @@ const progress: Progress = {
   recent: [{ id: "r1", subject_id: "s1", duration_seconds: 1500, ended_at: "2026-11-16T08:00:00Z" }],
 };
 const subjects = [
-  { id: "s1", user_id: "u", name: "Chemistry", color: "#3DC4B2", sort_order: 1, archived_at: null, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
-  { id: "s2", user_id: "u", name: "Physics", color: "#B7A6FF", sort_order: 2, archived_at: null, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
+  { id: "s1", user_id: "u", name: "Chemistry", color: "#ee9627", sort_order: 1, archived_at: null, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
+  { id: "s2", user_id: "u", name: "Physics", color: "#3f88e8", sort_order: 2, archived_at: null, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
 ];
 const challenges = [
   { challenge_key: "daily_focus_25", progress: 15, target: 25, completed: false, starts_at: "2026-11-16T00:00:00Z", ends_at: "2026-11-17T00:00:00Z" },

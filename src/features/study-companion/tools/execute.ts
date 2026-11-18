@@ -241,7 +241,7 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
           const result = await mutate(form({ entity: "subjects", action: "delete", id: subject?.id }));
           return confirmMutation(result, locale) ?? okay(`${subject?.name} is off your active subjects.`, `شلت «${subject?.name}» من المواد النشطة.`);
         }
-        const title = a.title ?? subject?.name ?? "", color = a.color ?? subject?.color ?? "#6558d3";
+        const title = a.title ?? subject?.name ?? "", color = a.color ?? subject?.color ?? "#ee9627";
         if (!validSubject(title, color)) return error(locale, "I need a valid subject name and color.", "محتاج اسم ولون مناسبين للمادة.");
         const result = await mutate(form({ entity: "subjects", action: "save", id: subject?.id, name: title, color }));
         return confirmMutation(result, locale) ?? okay(`Done — ${title} is in your subjects.`, `تمام، «${title}» بقت في موادك 👌`, subject ? refFor("subject", subject) : undefined);

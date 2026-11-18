@@ -1245,10 +1245,10 @@ input[name="duration"] {
 }
 
 .selectLabel select option {
-  color: #f4f5f7;
+  color: var(--fx-ink);
 
   background-color:
-    #1c1f24;
+    var(--fx-inset-bg);
 
   font-size: 0.95rem;
 
@@ -1258,10 +1258,10 @@ input[name="duration"] {
 
 .selectLabel select option:checked {
   color:
-    #101216;
+    var(--fx-accent-ink);
 
   background:
-    #9ecbff;
+    var(--fx-accent-b);
 }
 
 /* Light theme gets its own native menu palette */
@@ -1283,10 +1283,10 @@ input[name="duration"] {
 )
 .selectLabel select option {
   color:
-    #17191d;
+    var(--fx-ink);
 
   background-color:
-    #f7f8fa;
+    var(--fx-inset-bg);
 }
 
 /* System theme light fallback */
@@ -1311,10 +1311,10 @@ input[name="duration"] {
   )
   .selectLabel select option {
     color:
-      #17191d;
+      var(--fx-ink);
 
     background-color:
-      #f7f8fa;
+      var(--fx-inset-bg);
   }
 }
 

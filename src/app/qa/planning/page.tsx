@@ -18,9 +18,9 @@ const baseSettings: Database["public"]["Tables"]["user_settings"]["Row"] = {
 };
 const base = { user_id: "u", created_at: "2026-11-01T08:00:00Z", updated_at: "2026-11-01T08:00:00Z" };
 const subjects = [
-  { ...base, id: "s1", name: "Chemistry", color: "#3DC4B2", sort_order: 1, archived_at: null },
-  { ...base, id: "s2", name: "Physics", color: "#B7A6FF", sort_order: 2, archived_at: null },
-  { ...base, id: "s3", name: "English", color: "#F5B93A", sort_order: 3, archived_at: null },
+  { ...base, id: "s1", name: "Chemistry", color: "#ee9627", sort_order: 1, archived_at: null },
+  { ...base, id: "s2", name: "Physics", color: "#3f88e8", sort_order: 2, archived_at: null },
+  { ...base, id: "s3", name: "English", color: "#2fae74", sort_order: 3, archived_at: null },
 ];
 const task = (id: string, title: string, status: string, subject_id: string, minutes: number) => ({
   ...base, id, title, status, subject_id, priority: "medium", notes: null, due_at: null, due_on: null, task_date: "2026-11-16", estimated_minutes: minutes, completed_at: status === "completed" ? "2026-11-16T07:00:00Z" : null,

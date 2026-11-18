@@ -241,7 +241,7 @@ function PdfList({
     <section
       style={{
         border:
-          "1px solid #e5e7eb",
+          "1px solid var(--fx-edge)",
         borderRadius: "16px",
         padding: "18px",
         marginTop: "16px",
@@ -314,8 +314,8 @@ function PdfReport({
       dir={ar ? "rtl" : "ltr"}
       style={{
         width: "794px",
-        backgroundColor: "#ffffff",
-        color: "#111827",
+        backgroundColor: "var(--fx-raised)",
+        color: "var(--fx-ink)",
         padding: "42px",
         fontFamily:
           "Arial, Tahoma, sans-serif",
@@ -325,7 +325,7 @@ function PdfReport({
       <div
         style={{
           borderBottom:
-            "2px solid #111827",
+            "2px solid var(--fx-ink)",
           paddingBottom: "20px",
           marginBottom: "24px",
         }}
@@ -356,7 +356,7 @@ function PdfReport({
             style={{
               margin: 0,
               fontSize: "13px",
-              color: "#6b7280",
+              color: "var(--fx-muted)",
             }}
           >
             {ar
@@ -369,7 +369,7 @@ function PdfReport({
       <section
         style={{
           border:
-            "1px solid #e5e7eb",
+            "1px solid var(--fx-edge)",
           borderRadius: "16px",
           padding: "20px",
         }}
@@ -390,7 +390,7 @@ function PdfReport({
           <p
             style={{
               margin: 0,
-              color: "#374151",
+              color: "var(--fx-ink)",
               fontSize: "15px",
             }}
           >
@@ -542,7 +542,7 @@ function PdfReport({
               style={{
                 marginTop: "20px",
                 border:
-                  "1px solid #e5e7eb",
+                  "1px solid var(--fx-edge)",
                 borderRadius: "16px",
                 padding: "18px",
               }}
@@ -607,7 +607,7 @@ function PdfReport({
                         borderRadius:
                           "999px",
                         backgroundColor:
-                          "#e5e7eb",
+                          "var(--fx-edge)",
                         overflow:
                           "hidden",
                       }}
@@ -624,7 +624,7 @@ function PdfReport({
                             ),
                           )}%`,
                           backgroundColor:
-                            "#4f46e5",
+                            "var(--fx-accent-b)",
                           borderRadius:
                             "999px",
                         }}
@@ -670,7 +670,7 @@ function PdfReport({
           style={{
             marginTop: "16px",
             border:
-              "1px solid #e5e7eb",
+              "1px solid var(--fx-edge)",
             borderRadius: "16px",
             padding: "18px",
           }}
@@ -690,7 +690,7 @@ function PdfReport({
             style={{
               margin: 0,
               fontSize: "14px",
-              color: "#374151",
+              color: "var(--fx-ink)",
             }}
           >
             {
@@ -705,9 +705,9 @@ function PdfReport({
           marginTop: "28px",
           paddingTop: "16px",
           borderTop:
-            "1px solid #e5e7eb",
+            "1px solid var(--fx-edge)",
           fontSize: "11px",
-          color: "#6b7280",
+          color: "var(--fx-muted)",
         }}
       >
         {ar
@@ -731,14 +731,14 @@ function PdfMetric({
     <div
       style={{
         border:
-          "1px solid #e5e7eb",
+          "1px solid var(--fx-edge)",
         borderRadius: "14px",
         padding: "16px",
       }}
     >
       <div
         style={{
-          color: "#6b7280",
+          color: "var(--fx-muted)",
           fontSize: "12px",
         }}
       >
@@ -759,7 +759,7 @@ function PdfMetric({
         <div
           style={{
             marginTop: "4px",
-            color: "#6b7280",
+            color: "var(--fx-muted)",
             fontSize: "12px",
           }}
         >
@@ -885,7 +885,7 @@ export function WeeklyAiReport({
             scale: 2,
             useCORS: true,
             backgroundColor:
-              "#ffffff",
+              "var(--fx-raised)",
             logging: false,
           },
         );
@@ -956,7 +956,7 @@ export function WeeklyAiReport({
         }
 
         context.fillStyle =
-          "#ffffff";
+          "var(--fx-raised)";
 
         context.fillRect(
           0,

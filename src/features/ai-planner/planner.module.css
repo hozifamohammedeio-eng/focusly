@@ -7,7 +7,7 @@
 .sparkle { display:grid; place-items:center; flex:0 0 38px; height:38px; border-radius:13px; color:var(--accent); background:var(--accent-soft); }
 .arrow { margin-inline-start:auto; color:var(--accent); font-size:1.25rem; }
 .dialog { width:min(800px,calc(100% - 24px)); max-height:calc(100dvh - 24px); margin:auto; padding:0; border:1px solid var(--border); border-radius:26px; background:var(--surface); color:var(--foreground); box-shadow:var(--shadow); overflow:hidden; }
-.dialog::backdrop { background:#0008;}
+.dialog::backdrop { background: var(--fx-overlay);}
 .header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:24px 28px 16px; border-block-end:1px solid var(--border); }
 .header h2 { font-size:clamp(1.3rem,3vw,1.7rem); font-weight:700; line-height:1.25; }
 .eyebrow { color:var(--accent); font-size:.7rem; font-weight:750; letter-spacing:.06em; margin-block-end:5px; }
@@ -77,10 +77,10 @@
 .launcher:focus-visible { outline: 3px solid var(--fx-accent-text); outline-offset: 3px; }
 .launcher strong { font-family: var(--fx-font-display); font-size: 1rem; color: var(--fx-ink); }
 .launcher small { color: var(--fx-muted); }
-.sparkle { flex: 0 0 44px; height: 44px; border-radius: 16px; color: var(--fx-ink); background: rgb(var(--fx-decor) / 0.45); box-shadow: var(--fx-highlight); font-size: 1.15rem; }
+.sparkle { flex: 0 0 44px; height: 44px; border-radius: 16px; color: var(--fx-ink); background: var(--fx-inset-bg); box-shadow: var(--fx-shadow-in); color: var(--fx-accent-text); font-size: 1.15rem; }
 .arrow { color: var(--fx-ink); }
 .dialog { border: 1px solid var(--fx-edge); border-radius: var(--fx-radius-xl); background: var(--fx-surface); color: var(--fx-ink); box-shadow: var(--fx-shadow); }
-.dialog::backdrop { background: rgb(23 20 58 / 0.45); }
+.dialog::backdrop { background: var(--fx-overlay); }
 @media (prefers-reduced-motion: reduce) { .launcher:hover { transform: none; } }
 :global(html[data-motion="reduce"]) .launcher { transition: none; }
 :global(html[data-motion="reduce"]) .launcher:hover { transform: none; }

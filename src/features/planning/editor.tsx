@@ -135,7 +135,7 @@ export function Editor({
               label={t.color}
               name="color"
               type="color"
-              defaultValue={subject?.color || "#6558d3"}
+              defaultValue={subject?.color || "#ee9627"}
               required
             />
           </>
