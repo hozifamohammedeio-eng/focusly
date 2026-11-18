@@ -5,12 +5,13 @@ import { Workspace } from "@/features/planning/workspace";
 import type { PlanningData } from "@/features/planning/data";
 import { qaPreviewEnabled } from "@/features/qa/access";
 import { isSupabaseConfigured } from "@/lib/env/client";
+import { qaSettings } from "../qa-settings";
 import type { Database } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
 /** Local-only visual check of Tasks, Subjects, Planner and Calendar with fixture data (same guard as /qa). */
-const settings: Database["public"]["Tables"]["user_settings"]["Row"] = {
+const baseSettings: Database["public"]["Tables"]["user_settings"]["Row"] = {
   user_id: "00000000-0000-4000-8000-000000000000", locale: "en", theme: "system", accent: "violet",
   focus_minutes: 25, short_break_minutes: 5, long_break_minutes: 15, time_zone: "Africa/Cairo",
   created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z",
@@ -30,13 +31,15 @@ const blocks = [
   { ...base, id: "b2", subject_id: "s2", title: "Physics practice", starts_at: "2026-11-17T15:00:00Z", ends_at: "2026-11-17T16:00:00Z", repeat_weekly: false, time_zone: "Africa/Cairo", notes: null, task_id: null },
 ];
 const data = {
-  profile: { display_name: "Mona", daily_goal_minutes: 120, onboarding_completed: true }, settings, email: "mona@example.com",
+  profile: { display_name: "Mona", daily_goal_minutes: 120, onboarding_completed: true }, settings: baseSettings, email: "mona@example.com",
   subjects, tasks, blocks, now: "2026-11-16T09:00:00Z", selectedDay: "2026-11-16", zone: "Africa/Cairo",
 } as unknown as PlanningData;
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ view?: string; lang?: string; theme?: string; accent?: string }> }) {
   if (!qaPreviewEnabled(process.env.NODE_ENV, isSupabaseConfigured())) notFound();
-  const { view } = await searchParams;
+  const query = await searchParams;
+  const { view } = query;
+  const settings = qaSettings(baseSettings, query);
   const v = view === "subjects" || view === "planner" || view === "calendar" ? view : "tasks";
   return (
     <AppShell settings={settings} name="Mona" stats={{ streak: 5, coins: 128, level: 7 }}>

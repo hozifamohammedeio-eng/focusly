@@ -9,13 +9,14 @@ import { achievementViews } from "@/features/progression/achievement-view";
 import { achievementCatalog } from "@/features/progression/achievements";
 import { qaPreviewEnabled } from "@/features/qa/access";
 import { isSupabaseConfigured } from "@/lib/env/client";
+import { qaSettings } from "../qa-settings";
 import type { Progress } from "@/features/focus/logic";
 import type { Database } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
 /** Local-only visual check of the Me screen tabs with fixture data (same guard as /qa). ?tab=progress|challenges|achievements|profile */
-const settings: Database["public"]["Tables"]["user_settings"]["Row"] = {
+const baseSettings: Database["public"]["Tables"]["user_settings"]["Row"] = {
   user_id: "00000000-0000-4000-8000-000000000000", locale: "en", theme: "system", accent: "violet",
   focus_minutes: 25, short_break_minutes: 5, long_break_minutes: 15, time_zone: "Africa/Cairo",
   created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z",
@@ -43,9 +44,11 @@ const evidence = achievementCatalog.map((a, i) => ({ achievement_key: a.key, pro
 const unlocked = evidence.filter((e) => e.progress >= e.target).map((e, i) => ({ achievementKey: e.achievement_key, unlockedAt: `2026-11-1${i}T09:00:00Z` }));
 const profile = { id: "u", display_name: "Mona", daily_goal_minutes: 120, onboarding_completed: true, education_stage: null, education_year: null } as unknown as Parameters<typeof ProfileView>[0]["profile"];
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string; lang?: string; theme?: string; accent?: string }> }) {
   if (!qaPreviewEnabled(process.env.NODE_ENV, isSupabaseConfigured())) notFound();
-  const { tab = "progress" } = await searchParams;
+  const query = await searchParams;
+  const { tab = "progress" } = query;
+  const settings = qaSettings(baseSettings, query);
   return (
     <AppShell settings={settings} name="Mona" stats={{ streak: 5, coins: 128, level: 7 }}>
       <SectionTabs group="me" />

@@ -3,7 +3,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { companionBootstrap, companionContext, dueStudyReminders } from "./actions";
-import { automaticGreeting, shouldAutoOpen } from "./greeting";
 import { CompanionAvatar } from "./avatar";
 import { companionCopy } from "./copy";
 import type { CompanionPreference } from "./model";
@@ -16,7 +15,9 @@ type Boot = { owner: string; preference: CompanionPreference | null };
 /**
  * `launcher={false}` hides the floating bubble: the app shell opens the panel
  * through the "focusly-companion-open" event and learns whether the companion
- * is enabled from "focusly-companion-availability". Default behaviour is unchanged.
+ * is enabled from "focusly-companion-availability".
+ */
+/* Never auto-opens (Tactile redesign): the proactive reminders below still appear as in-app notices.
  */
 export function CompanionHost({ zone, launcher = true }: { zone: string; launcher?: boolean }) {
   const { locale } = useLocale();
@@ -58,20 +59,13 @@ export function CompanionHost({ zone, launcher = true }: { zone: string; launche
       const result = await companionBootstrap();
       if (!active || request !== generation) return;
       if (!result.ok) { focusActive.current = true; setBoot(null); return; } // Unknown focus state must suppress proactive messages.
-      const { owner, preference } = result.value;
       setBoot(result.value);
-      let greeted = false;
-      try { greeted = sessionStorage.getItem(`focusly-companion-greeted:${owner}`) === "1"; } catch { /* optional storage */ }
       const context = await companionContext();
       if (!active || request !== generation) return;
       if (!context.ok) { focusActive.current = true; return; }
       focusActive.current = context.value.activeFocus ?? true;
-      if (!preferences.proactive || preferences.motivation === "off" || !shouldAutoOpen(!!preference, preference?.enabled ?? true, preference?.auto_greeting_enabled ?? true, greeted)) return;
-      if (focusActive.current) return;
-      if (!preference) { setOpen(true); return; }
-      setGreeting(automaticGreeting(context.value, locale));
-      setOpen(true);
-      try { sessionStorage.setItem(`focusly-companion-greeted:${owner}`, "1"); } catch { /* optional storage */ }
+      // The companion never opens by itself: it stays a small collapsed button until the student opens it,
+      // and nothing about a previous automatic opening is remembered.
     }
     void load();
     const reload = () => { void load(); };
@@ -117,7 +111,6 @@ export function CompanionHost({ zone, launcher = true }: { zone: string; launche
     </div>}
     {open && <Suspense fallback={null}><CompanionPanel key={boot.owner} zone={zone} name={name} greeting={greeting} onClose={close} selection={selection}
       onNamed={next => {
-        try { sessionStorage.setItem(`focusly-companion-greeted:${boot.owner}`, "1"); } catch { /* optional storage */ }
         setBoot({ ...boot, preference: { companion_name: next, enabled: true, auto_greeting_enabled: true } });
         setGreeting(null);
       }} /></Suspense>}

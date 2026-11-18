@@ -76,7 +76,7 @@ test("undo is limited and tone avoids raw technical errors", () => {
   const css = readFileSync(new URL("../src/features/study-companion/companion.module.css", import.meta.url), "utf8");
   const panel = readFileSync(new URL("../src/features/study-companion/panel.tsx", import.meta.url), "utf8");
   assert.match(css, /prefers-reduced-motion/u);
-  assert.match(css, /max-width: 640px/u);
+  assert.match(css, /max-width: 768px/u);
   assert.match(panel, /requestSubmit/u);
   assert.match(panel, /inFlight\.current/u);
   assert.match(panel, /role="group"/u);

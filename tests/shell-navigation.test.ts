@@ -95,3 +95,35 @@ test("the saved accent re-derives the whole accent set (gradient, button text, a
   assert.match(app, /\.focusly-button\.button-primary \{[^}]*background: var\(--fx-mint-fill\)/, "the primary button follows the accent gradient");
   assert.match(app, /outline: 2px solid var\(--fx-accent-text\)/, "the focus ring follows the accent");
 });
+
+test("Tactile shell: a docked rail on desktop, a flush bottom bar on phones, and content that is never hidden behind it", () => {
+  const css = readFileSync(new URL("../src/components/shell/app-shell.module.css", import.meta.url), "utf8");
+  assert.match(css, /\.dock \{[^}]*position: fixed;[^}]*inset-block: 0;[^}]*inset-inline-start: 0;[^}]*inline-size: var\(--fx-rail-width\)/, "desktop: docked rail, on the right in RTL through logical properties");
+  assert.match(css, /--fx-rail-width/);
+  assert.match(css, /@media \(max-width: 768px\) \{[\s\S]*\.dock \{[^}]*inset-block: auto 0;[^}]*inset-inline: 0;[^}]*block-size: calc\(var\(--fx-bottom-bar\) \+ env\(safe-area-inset-bottom/, "phone: bottom bar flush with the screen edge");
+  assert.match(css, /\.content \{ padding-block-end: calc\(var\(--fx-bottom-bar\) \+ env\(safe-area-inset-bottom, 0px\) \+ var\(--fx-space-6\)\); \}/, "bottom padding clears the bar");
+  assert.doesNotMatch(css, /(margin|padding|inset)-(left|right)\s*:|(^|[;{\s])(left|right)\s*:/m, "no physical directions");
+  const tokens = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
+  assert.match(tokens, /--fx-rail-width: 112px;/);
+  assert.match(tokens, /--fx-bottom-bar: 92px;/);
+});
+
+test("the header carries a greeting and at most three stat pills, a More menu and the avatar; the other actions live in the menu", () => {
+  const shell = readFileSync(new URL("../src/components/shell/app-shell.tsx", import.meta.url), "utf8");
+  const header = shell.slice(shell.indexOf("<header"), shell.indexOf("</header>"));
+  assert.equal((header.match(/styles\.chip\b/g) ?? []).length, 3, "level, coins, streak");
+  assert.ok(header.includes("t.more") && header.includes("styles.avatar"));
+  const menu = header.slice(header.indexOf('id="shell-more-menu"'));
+  for (const needle of ["t.assistant", "<ThemeToggle menuItem />", 'href="/app/settings"']) assert.ok(menu.includes(needle), `${needle} is reachable from the menu`);
+  assert.ok(!header.slice(0, header.indexOf('id="shell-more-menu"')).includes("<ThemeToggle"), "no theme button in the primary row");
+});
+
+test("the study companion starts collapsed and never opens by itself or remembers an automatic opening", () => {
+  const host = readFileSync(new URL("../src/features/study-companion/host.tsx", import.meta.url), "utf8");
+  assert.ok(!host.includes("shouldAutoOpen") && !host.includes("automaticGreeting") && !host.includes("focusly-companion-greeted"));
+  const opens = [...host.matchAll(/setOpen\(true\)/g)].length;
+  assert.equal(opens, 2, "only the 'open' event and the launcher button open the panel");
+  const css = readFileSync(new URL("../src/features/study-companion/companion.module.css", import.meta.url), "utf8");
+  assert.match(css, /\.host \{ position: fixed; inset-inline-start:/, "bottom inline-start corner");
+  assert.match(css, /@media \(max-width: 768px\) \{ \.host \{[^}]*inset-block-end: calc\(var\(--fx-bottom-bar, 92px\)/, "clear of the phone bottom bar");
+});

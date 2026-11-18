@@ -1,3 +1,4 @@
+/* Section tabs: a RAISED pill group; the current tab is INSET with accent text. */
 .tabs { display: flex; justify-content: center; padding: var(--fx-space-2) var(--fx-space-4) 0; }
 .tabs ul {
   display: inline-flex;
@@ -7,32 +8,34 @@
   list-style: none;
   border: 1px solid var(--fx-edge);
   border-radius: var(--fx-radius-pill);
-  background: var(--fx-sheen), var(--fx-glass-fill);
-  box-shadow: var(--fx-highlight);
+  background: var(--fx-glass-fill);
+  box-shadow: var(--fx-shadow-sm), var(--fx-highlight);
 }
 .tabs a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding-inline: 20px;
+  border: 1px solid transparent;
   border-radius: var(--fx-radius-pill);
   color: var(--fx-muted);
   font-weight: 600;
   text-decoration: none;
-  transition: background var(--fx-dur) var(--fx-ease), color var(--fx-dur) var(--fx-ease);
+  transition: background var(--fx-dur) var(--fx-ease), color var(--fx-dur) var(--fx-ease), box-shadow var(--fx-dur) var(--fx-ease);
 }
 .tabs a:hover { color: var(--fx-ink); }
 .tabs a.active {
-  background: var(--fx-mint-fill);
-  color: var(--fx-on-bright);
-  box-shadow: var(--fx-shadow-mint), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  border-color: var(--fx-edge);
+  background: var(--fx-inset-bg);
+  color: var(--fx-accent-text);
+  box-shadow: var(--fx-shadow-in);
 }
-.tabs a:focus-visible { outline: 3px solid var(--fx-link); outline-offset: 2px; }
+.tabs a:focus-visible { outline: 2px solid var(--fx-accent-text); outline-offset: 2px; }
 
 /* Narrow screens: tabs wrap onto a second row instead of overflowing. */
 .tabs ul { max-width: 100%; flex-wrap: wrap; justify-content: center; }
 @media (max-width: 560px) {
   .tabs { padding-inline: var(--fx-space-3); }
   .tabs ul { border-radius: var(--fx-radius-lg); }
-  .tabs a { min-height: 38px; padding-inline: 14px; font-size: 0.9rem; }
+  .tabs a { padding-inline: 14px; font-size: 0.9rem; }
 }

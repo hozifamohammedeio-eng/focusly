@@ -7,12 +7,13 @@ import type { ConstructionState } from "@/features/city/construction";
 import type { Progress } from "@/features/focus/logic";
 import { qaPreviewEnabled } from "@/features/qa/access";
 import { isSupabaseConfigured } from "@/lib/env/client";
+import { qaSettings } from "../qa-settings";
 import type { Database } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
 /** Local-only visual check of the City screen with fixture data (same guard as /qa). Rules and numbers are the real catalog. */
-const settings: Database["public"]["Tables"]["user_settings"]["Row"] = {
+const baseSettings: Database["public"]["Tables"]["user_settings"]["Row"] = {
   user_id: "00000000-0000-4000-8000-000000000000", locale: "en", theme: "system", accent: "violet",
   focus_minutes: 25, short_break_minutes: 5, long_break_minutes: 15, time_zone: "Africa/Cairo",
   created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z",
@@ -39,9 +40,11 @@ const focusProgress: Progress = {
  * the six-building map and the details sheet. ?tower=0..3 sets the Focus Tower level (stage).
  * Without parameters it renders the 3D City fixture used earlier.
  */
-export default async function Page({ searchParams }: { searchParams: Promise<{ scene?: string; tower?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ scene?: string; tower?: string; lang?: string; theme?: string; accent?: string }> }) {
   if (!qaPreviewEnabled(process.env.NODE_ENV, isSupabaseConfigured())) notFound();
-  const { scene, tower } = await searchParams;
+  const query = await searchParams;
+  const { scene, tower } = query;
+  const settings = qaSettings(baseSettings, query);
   const fallback = scene === "fallback";
   const level = Number(tower);
   const shown: CityOverview = tower !== undefined && Number.isInteger(level) && level >= 0 && level <= 3

@@ -1,8 +1,8 @@
-.host { position: fixed; inset-inline-end: 1.25rem; bottom: 1.25rem; z-index: 60; max-width: calc(100vw - 1.5rem); }
-.bubble { display: grid; place-items: center; width: 4.25rem; height: 4.25rem; margin-inline-start: auto; border: 1px solid var(--border, #ddd); border-radius: 999px; background: var(--surface, #fff); box-shadow: 0 8px 20px #0002, 0 1px 2px #0001; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease; }
-.bubble:hover { transform: translateY(-3px); box-shadow: 0 14px 30px #0003; }
-.bubble:active { transform: scale(.96); }
-.bubble:focus-visible, .close:focus-visible, .panel button:focus-visible, .panel input:focus-visible, .panel textarea:focus-visible, .panel summary:focus-visible { outline: 3px solid var(--accent, #8874c9); outline-offset: 3px; }
+.host { position: fixed; inset-inline-start: calc(var(--fx-rail-width, 0px) + 24px); inset-block-end: 24px; z-index: 60; max-width: calc(100vw - 1.5rem); }
+.bubble { display: grid; place-items: center; width: 4rem; height: 4rem; margin-inline-end: auto; border: 1px solid var(--fx-edge, var(--border)); border-radius: 999px; background: var(--fx-glass-fill, var(--surface)); box-shadow: var(--fx-shadow-sm), var(--fx-highlight); cursor: pointer; transition: box-shadow .15s ease; }
+.bubble:hover { box-shadow: var(--fx-shadow), var(--fx-highlight); }
+.bubble:active { box-shadow: var(--fx-shadow-in); background: var(--fx-inset-bg, var(--surface)); }
+.bubble:focus-visible, .close:focus-visible, .panel button:focus-visible, .panel input:focus-visible, .panel textarea:focus-visible, .panel summary:focus-visible { outline: 2px solid var(--fx-accent-text, var(--accent)); outline-offset: 2px; }
 .panel { display: flex; flex-direction: column; width: min(420px, calc(100vw - 1.5rem)); max-height: min(690px, calc(100dvh - 5rem)); overflow: hidden; border: 1px solid var(--border, #ddd); border-radius: 1.6rem; background: var(--surface, #fff); box-shadow: 0 22px 60px #0003, 0 2px 8px #0001; animation: appear .3s cubic-bezier(.2,.7,.2,1) both; }
 .header { display: flex; align-items: center; gap: .7rem; min-height: 4.6rem; padding: .7rem .85rem; border-bottom: 1px solid var(--border, #ddd); }
 .avatarWrap { flex: none; display: grid; place-items: center; width: 2.85rem; height: 2.85rem; border-radius: 999px; background: var(--surface-subtle, #f5f5f5); }
@@ -39,5 +39,5 @@
 @keyframes speech { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes pulse { to { opacity: .4; transform: scale(.75); } }
 @keyframes reveal { from { visibility: hidden; } to { visibility: visible; } }
-@media (max-width: 640px) { .host { inset-inline: .55rem; bottom: 5.25rem; max-width: none; } .panel { width: 100%; max-height: calc(100dvh - 6rem); border-radius: 1.5rem 1.5rem 1.1rem 1.1rem; } .bubble { width: 3.85rem; height: 3.85rem; } .messages { min-height: 8rem; } }
+@media (max-width: 768px) { .host { inset-inline-start: 16px; inset-inline-end: auto; inset-block-end: calc(var(--fx-bottom-bar, 92px) + env(safe-area-inset-bottom, 0px) + 16px); max-width: calc(100vw - 32px); } .panel { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - var(--fx-bottom-bar, 92px) - 3rem); border-radius: 1.5rem; } .bubble { width: 3.5rem; height: 3.5rem; } .messages { min-height: 8rem; } }
 @media (prefers-reduced-motion: reduce) { .panel, .welcome, .speech, .workingDot { animation: none; } .bubble, .quick button { transition: none; } .messages { scroll-behavior: auto; } }

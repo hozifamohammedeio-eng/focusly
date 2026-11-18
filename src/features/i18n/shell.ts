@@ -1,4 +1,4 @@
-/** Copy for the "Liquid Glass" app shell (top bar and dock). Egyptian Arabic, as in the design boards. */
+/** Copy for the Tactile app shell (header, rail and bottom bar). Egyptian Arabic, as in the design boards. */
 export const shellCopy = {
   en: {
     skip: "Skip to content",
@@ -20,6 +20,9 @@ export const shellCopy = {
     settings: "Settings",
     me: "Me: progress, challenges and achievements",
     allPages: "All pages",
+    hello: "Hello",
+    helloSub: "Here is your study day.",
+    more: "More options",
     displayTitle: "Display",
     displayHint: "Saved on this device only.",
     reduceMotion: "Reduce motion",
@@ -50,6 +53,9 @@ export const shellCopy = {
     settings: "الإعدادات",
     me: "أنا: التقدم والتحديات والإنجازات",
     allPages: "كل الصفحات",
+    hello: "أهلًا",
+    helloSub: "دي مذاكرتك النهاردة.",
+    more: "خيارات أكتر",
     displayTitle: "العرض",
     displayHint: "بتتحفظ على الجهاز ده بس.",
     reduceMotion: "تقليل الحركة",

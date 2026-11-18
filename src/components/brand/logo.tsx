@@ -4,7 +4,7 @@ import { useId } from "react";
 export const LOGO_MIN_SIZE = 24;
 
 /**
- * The Focusly mark: an open focus ring (mint to sky gradient, round caps,
+ * The Focusly mark: an open focus ring (accent gradient: amber by default, follows the saved accent; mint to sky outside the app, round caps,
  * dash 84/23 on a circumference of ~107) with a gold dot at its centre.
  * Decorative by default; pass `title` when the mark stands alone.
  */
@@ -23,8 +23,8 @@ export function FocuslyMark({ size = 32, title }: { size?: number; title?: strin
     >
       <defs>
         <linearGradient id={gradient} x1="6" y1="8" x2="42" y2="40" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#86E8D9" />
-          <stop offset="1" stopColor="#8FD3FF" />
+          <stop offset="0" style={{ stopColor: "var(--fx-accent-a, #86E8D9)" }} />
+          <stop offset="1" style={{ stopColor: "var(--fx-accent-b, #8FD3FF)" }} />
         </linearGradient>
       </defs>
       <circle
