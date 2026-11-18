@@ -39,10 +39,10 @@ export function AuthForm({
   const signingUp = mode === "signup";
   return (
     <>
-      <SiteHeader />
+      <SiteHeader bare />
       <main id="main" className="auth-page" data-fx-shell>
         <section className="auth-form" dir={locale === "ar" ? "rtl" : "ltr"}>
-          <div className="auth-stack"><Logo size={44} wordmark />{(signingUp || mode === "login") && <LanguageChoice />}</div>
+          <div className="auth-stack"><Logo size={44} wordmark /><LanguageChoice /></div>
           <h1 className="text-3xl font-semibold tracking-tight">
             {mode === "forgot"
               ? e.forgotTitle

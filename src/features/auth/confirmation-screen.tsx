@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import Link from "next/link";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Logo } from "@/components/brand/logo";
+import { LanguageChoice } from "./language-choice";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { checkConfirmation, resendConfirmation, type ResendState } from "./actions";
@@ -77,10 +78,10 @@ export function ConfirmationScreen({ email, gmail, resendAt, initialNotice = fal
   }, [startCheck]);
   const seconds = now === null ? 0 : Math.max(0, Math.ceil((Math.max(resendAt, state.retryAt ?? 0) - now) / 1000));
   return <>
-    <SiteHeader />
+    <SiteHeader bare />
     <main id="main" className="auth-page">
       <section className="auth-form max-w-xl" dir={locale === "ar" ? "rtl" : "ltr"}>
-        <Logo size={44} />
+        <div className="auth-stack"><Logo size={44} wordmark /><LanguageChoice /></div>
         {notice ? <div>
           <h1 className="text-3xl font-semibold tracking-tight">{locale === "ar" ? "رسالة التأكيد اتبعتت 📩" : "Confirmation email sent 📩"}</h1>
           <p className="muted mt-4">{locale === "ar" ? "بعتنالك رسالة على:" : "We sent a confirmation email to:"}</p>

@@ -4,7 +4,11 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Logo } from "@/components/brand/logo";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { useCopy } from "@/features/i18n/use-copy";
-export function SiteHeader({ authLinks = false }: { authLinks?: boolean }) {
+/**
+ * `bare` is for the sign-in family (login, sign-up, forgot / reset password, email confirmation): the card
+ * itself carries the logo and the language switch, so the page header renders only the skip link.
+ */
+export function SiteHeader({ authLinks = false, bare = false }: { authLinks?: boolean; bare?: boolean }) {
   const { locale, setLocale } = useLocale();
   const t = useCopy();
   return (
@@ -12,7 +16,7 @@ export function SiteHeader({ authLinks = false }: { authLinks?: boolean }) {
       <a className="skip-link" href="#main">
         {t.skip}
       </a>
-      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 sm:px-8">
+      {!bare && <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 sm:px-8">
         <Link
           href="/"
           className="text-2xl font-bold tracking-tight"
@@ -38,7 +42,7 @@ export function SiteHeader({ authLinks = false }: { authLinks?: boolean }) {
             </>
           )}
         </nav>
-      </header>
+      </header>}
     </>
   );
 }
