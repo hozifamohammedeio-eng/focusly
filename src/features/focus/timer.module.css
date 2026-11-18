@@ -1538,9 +1538,10 @@ input[name="duration"] {
 }
 
 /* ==========================================================================
-   Focus Orb (design step 3). Replaces the ring: a glass sphere that fills with
-   mint liquid as the session progresses. Presentation only. Sizes come from
-   the .dial rules above; tokens from src/styles/tokens.css.
+   Focus Orb, Tactile. An INSET sphere (a well) that fills with a flat accent
+   gradient as the session progresses. No waves, bubbles, shine or animation; the
+   digits sit on a RAISED chip so their contrast never depends on the fill level.
+   Sizes come from the .dial rules above; tokens from src/styles/tokens.css.
    ========================================================================== */
 .orb {
   position: relative;
@@ -1552,8 +1553,8 @@ input[name="duration"] {
   isolation: isolate;
   border: 1px solid var(--fx-edge);
   border-radius: 50%;
-  background: var(--fx-sheen), var(--fx-glass-fill);
-  box-shadow: var(--fx-shadow), var(--fx-highlight), inset 0 -18px 40px rgb(45 212 191 / 0.12);
+  background: var(--fx-inset-bg);
+  box-shadow: var(--fx-shadow-in);
 }
 .orbLiquid {
   position: absolute;
@@ -1561,78 +1562,27 @@ input[name="duration"] {
   inset-block-end: 0;
   z-index: -1;
   height: var(--orb-fill, 0%);
-  background: linear-gradient(180deg, rgb(134 232 217 / 0.9), rgb(61 196 178 / 0.95));
+  background: var(--fx-mint-fill);
   transition: height 900ms linear;
 }
-.orbWave {
-  position: absolute;
-  inset-inline-start: -50%;
-  inset-block-start: -62%;
-  width: 200%;
-  aspect-ratio: 1;
-  border-radius: 43%;
-  background: rgb(255 255 255 / 0.32);
-  animation: orbSpin 9s linear infinite;
-}
-.orbWaveBack { inset-block-start: -58%; background: rgb(134 232 217 / 0.55); animation-duration: 13s; animation-direction: reverse; }
-.orbBubble {
-  position: absolute;
-  inset-block-end: -10px;
-  inset-inline-start: calc(14% + var(--i) * 20%);
-  width: calc(6px + var(--i) * 2px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.55);
-  animation: orbRise calc(5s + var(--i) * 1.3s) ease-in infinite;
-  animation-delay: calc(var(--i) * -1.7s);
-}
-.orbShine {
-  position: absolute;
-  inset-block-start: 7%;
-  inset-inline-start: 14%;
-  width: 34%;
-  height: 20%;
-  border-radius: 50%;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0));
-  transform: rotate(-28deg);
-  pointer-events: none;
-}
+.orbWave, .orbBubble, .orbShine { display: none; }
 .orb .time {
   position: relative;
   z-index: 1;
   margin: 0;
+  padding: 0.1em 0.5em;
+  border: 1px solid var(--fx-edge);
+  border-radius: var(--fx-radius-pill);
+  background: var(--fx-glass-fill);
+  box-shadow: var(--fx-shadow-sm), var(--fx-highlight);
   color: var(--fx-ink);
   font-family: var(--fx-font-display);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 10px rgb(255 255 255 / 0.35);
 }
-:global(html[data-theme="dark"]) .orb .time { text-shadow: 0 1px 12px rgb(0 0 0 / 0.45); }
-@media (prefers-color-scheme: dark) { :global(html[data-theme="system"]) .orb .time { text-shadow: 0 1px 12px rgb(0 0 0 / 0.45); } }
 .dialWrap > .status { margin-block-start: 14px; text-align: center; color: var(--fx-muted); }
 
-@keyframes orbSpin { to { transform: rotate(360deg); } }
-@keyframes orbRise {
-  0% { transform: translateY(0) scale(.8); opacity: 0; }
-  15% { opacity: .9; }
-  100% { transform: translateY(-220px) scale(1.1); opacity: 0; }
-}
-
-/* Reduced motion (OS or in-app): no waves or bubbles, no level transition. */
-@media (prefers-reduced-motion: reduce) {
-  .orbWave, .orbBubble { animation: none; }
-  .orbBubble { display: none; }
-  .orbLiquid { transition: none; }
-}
-:global(html[data-motion="reduce"]) .orbWave,
-:global(html[data-motion="reduce"]) .orbBubble { animation: none; }
-:global(html[data-motion="reduce"]) .orbBubble { display: none; }
+/* Reduced motion (OS or in-app): the level moves without a transition. */
+@media (prefers-reduced-motion: reduce) { .orbLiquid { transition: none; } }
 :global(html[data-motion="reduce"]) .orbLiquid { transition: none; }
-/* Light graphics quality: skip decorative animation and the blur behind the orb. */
-:global(html[data-quality="light"]) .orb {}
-:global(html[data-quality="light"]) .orbWave,
-:global(html[data-quality="light"]) .orbBubble { animation: none; }
-:global(html[data-quality="light"]) .orbBubble { display: none; }
 .orb[data-empty="true"] .orbLiquid { display: none; }
-/* When the liquid covers the digits, switch to the dark brand ink (4.5:1+ on mint) in both themes. */
-.orb[data-high="true"] .time { color: var(--fx-on-bright); text-shadow: none; }

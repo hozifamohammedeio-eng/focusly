@@ -54,7 +54,7 @@
 [data-fx-shell] .muted { color: var(--fx-muted) !important; font-size: inherit; }
 [data-fx-shell] :is(label, .eyebrow, small) { font-size: var(--fx-text-label); }
 [data-fx-shell] .eyebrow { color: var(--fx-muted); letter-spacing: 0.04em; text-transform: none; }
-[data-fx-shell] a:not([class]) { color: var(--fx-accent-text); }
+[data-fx-shell] :where(a:not([class])) { color: var(--fx-accent-text); }
 @media (max-width: 560px) {
   [data-fx-shell] h1 { font-size: 24px; }
 }
@@ -190,25 +190,22 @@ html body [data-fx-shell] :is(input.completion-check, input[type="checkbox"], in
 /* Buttons keep their pill shape when a flex row would stretch them. */
 [data-fx-shell] .focusly-button { align-self: start; height: fit-content; }
 
-/* Selects: drop the native chrome and draw a chevron in the muted text colour of the active theme. */
-[data-fx-shell] select.field {
+/* Selects: drop the native chrome and draw a chevron in the muted text colour of the active theme.
+   The chevron is a variable per theme; ONE rule (high specificity, every longhand) paints it, so no
+   later legacy background shorthand can reset its repeat, size or position. */
+[data-fx-shell] { --fx-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23625b4f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] [data-fx-shell] { --fx-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23bdb8ae' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) { :root[data-theme="system"] [data-fx-shell] { --fx-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23bdb8ae' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); } }
+html body [data-fx-shell] select.field.field {
   appearance: none;
   -webkit-appearance: none;
   padding-inline-end: 46px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23625b4f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-image: var(--fx-chevron) !important;
   background-repeat: no-repeat !important;
   background-position: calc(100% - 18px) center !important;
   background-size: 16px !important;
 }
-:root[data-theme="dark"] [data-fx-shell] select.field {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23bdb8ae' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] [data-fx-shell] select.field {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23bdb8ae' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
-  }
-}
-[dir="rtl"] [data-fx-shell] select.field { background-position: 18px center !important; }
+html[dir="rtl"] body [data-fx-shell] select.field.field { background-position: 18px center !important; }
 [data-fx-shell] select.field option { background: var(--fx-inset-bg); color: var(--fx-ink); }
 
 /* Review pass: the profile column aligns with its heading instead of floating centred. */
