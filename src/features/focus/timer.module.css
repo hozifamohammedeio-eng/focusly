@@ -368,13 +368,7 @@
       0.10
     );
 
-  backdrop-filter:
-    blur(18px)
-    saturate(128%);
 
-  -webkit-backdrop-filter:
-    blur(18px)
-    saturate(128%);
 
   transition:
     transform 260ms
@@ -432,9 +426,6 @@
       ),
       transparent 70%
     );
-
-  filter:
-    blur(7px);
 
   opacity: 0.9;
 }
@@ -1506,8 +1497,6 @@ input[name="duration"] {
   border: 1px solid color-mix(in srgb, var(--foreground) 9%, transparent);
   background: var(--surface);
   box-shadow: 0 8px 28px rgb(0 0 0 / .045);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   transition: none;
 }
 .glassCore:hover { transform: none; box-shadow: 0 8px 28px rgb(0 0 0 / .045); }
@@ -1564,8 +1553,6 @@ input[name="duration"] {
   border: 1px solid var(--fx-edge);
   border-radius: 50%;
   background: var(--fx-sheen), var(--fx-glass-fill);
-  -webkit-backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
-  backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
   box-shadow: var(--fx-shadow), var(--fx-highlight), inset 0 -18px 40px rgb(45 212 191 / 0.12);
 }
 .orbLiquid {
@@ -1642,7 +1629,7 @@ input[name="duration"] {
 :global(html[data-motion="reduce"]) .orbBubble { display: none; }
 :global(html[data-motion="reduce"]) .orbLiquid { transition: none; }
 /* Light graphics quality: skip decorative animation and the blur behind the orb. */
-:global(html[data-quality="light"]) .orb { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:global(html[data-quality="light"]) .orb {}
 :global(html[data-quality="light"]) .orbWave,
 :global(html[data-quality="light"]) .orbBubble { animation: none; }
 :global(html[data-quality="light"]) .orbBubble { display: none; }

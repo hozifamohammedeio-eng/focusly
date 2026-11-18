@@ -47,8 +47,6 @@
   border: 1px solid var(--fx-edge);
   border-radius: var(--fx-radius-xl);
   background: var(--fx-sheen), var(--fx-glass-fill);
-  -webkit-backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
-  backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
   box-shadow: var(--fx-shadow), var(--fx-highlight);
 }
-:global(html[data-quality="light"]) .section { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--fx-surface); }
+:global(html[data-quality="light"]) .section {background: var(--fx-surface); }

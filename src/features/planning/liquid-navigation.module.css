@@ -47,8 +47,6 @@
   border: 0;
   background: transparent;
   box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 .groupButton > span:nth-child(2) { flex: 1; }
 .groupLink svg, .groupButton svg, .subLink svg, .accountLink svg { flex: none; }

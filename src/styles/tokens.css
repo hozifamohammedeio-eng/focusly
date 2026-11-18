@@ -1,78 +1,96 @@
 /*
- * Focusly "Liquid Glass" design tokens.
+ * Focusly "Tactile" design tokens (soft-3D / neumorphic, solid surfaces only).
  *
- * One source of truth for colour, glass, radius, shadow, spacing, motion and
- * type. Everything is prefixed --fx- so it cannot collide with the legacy
- * variables in globals.css (--surface, --foreground, ...), which keep working
- * for screens that have not been redesigned yet.
+ * One source of truth for colour, elevation, radius, spacing, motion and type.
+ * Everything is prefixed --fx- so it cannot collide with the legacy variables in
+ * globals.css (--surface, --foreground, ...), which keep working for screens that
+ * have not been converted yet. The --fx- names that existed in the previous
+ * (glass) system are kept and re-pointed to Tactile values, so every component
+ * written against them follows the new look without a markup change.
+ *
+ * Physical states:
+ *   RAISED   cards, buttons, pills, nav        --fx-glass-fill + --fx-shadow + --fx-highlight
+ *   INSET    inputs, tracks, active nav        --fx-inset-bg + --fx-shadow-in
+ *   PRESSED  active / toggled button           --fx-shadow-in
+ * A visible 1px --fx-edge border always accompanies raised and inset surfaces.
  *
  * Themes: light is the default; dark applies for data-theme="dark" and for
  * data-theme="system" when the OS prefers dark. The two dark blocks MUST stay
- * identical (tests/design-tokens.test.ts enforces this and the contrast
- * ratios of the text colours below).
+ * identical (tests/design-tokens.test.ts enforces this and the contrast ratios).
  *
- * Contrast notes (WCAG, measured against the worst glass composite, see test):
- *   --fx-link light is #09695F (spec #0B7A6E reached only 4.15:1).
- *   --fx-muted dark is #D2CFEA (spec #AEABCB reached only 3.16:1 over the
- *   brightest blob under glass).
+ * Accent: one accent, amber by default. The saved accent preference
+ * (data-accent on <html>) re-derives --fx-accent-a / -b / -ink / -text, so the
+ * primary button gradient, selected states and focus ring follow the choice.
+ * "violet" is the stored default value and renders as amber.
  */
 
 :root {
-  /* ---- palette (theme independent) ---- */
-  --fx-mint-a: #86e8d9;
-  --fx-mint-b: #3dc4b2;
-  --fx-sun-a: #ffe29a;
-  --fx-sun-b: #f5b93a;
-  --fx-coral: #f2806b;
-  --fx-lavender: #b7a6ff;
-  --fx-sky: #8fd3ff;
-  --fx-gold: #f5b93a;
-  --fx-mint-fill: linear-gradient(180deg, var(--fx-mint-a) 0%, var(--fx-mint-b) 100%);
-  --fx-sun-fill: linear-gradient(180deg, var(--fx-sun-a) 0%, var(--fx-sun-b) 100%);
+  /* ---- shared recipe ---- */
+  --fx-solid: linear-gradient(#0000, #0000); /* neutral layer where a rule still stacks "sheen, fill" */
 
-  /* ---- light theme ---- */
-  --fx-bg-a: #f1eef8;
-  --fx-bg-b: #e4f0ef;
-  --fx-bg-c: #f8f0e2;
-  --fx-ink: #1e1c3f;
-  --fx-muted: #5a5778;
-  --fx-link: #09695f;
-  --fx-on-bright: #17143a;
-  --fx-glass-fill: linear-gradient(135deg, rgb(255 255 255 / 0.64), rgb(255 255 255 / 0.34));
-  --fx-sheen: linear-gradient(125deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 42%);
-  --fx-edge: rgb(255 255 255 / 0.8);
-  /* Boundary of interactive controls (needs 3:1, unlike the decorative --fx-edge). */
-  --fx-control-edge: rgb(23 20 58 / 0.55);
-  --fx-shadow: 0 12px 36px rgb(60 55 110 / 0.11);
-  --fx-highlight: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.4);
-  --fx-chip: rgb(255 255 255 / 0.55);
-  --fx-surface: rgb(255 255 255 / 0.74);
-  --fx-tint-base: rgb(255 255 255 / 0.3);
-  --fx-line: rgb(23 20 58 / 0.1);
-  --fx-track: rgb(23 20 58 / 0.09);
-  --fx-blob-opacity: 0.7;
+  /* ---- light theme (warm paper) ---- */
+  --fx-bg: #e6e1d8;
+  --fx-glass-fill: linear-gradient(145deg, #f7f3eb, #ebe6dc);
+  --fx-surface: #efeae1; /* solid mid-tone of the surface gradient, for places that need one colour */
+  --fx-inset-bg: #dcd6cb;
+  --fx-shadow: 10px 12px 24px rgb(120 105 80 / 0.3), -8px -8px 18px rgb(255 255 255 / 0.9);
+  --fx-shadow-sm: 5px 6px 13px rgb(120 105 80 / 0.3), -4px -4px 10px rgb(255 255 255 / 0.9);
+  --fx-highlight: inset 1px 1px 1px rgb(255 255 255 / 0.95), inset -1px -1px 1px rgb(150 135 110 / 0.28);
+  --fx-shadow-in: inset 4px 4px 9px rgb(120 105 80 / 0.38), inset -4px -4px 8px rgb(255 255 255 / 0.85);
+  --fx-edge: rgb(110 95 70 / 0.16);
+  --fx-line: rgb(110 95 70 / 0.16);
+  --fx-control-edge: rgb(98 91 79 / 0.78);
+  --fx-ink: #2a2620;
+  --fx-muted: #625b4f;
+  --fx-accent-text: var(--fx-at-light);
+  --fx-on-bright: var(--fx-accent-ink);
+  --fx-blob-opacity: 0;
 
-  /* ---- derived (theme independent definitions, theme dependent inputs) ---- */
-  --fx-bg: linear-gradient(135deg, var(--fx-bg-a) 0%, var(--fx-bg-b) 55%, var(--fx-bg-c) 100%);
-  --fx-tint-mint: linear-gradient(135deg, rgb(45 212 191 / 0.32), var(--fx-tint-base));
-  --fx-tint-sun: linear-gradient(135deg, rgb(255 200 61 / 0.34), var(--fx-tint-base));
-  --fx-tint-coral: linear-gradient(135deg, rgb(255 122 98 / 0.32), var(--fx-tint-base));
-  --fx-tint-lavender: linear-gradient(135deg, rgb(183 166 255 / 0.42), var(--fx-tint-base));
-  --fx-tint-sky: linear-gradient(135deg, rgb(143 211 255 / 0.42), var(--fx-tint-base));
+  /* Legacy palette names, re-pointed (no teal / lavender / sky chrome any more). */
+  --fx-sheen: var(--fx-solid);
+  --fx-chip: var(--fx-glass-fill);
+  --fx-track: var(--fx-inset-bg);
+  --fx-tint-base: var(--fx-glass-fill);
+  --fx-tint-mint: var(--fx-glass-fill);
+  --fx-tint-sun: var(--fx-glass-fill);
+  --fx-tint-coral: var(--fx-glass-fill);
+  --fx-tint-lavender: var(--fx-glass-fill);
+  --fx-tint-sky: var(--fx-glass-fill);
+  --fx-link: var(--fx-accent-text);
+  --fx-mint-a: var(--fx-accent-a);
+  --fx-mint-b: var(--fx-accent-b);
+  --fx-sun-a: var(--fx-accent-a);
+  --fx-sun-b: var(--fx-accent-b);
+  --fx-gold: var(--fx-accent-b);
+  --fx-coral: var(--fx-accent-b);
+  --fx-lavender: var(--fx-accent-a);
+  --fx-sky: var(--fx-accent-a);
+  --fx-mint-fill: linear-gradient(145deg, var(--fx-accent-a), var(--fx-accent-b));
+  --fx-sun-fill: var(--fx-mint-fill);
+  --fx-shadow-mint: 6px 8px 16px rgb(0 0 0 / 0.35), -3px -3px 8px rgb(255 255 255 / 0.12), inset 1px 1px 0 rgb(255 255 255 / 0.55), inset -2px -3px 5px rgb(150 80 0 / 0.35);
+  --fx-shadow-sun: var(--fx-shadow-mint);
 
-  /* ---- glass recipe ---- */
-  --fx-blur: 26px;
-  --fx-saturate: 1.7;
-  --fx-blur-sm: 14px;
-  --fx-blur-dock: 30px;
+  /* ---- accent (amber default). Per-accent values: see the data-accent blocks below ---- */
+  --fx-accent-a: #ffc25f;
+  --fx-accent-b: #ee9627;
+  --fx-accent-ink: #2a1804;
+  --fx-at-light: #8f4c00;
+  --fx-at-dark: #f5a83c;
+  --fx-decor: 245 168 60;
+
+  /* ---- glass recipe: removed (kept as zero so any stray var() resolves harmlessly) ---- */
+  --fx-blur: 0px;
+  --fx-saturate: 1;
+  --fx-blur-sm: 0px;
+  --fx-blur-dock: 0px;
 
   /* ---- radius ---- */
   --fx-radius-xs: 12px;
   --fx-radius-sm: 16px;
-  --fx-radius-md: 22px;
-  --fx-radius-lg: 28px;
-  --fx-radius-xl: 32px;
-  --fx-radius-dock: 44px;
+  --fx-radius-md: 20px; /* insets */
+  --fx-radius-lg: 24px; /* tiles */
+  --fx-radius-xl: 30px; /* cards */
+  --fx-radius-dock: 0px;
   --fx-radius-pill: 999px;
 
   /* ---- spacing (4px base) ---- */
@@ -85,92 +103,95 @@
   --fx-space-7: 32px;
   --fx-space-8: 40px;
 
-  /* ---- elevation (extra shadows beyond --fx-shadow) ---- */
-  --fx-shadow-sm: 0 6px 18px rgb(60 50 120 / 0.16);
-  --fx-shadow-mint: 0 10px 26px rgb(45 212 191 / 0.45);
-  --fx-shadow-sun: 0 8px 20px rgb(255 184 31 / 0.4);
-
   /* ---- motion ---- */
-  --fx-dur-fast: 0.15s;
-  --fx-dur: 0.3s;
-  --fx-dur-slow: 0.45s;
+  --fx-dur-fast: 0.12s;
+  --fx-dur: 0.15s;
+  --fx-dur-slow: 0.25s;
   --fx-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --fx-ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1.25);
+  --fx-ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* ---- type ---- */
-  --fx-font-display: var(--font-fx-display), "Marhey", "Readex Pro", system-ui, sans-serif;
+  /* ---- type (Readex Pro for both Latin and Arabic) ---- */
+  --fx-font-display: var(--font-fx-body), "Readex Pro", system-ui, sans-serif;
   --fx-font-body: var(--font-fx-body), "Readex Pro", system-ui, sans-serif;
+  --fx-text-h1: 34px;
+  --fx-text-title: 20px;
+  --fx-text-body: 16px;
+  --fx-text-label: 14px;
 
-  /* Legacy font variables used by existing CSS now resolve to the new pair. */
+  /* Legacy font variables used by existing CSS resolve to the same family. */
   --font-focusly-en: var(--font-fx-body);
   --font-focusly-ar: var(--font-fx-body);
 
   /* ---- layout ---- */
-  --fx-dock-clearance: 112px;
+  --fx-rail-width: 112px;
+  --fx-bottom-bar: 92px;
+  --fx-dock-clearance: 0px; /* the rail / bottom bar are docked, not floating; the shell pads content itself */
   --fx-topbar-height: 76px;
-  --fx-content-max: 1240px;
+  --fx-content-max: 1200px;
+  --fx-card-pad: 30px;
 }
 
 html[data-theme="dark"] {
-  --fx-bg-a: #12142a;
-  --fx-bg-b: #14243a;
-  --fx-bg-c: #1f1b38;
-  --fx-ink: #efedf8;
-  --fx-muted: #d2cfea;
-  --fx-link: #5eead4;
-  --fx-glass-fill: linear-gradient(135deg, rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.05));
-  --fx-sheen: linear-gradient(125deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 42%);
-  --fx-edge: rgb(255 255 255 / 0.2);
-  --fx-control-edge: rgb(255 255 255 / 0.55);
-  --fx-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
-  --fx-highlight: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(255 255 255 / 0.06);
-  --fx-chip: rgb(255 255 255 / 0.1);
-  --fx-surface: rgb(34 36 66 / 0.82);
-  --fx-tint-base: rgb(255 255 255 / 0.04);
-  --fx-line: rgb(255 255 255 / 0.12);
-  --fx-track: rgb(255 255 255 / 0.12);
-  --fx-blob-opacity: 0.3;
+  --fx-bg: #171a20;
+  --fx-glass-fill: linear-gradient(145deg, #2c313c, #22262f);
+  --fx-surface: #272c35;
+  --fx-inset-bg: #1a1d24;
+  --fx-shadow: 12px 14px 28px rgb(0 0 0 / 0.55), -8px -8px 20px rgb(255 255 255 / 0.035);
+  --fx-shadow-sm: 6px 8px 16px rgb(0 0 0 / 0.5), -4px -4px 10px rgb(255 255 255 / 0.03);
+  --fx-highlight: inset 1px 1px 1px rgb(255 255 255 / 0.1), inset -1px -1px 1px rgb(0 0 0 / 0.35);
+  --fx-shadow-in: inset 5px 5px 11px rgb(0 0 0 / 0.6), inset -4px -4px 9px rgb(255 255 255 / 0.045);
+  --fx-edge: rgb(255 255 255 / 0.08);
+  --fx-line: rgb(255 255 255 / 0.08);
+  --fx-control-edge: rgb(189 184 174 / 0.55);
+  --fx-ink: #f3eee6;
+  --fx-muted: #bdb8ae;
+  --fx-accent-text: var(--fx-at-dark);
 }
 
 @media (prefers-color-scheme: dark) {
   html[data-theme="system"] {
-    --fx-bg-a: #12142a;
-    --fx-bg-b: #14243a;
-    --fx-bg-c: #1f1b38;
-    --fx-ink: #efedf8;
-    --fx-muted: #d2cfea;
-    --fx-link: #5eead4;
-    --fx-glass-fill: linear-gradient(135deg, rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.05));
-    --fx-sheen: linear-gradient(125deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 42%);
-    --fx-edge: rgb(255 255 255 / 0.2);
-    --fx-control-edge: rgb(255 255 255 / 0.55);
-    --fx-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
-    --fx-highlight: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(255 255 255 / 0.06);
-    --fx-chip: rgb(255 255 255 / 0.1);
-    --fx-surface: rgb(34 36 66 / 0.82);
-    --fx-tint-base: rgb(255 255 255 / 0.04);
-    --fx-line: rgb(255 255 255 / 0.12);
-    --fx-track: rgb(255 255 255 / 0.12);
-    --fx-blob-opacity: 0.3;
+    --fx-bg: #171a20;
+    --fx-glass-fill: linear-gradient(145deg, #2c313c, #22262f);
+    --fx-surface: #272c35;
+    --fx-inset-bg: #1a1d24;
+    --fx-shadow: 12px 14px 28px rgb(0 0 0 / 0.55), -8px -8px 20px rgb(255 255 255 / 0.035);
+    --fx-shadow-sm: 6px 8px 16px rgb(0 0 0 / 0.5), -4px -4px 10px rgb(255 255 255 / 0.03);
+    --fx-highlight: inset 1px 1px 1px rgb(255 255 255 / 0.1), inset -1px -1px 1px rgb(0 0 0 / 0.35);
+    --fx-shadow-in: inset 5px 5px 11px rgb(0 0 0 / 0.6), inset -4px -4px 9px rgb(255 255 255 / 0.045);
+    --fx-edge: rgb(255 255 255 / 0.08);
+    --fx-line: rgb(255 255 255 / 0.08);
+    --fx-control-edge: rgb(189 184 174 / 0.55);
+    --fx-ink: #f3eee6;
+    --fx-muted: #bdb8ae;
+    --fx-accent-text: var(--fx-at-dark);
+  }
+}
+
+/* Cards are 28px on phones. */
+@media (max-width: 560px) {
+  :root {
+    --fx-radius-xl: 28px;
+    --fx-card-pad: 22px;
   }
 }
 
 /*
- * Graphics quality. "light" lowers blur cost and removes decorative layers
- * (blobs, drift animation) for weak devices. Set from the data-quality
- * attribute on <html> (cookie focusly-quality, written by the Settings screen).
+ * Saved accent preference (Settings > Appearance). It derives the primary-button
+ * gradient, selected states and accent text. -ink is the text colour ON the
+ * gradient; -at-light / -at-dark are the accent as TEXT on the raised surface.
+ * violet is the stored default and renders as amber.
  */
-html[data-quality="light"] {
-  --fx-blur: 10px;
-  --fx-saturate: 1.15;
-  --fx-blur-sm: 6px;
-  --fx-blur-dock: 12px;
-}
+:root[data-accent="violet"] { --fx-accent-a: #ffc25f; --fx-accent-b: #ee9627; --fx-accent-ink: #2a1804; --fx-at-light: #8f4c00; --fx-at-dark: #f5a83c; --fx-decor: 245 168 60; }
+:root[data-accent="orange"] { --fx-accent-a: #ff9f68; --fx-accent-b: #e8642a; --fx-accent-ink: #2a1004; --fx-at-light: #9a3700; --fx-at-dark: #ff9a66; --fx-decor: 255 154 102; }
+:root[data-accent="blue"] { --fx-accent-a: #8cc0ff; --fx-accent-b: #3f88e8; --fx-accent-ink: #0b1c36; --fx-at-light: #1c58b8; --fx-at-dark: #8cc0ff; --fx-decor: 140 192 255; }
+:root[data-accent="green"] { --fx-accent-a: #86dfae; --fx-accent-b: #2fae74; --fx-accent-ink: #082818; --fx-at-light: #0c6a40; --fx-at-dark: #7fdcab; --fx-decor: 127 220 171; }
+
+/* Graphics quality toggle: nothing to lower any more (no blur), kept so the saved preference stays valid. */
+html[data-quality="light"] { --fx-blur: 0px; }
 
 /*
  * Reduced motion. Honoured from the OS (prefers-reduced-motion) and from the
- * in-app setting (data-motion="reduce"). Decorative animation stops and
- * transitions become effectively instant.
+ * in-app setting (data-motion="reduce"): transitions become effectively instant.
  */
 @media (prefers-reduced-motion: reduce) {
   :root {
@@ -186,31 +207,24 @@ html[data-motion="reduce"] {
   --fx-dur-slow: 0.01ms;
 }
 
-/* Reusable glass surfaces. Components compose these classes; they never
-   restate the recipe. */
-.fx-glass {
+/* Reusable surfaces. Components compose these classes; they never restate the recipe.
+   .fx-glass is the historical class name and now means RAISED. */
+.fx-glass,
+.fx-raised {
   position: relative;
-  background: var(--fx-sheen), var(--fx-glass-fill);
-  -webkit-backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
-  backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
+  background: var(--fx-glass-fill);
   border: 1px solid var(--fx-edge);
   box-shadow: var(--fx-shadow), var(--fx-highlight);
   border-radius: var(--fx-radius-xl);
 }
-
-.fx-glass--mint { background: var(--fx-sheen), var(--fx-tint-mint); }
-.fx-glass--sun { background: var(--fx-sheen), var(--fx-tint-sun); }
-.fx-glass--coral { background: var(--fx-sheen), var(--fx-tint-coral); }
-.fx-glass--lavender { background: var(--fx-sheen), var(--fx-tint-lavender); }
-.fx-glass--sky { background: var(--fx-sheen), var(--fx-tint-sky); }
-
-/*
- * Saved accent preference (Settings > Appearance). It tints DECORATIVE surfaces
- * only: the ambient background glow and icon chips. Primary actions, text and
- * focus rings stay on the mint/ink tokens, so contrast never depends on it.
- */
-:root { --fx-decor: 183 166 255; }
-:root[data-accent="violet"] { --fx-decor: 183 166 255; }
-:root[data-accent="blue"] { --fx-decor: 131 186 255; }
-:root[data-accent="green"] { --fx-decor: 115 216 173; }
-:root[data-accent="orange"] { --fx-decor: 255 178 128; }
+.fx-inset {
+  background: var(--fx-inset-bg);
+  border: 1px solid var(--fx-edge);
+  box-shadow: var(--fx-shadow-in);
+  border-radius: var(--fx-radius-md);
+}
+.fx-glass--mint,
+.fx-glass--sun,
+.fx-glass--coral,
+.fx-glass--lavender,
+.fx-glass--sky { background: var(--fx-glass-fill); }

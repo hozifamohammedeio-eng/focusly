@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
-@import "../styles/glass-app.css";
-@import "../styles/glass-auth.css";
+@import "../styles/tactile-app.css";
+@import "../styles/tactile-auth.css";
 
 :root {
   --accent-violet: #6558d3;
@@ -558,7 +558,6 @@ html[dir="rtl"] h1 {
 }
 .focusly-dialog::backdrop {
   background: #0007;
-  backdrop-filter: blur(3px);
 }
 .profile-layout {
   display: grid;
@@ -743,7 +742,7 @@ textarea.field { min-height: 8rem; resize: vertical; }
 .streak-card { padding-top: 2rem; }
 .streak-card > p:first-of-type { font-family: var(--font-focusly-en), Georgia, serif; font-size: 3.5rem; font-weight: 400; }
 .stats-summary { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 2rem 1rem; align-items: end; margin-block: 3.5rem; }
-.stats-summary > .surface { padding: 0; }
+.stats-summary > .surface { padding: var(--fx-card-pad); }
 .stats-summary > .surface:first-child { grid-column: 1 / -1; background: var(--highlight); color: var(--highlight-ink); padding: 2rem; }
 .stats-summary > .surface:first-child .muted { color: inherit; }
 .stats-summary p { font-family: var(--font-focusly-en), Georgia, serif; font-size: 2.5rem; font-weight: 400; line-height: 1.2; }
@@ -764,7 +763,7 @@ textarea.field { min-height: 8rem; resize: vertical; }
 .focus-result.is-complete { background: var(--highlight); color: var(--highlight-ink); }
 .focus-result.is-complete > .muted { color: inherit; }
 .focus-result > h2 { font-family: var(--font-focusly-en), Georgia, serif; font-size: 3rem; font-weight: 400; }
-.focus-result .goal-card { min-height: auto; padding: 1rem 0; text-align: start; }
+.focus-result .goal-card { min-height: auto; padding: var(--fx-space-4); text-align: start; }
 .focus-result .goal-card > p:first-of-type { font-size: 2.5rem; }
 .task-toolbar { margin-block: 2.5rem 1rem; }
 .task-row { padding: 1.2rem 1.5rem; }
@@ -780,15 +779,15 @@ textarea.field { min-height: 8rem; resize: vertical; }
 .calendar-layout > .surface:first-child { background: var(--background); }
 .calendar-layout > .surface:last-child { background: var(--surface-subtle); }
 .settings-editorial { max-width: 56rem; display: grid; gap: 0; }
-.settings-editorial > .surface { background: transparent; padding: 2.5rem 0; border-radius: 0; border-bottom: 1px solid var(--border); }
+.settings-editorial > .surface { padding: var(--fx-card-pad); }
 .settings-editorial > header { margin-bottom: 1rem; }
 .settings-editorial form { max-width: 36rem; }
 .settings-editorial form > button, .profile-layout form > button { justify-self: start; }
 .settings-editorial h2, .profile-layout h2 { font-size: 1.35rem; font-weight: 500; }
 .profile-layout { gap: 3rem; }
-.profile-layout > div:first-child > .surface { background: transparent; padding-inline: 0; }
+.profile-layout > div:first-child > .surface { padding-inline: var(--fx-card-pad); }
 .profile-layout > div:last-child { gap: 2rem; border-top: 1px solid var(--border); padding-top: 2rem; }
-.profile-layout > div:last-child .surface { padding: 0; background: transparent; }
+.profile-layout > div:last-child .surface { padding: var(--fx-card-pad); }
 .profile-layout > div:last-child h2 { font-size: .875rem; }
 .auth-page { max-width: 540px; margin-inline: auto; padding: 3.5rem 1.25rem 5rem; }
 .auth-form h1 { font-size: clamp(2.4rem, 5vw, 3rem); }
@@ -801,13 +800,13 @@ textarea.field { min-height: 8rem; resize: vertical; }
 .auth-info { border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border)); border-radius: 1rem; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); padding: .85rem 1rem; line-height: 1.6; }
 .auth-email { overflow-wrap: anywhere; font-weight: 700; }
 .onboarding-page { max-width: 720px; margin-inline: auto; padding: 2.5rem 1.25rem 5rem; }
-.onboarding-question { padding: 2rem 0; }
+/* .onboarding-question padding now comes from the card primitive (tactile-auth.css); the old `2rem 0` zeroed its inline padding. */
 .onboarding-question form { margin-top: 2.5rem; }
 .onboarding-question .choice { padding: 1.25rem; }
 .focusly-dialog { padding: 2rem; border: 0; border-radius: 20px; }
 .focusly-dialog[open] { animation: dialog-enter 180ms ease-out; }
 @keyframes dialog-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-.focusly-dialog::backdrop { background: rgb(23 25 28 / .35); backdrop-filter: blur(4px); }
+.focusly-dialog::backdrop { background: rgb(23 25 28 / .35);}
 .empty-state { padding: 3rem 1.5rem; min-height: 250px; }
 .skeleton { border-radius: 16px; }
 html[lang="ar"] .goal-card > p:first-of-type, html[lang="ar"] .streak-card > p:first-of-type,
@@ -1117,13 +1116,7 @@ body {
     var(--focusly-glass-inset),
     var(--focusly-glass-shadow);
 
-  backdrop-filter:
-    blur(20px)
-    saturate(145%);
 
-  -webkit-backdrop-filter:
-    blur(20px)
-    saturate(145%);
 }
 
 /* Main card shape */
@@ -1157,13 +1150,7 @@ body {
     var(--focusly-glass-inset),
     var(--focusly-glass-shadow-small);
 
-  backdrop-filter:
-    blur(18px)
-    saturate(140%);
 
-  -webkit-backdrop-filter:
-    blur(18px)
-    saturate(140%);
 }
 
 /* =========================================================
@@ -1206,13 +1193,7 @@ body {
         rgb(0 0 0 / 0.08)
       );
 
-  backdrop-filter:
-    blur(20px)
-    saturate(150%);
 
-  -webkit-backdrop-filter:
-    blur(20px)
-    saturate(150%);
 }
 
 .card-accent .muted,
@@ -1247,13 +1228,7 @@ body {
     0 5px 15px
       rgb(0 0 0 / 0.035);
 
-  backdrop-filter:
-    blur(14px)
-    saturate(135%);
 
-  -webkit-backdrop-filter:
-    blur(14px)
-    saturate(135%);
 
   transition:
     border-color 200ms ease,
@@ -1332,13 +1307,7 @@ body {
     inset 1px 1px 0
       rgb(255 255 255 / 0.12);
 
-  backdrop-filter:
-    blur(15px)
-    saturate(135%);
 
-  -webkit-backdrop-filter:
-    blur(15px)
-    saturate(135%);
 
   transition:
     background 200ms ease,
@@ -1411,13 +1380,7 @@ body {
       rgb(255 255 255 / 0.22),
     var(--focusly-glass-shadow-small);
 
-  backdrop-filter:
-    blur(15px)
-    saturate(145%);
 
-  -webkit-backdrop-filter:
-    blur(15px)
-    saturate(145%);
 
   transition:
     transform 200ms
@@ -1515,11 +1478,7 @@ body {
     inset 1px 1px 0
       rgb(255 255 255 / 0.12);
 
-  backdrop-filter:
-    blur(12px);
 
-  -webkit-backdrop-filter:
-    blur(12px);
 }
 
 /* =========================================================
@@ -1669,11 +1628,7 @@ body {
     var(--focusly-glass-inset),
     var(--focusly-glass-shadow-small);
 
-  backdrop-filter:
-    blur(14px);
 
-  -webkit-backdrop-filter:
-    blur(14px);
 }
 
 /* =========================================================
@@ -1757,11 +1712,7 @@ body {
   background:
     rgb(15 17 22 / 0.35);
 
-  backdrop-filter:
-    blur(10px);
 
-  -webkit-backdrop-filter:
-    blur(10px);
 }
 
 /* =========================================================
@@ -1775,13 +1726,7 @@ body {
   background:
     var(--focusly-glass-bg-strong);
 
-  backdrop-filter:
-    blur(20px)
-    saturate(150%);
 
-  -webkit-backdrop-filter:
-    blur(20px)
-    saturate(150%);
 }
 
 /* =========================================================
@@ -1800,13 +1745,7 @@ body {
     1px solid
     var(--focusly-glass-border-soft);
 
-  backdrop-filter:
-    blur(20px)
-    saturate(145%);
 
-  -webkit-backdrop-filter:
-    blur(20px)
-    saturate(145%);
 }
 
 /* =========================================================
@@ -2037,13 +1976,7 @@ html[data-theme="dark"] body {
     0 14px 36px
       rgb(0 0 0 / 0.07);
 
-  backdrop-filter:
-    blur(20px)
-    saturate(145%);
 
-  -webkit-backdrop-filter:
-    blur(20px)
-    saturate(145%);
 }
 
 /* Accent cards should be subtle too */
@@ -2129,13 +2062,7 @@ html[data-theme="dark"] body {
     0 7px 18px
       rgb(0 0 0 / 0.055);
 
-  backdrop-filter:
-    blur(15px)
-    saturate(140%);
 
-  -webkit-backdrop-filter:
-    blur(15px)
-    saturate(140%);
 
   transition:
     transform 200ms
@@ -2250,13 +2177,7 @@ html[data-theme="dark"] body {
     inset 1px 1px 0
       rgb(255 255 255 / 0.1);
 
-  backdrop-filter:
-    blur(14px)
-    saturate(135%);
 
-  -webkit-backdrop-filter:
-    blur(14px)
-    saturate(135%);
 
   transition:
     border-color 180ms ease,
@@ -2560,11 +2481,7 @@ html[data-theme="dark"] body {
   background:
     rgb(15 17 22 / 0.32);
 
-  backdrop-filter:
-    blur(10px);
 
-  -webkit-backdrop-filter:
-    blur(10px);
 }
 
 /* =========================================================
@@ -2721,15 +2638,7 @@ html[
     0 18px 42px
       rgb(0 0 0 / 0.11) !important;
 
-  backdrop-filter:
-    blur(24px)
-    saturate(150%)
-    contrast(103%);
 
-  -webkit-backdrop-filter:
-    blur(24px)
-    saturate(150%)
-    contrast(103%);
 }
 
 /*
@@ -2809,13 +2718,7 @@ html[
       rgb(0 0 0 / 0.16)
       !important;
 
-  backdrop-filter:
-    blur(30px)
-    saturate(165%);
 
-  -webkit-backdrop-filter:
-    blur(30px)
-    saturate(165%);
 }
 
 /* =========================================================
@@ -2896,13 +2799,7 @@ button:not(.completion-target),
       rgb(0 0 0 / 0.08)
       !important;
 
-  backdrop-filter:
-    blur(17px)
-    saturate(145%);
 
-  -webkit-backdrop-filter:
-    blur(17px)
-    saturate(145%);
 }
 
 .study-shell
@@ -2965,11 +2862,7 @@ button[aria-pressed="true"],
       rgb(255 255 255 / 0.11)
       !important;
 
-  backdrop-filter:
-    blur(17px);
 
-  -webkit-backdrop-filter:
-    blur(17px);
 }
 
 /* =========================================================
@@ -3197,13 +3090,7 @@ html[
     rgb(255 255 255 / 0.1)
     !important;
 
-  backdrop-filter:
-    blur(28px)
-    saturate(155%);
 
-  -webkit-backdrop-filter:
-    blur(28px)
-    saturate(155%);
 }
 
 /* =========================================================
@@ -3401,23 +3288,7 @@ body {
         )
       ) !important;
 
-  backdrop-filter:
-    blur(
-      var(
-        --focusly-user-glass-blur
-      )
-    )
-    saturate(170%)
-    contrast(104%);
 
-  -webkit-backdrop-filter:
-    blur(
-      var(
-        --focusly-user-glass-blur
-      )
-    )
-    saturate(170%)
-    contrast(104%);
 }
 
 /* Custom background:
@@ -3600,25 +3471,7 @@ button:not(.completion-target),
       rgb(0 0 0 / 0.075)
     !important;
 
-  backdrop-filter:
-    blur(
-      calc(
-        var(
-          --focusly-user-glass-blur
-        ) * 0.75
-      )
-    )
-    saturate(150%);
 
-  -webkit-backdrop-filter:
-    blur(
-      calc(
-        var(
-          --focusly-user-glass-blur
-        ) * 0.75
-      )
-    )
-    saturate(150%);
 }
 
 /* Accent remains a tint only */
@@ -3677,23 +3530,7 @@ button[aria-pressed="true"],
     )
     !important;
 
-  backdrop-filter:
-    blur(
-      calc(
-        var(
-          --focusly-user-glass-blur
-        ) * 0.65
-      )
-    );
 
-  -webkit-backdrop-filter:
-    blur(
-      calc(
-        var(
-          --focusly-user-glass-blur
-        ) * 0.65
-      )
-    );
 }
 
 /* =========================================================
@@ -3725,21 +3562,7 @@ button[aria-pressed="true"],
     )
     !important;
 
-  backdrop-filter:
-    blur(
-      var(
-        --focusly-user-glass-blur
-      )
-    )
-    saturate(160%);
 
-  -webkit-backdrop-filter:
-    blur(
-      var(
-        --focusly-user-glass-blur
-      )
-    )
-    saturate(160%);
 }
 
 /* =========================================================
@@ -3887,13 +3710,7 @@ html[
       0.055
     ) !important;
 
-  backdrop-filter:
-    blur(12px)
-    saturate(115%);
 
-  -webkit-backdrop-filter:
-    blur(12px)
-    saturate(115%);
 
   overflow:
     visible !important;
@@ -4276,13 +4093,7 @@ form
       0.05
     ) !important;
 
-  backdrop-filter:
-    blur(10px)
-    saturate(112%);
 
-  -webkit-backdrop-filter:
-    blur(10px)
-    saturate(112%);
 
   transition:
     transform 220ms
@@ -6951,18 +6762,7 @@ li:last-child {
 .profile-editor > summary { width: fit-content; min-height: 44px; padding: 11px 16px; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; font-weight: 650; }
 .profile-editor[open] > summary { margin-bottom: 16px; }
 .profile-editor > .surface { max-width: 100%; }
-.settings-editorial > .surface,
-.settings-editorial > .surface:hover {
-  padding: 24px 0 !important;
-  border: 0 !important;
-  border-block-start: 1px solid var(--border) !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  transform: none !important;
-}
+/* Settings cards are ordinary raised cards now (the old flattening rule, padding 24px 0 !important, is removed; see tactile-app.css). */
 @media (max-width: 760px) { .profile-facts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .profile-facts-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; } .profile-facts-grid > div { padding-block: 6px 12px; } }
 

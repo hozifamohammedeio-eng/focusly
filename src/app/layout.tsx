@@ -215,7 +215,7 @@ export default async function RootLayout({
       }
       suppressHydrationWarning
     >
-      <body>
+      <body data-fx-shell>
         <AppProviders
           initial={
             initial

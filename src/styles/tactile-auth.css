@@ -1,0 +1,143 @@
+/*
+ * Tactile for the public and sign-in screens: Welcome, sign-in, sign-up, forgot /
+ * reset password, email confirmation and onboarding. They sit outside the app
+ * shell, so this file supplies the page background (identical to the app's) and
+ * the centred RAISED card. Fields (INSET, 54px, label above) and buttons (amber
+ * primary) come from tactile-app.css through the body-level [data-fx-shell].
+ * Visual layer only: no markup, logic, redirects or error mapping live here.
+ */
+
+/* One background for every screen: the app's --fx-bg. No blobs, gradients or glass. */
+html body {
+  background: var(--fx-bg);
+  color: var(--fx-ink);
+}
+
+html body .auth-page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  display: grid;
+  place-items: start center;
+  min-height: calc(100dvh - 96px);
+  padding: var(--fx-space-6) var(--fx-space-4) var(--fx-space-8);
+  background: transparent;
+  color: var(--fx-ink);
+  font-family: var(--fx-font-body);
+}
+.auth-page::before,
+.auth-page::after { content: none; }
+
+/* The centred RAISED card. */
+.auth-page .auth-form {
+  width: min(480px, 100%);
+  padding: clamp(22px, 5vw, 34px);
+  border: 1px solid var(--fx-edge);
+  border-radius: var(--fx-radius-xl);
+  background: var(--fx-glass-fill);
+  box-shadow: var(--fx-shadow), var(--fx-highlight);
+}
+.auth-page .auth-form h1 { font-family: var(--fx-font-display); font-size: var(--fx-text-h1); font-weight: 700; line-height: 1.3; letter-spacing: 0; }
+.auth-page .auth-form .muted { color: var(--fx-muted); }
+.auth-page .auth-stack { display: grid; justify-items: center; gap: var(--fx-space-4); margin-block-end: var(--fx-space-5); }
+.auth-page .auth-mark { border: 1px solid var(--fx-edge); border-radius: var(--fx-radius-md); background: var(--fx-inset-bg); box-shadow: var(--fx-shadow-in); color: var(--fx-accent-text); }
+.auth-page .auth-form form { margin-top: var(--fx-space-6); }
+
+/* Labels sit above the INSET field, 14px, never placeholder-only. */
+.auth-page .auth-form label { font-size: var(--fx-text-label); font-weight: 600; color: var(--fx-ink); }
+
+/* Primary action: full-width amber button. */
+.auth-page .auth-form form .focusly-button.button-primary { width: 100%; min-height: 52px; }
+
+/* Secondary links are RAISED pills. */
+.auth-page .auth-form a:not(.focusly-button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--fx-space-5);
+  border: 1px solid var(--fx-edge);
+  border-radius: var(--fx-radius-pill);
+  background: var(--fx-glass-fill);
+  box-shadow: var(--fx-shadow-sm), var(--fx-highlight);
+  color: var(--fx-accent-text);
+  font-weight: 650;
+  text-decoration: none;
+}
+.auth-page .auth-form a:not(.focusly-button):active { box-shadow: var(--fx-shadow-in); background: var(--fx-inset-bg); }
+.auth-page .auth-form p.muted a:not(.focusly-button) { margin-inline-start: var(--fx-space-2); }
+
+/* The show / hide control inside the password field. */
+.auth-page .auth-password .field { padding-inline-end: 5.5rem; }
+.auth-page .auth-password button {
+  min-height: 40px;
+  padding-inline: var(--fx-space-3);
+  border-radius: var(--fx-radius-pill);
+  color: var(--fx-accent-text);
+  font-size: var(--fx-text-label);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+/* Notices are INSET wells with a visible edge. */
+.auth-page .auth-info,
+.onboarding-page .auth-info {
+  border: 1px solid var(--fx-edge);
+  border-radius: var(--fx-radius-md);
+  background: var(--fx-inset-bg);
+  box-shadow: var(--fx-shadow-in);
+  color: var(--fx-ink);
+  padding: var(--fx-space-4);
+}
+.auth-page .form-error,
+.onboarding-page .form-error { color: var(--fx-ink); border-inline-start: 4px solid var(--fx-accent-b); padding-inline-start: var(--fx-space-3); font-weight: 600; }
+
+/* ---- onboarding ---- */
+.onboarding-page {
+  max-width: 720px;
+  margin-inline: auto;
+  padding: var(--fx-space-6) var(--fx-space-4) var(--fx-space-8);
+  background: transparent;
+}
+/* The old rule padded this card `2rem 0`, which zeroed its inline padding. It is a raised card now. */
+.onboarding-page .onboarding-question { padding: clamp(22px, 5vw, 34px); }
+.onboarding-page .onboarding-question form { margin-top: var(--fx-space-6); }
+.onboarding-page :is(h1, h2) { font-size: var(--fx-text-h1); }
+.onboarding-page h2 { font-size: var(--fx-text-title); }
+@media (max-width: 560px) { .onboarding-page h1 { font-size: 24px; } }
+
+/* Choice tiles: RAISED; the chosen one is INSET with accent text. */
+.onboarding-page .choice,
+.auth-page .choice {
+  min-height: 56px;
+  border: 1px solid var(--fx-edge);
+  border-radius: var(--fx-radius-lg);
+  background: var(--fx-glass-fill);
+  box-shadow: var(--fx-shadow-sm), var(--fx-highlight);
+  color: var(--fx-ink);
+  transition: box-shadow var(--fx-dur) var(--fx-ease), background var(--fx-dur) var(--fx-ease);
+}
+.onboarding-page .onboarding-question .choice { padding: var(--fx-space-4); }
+.onboarding-page .choice:hover { background: var(--fx-glass-fill); }
+.onboarding-page .choice:has(input:checked) {
+  border-color: var(--fx-accent-b);
+  background: var(--fx-inset-bg);
+  box-shadow: var(--fx-shadow-in);
+  color: var(--fx-accent-text);
+}
+.onboarding-page .choice:has(input:focus-visible) { outline: 2px solid var(--fx-accent-text); outline-offset: 2px; }
+.onboarding-page .choice input { accent-color: var(--fx-accent-b); }
+
+/* Onboarding progress: INSET track, accent fill (the wizard's two inline bars). */
+.onboarding-page [role="progressbar"],
+.onboarding-page .rounded-full.overflow-hidden {
+  border: 1px solid var(--fx-edge);
+  background: var(--fx-inset-bg) !important;
+  box-shadow: var(--fx-shadow-in);
+}
+.onboarding-page [role="progressbar"] > div,
+.onboarding-page .rounded-full.overflow-hidden > div { background: var(--fx-mint-fill) !important; }
+
+@media (max-width: 560px) {
+  html body .auth-page { padding-inline: var(--fx-space-3); }
+  .onboarding-page { padding-inline: var(--fx-space-3); }
+}

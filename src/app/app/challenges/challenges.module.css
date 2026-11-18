@@ -87,11 +87,9 @@
   border: 1px solid var(--fx-edge);
   border-radius: var(--fx-radius-xl);
   background: var(--fx-sheen), var(--fx-glass-fill);
-  -webkit-backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
-  backdrop-filter: blur(var(--fx-blur)) saturate(var(--fx-saturate));
   box-shadow: var(--fx-shadow), var(--fx-highlight);
 }
 .track { background: var(--fx-track); box-shadow: inset 0 1px 3px rgb(23 20 58 / 0.14); }
 .track i, .track span { background: var(--fx-mint-fill); }
 @media (max-width: 560px) { .page { padding-inline: var(--fx-space-4); } }
-:global(html[data-quality="light"]) .page :is(.card, .hero, .feature, .detail, .explainer, .notice) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--fx-surface); }
+:global(html[data-quality="light"]) .page :is(.card, .hero, .feature, .detail, .explainer, .notice) {background: var(--fx-surface); }
