@@ -69,8 +69,7 @@ export function ExperienceProvider({ initial, children }: { initial: ExperienceP
     const root = document.documentElement;
     root.dataset.studyBackground = value.background;
     root.dataset.studyDensity = value.density;
-    root.style.setProperty("--study-glass-opacity", `${value.glass_opacity}%`);
-    return () => { delete root.dataset.studyBackground; delete root.dataset.studyDensity; root.style.removeProperty("--study-glass-opacity"); };
+    return () => { delete root.dataset.studyBackground; delete root.dataset.studyDensity; };
   }, [value]);
   return <Context.Provider value={{ value, preview, previewField, acknowledgeField, commit, available: initial !== null }}>{children}</Context.Provider>;
 }

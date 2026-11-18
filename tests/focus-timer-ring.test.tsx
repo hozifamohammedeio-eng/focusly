@@ -65,14 +65,14 @@ test("pause and resume preserve the authoritative remaining fraction", () => {
 test("reduced motion steps the level in 5% increments; the Tactile orb has no decorative animation at all and its level transition stops", () => {
   assert.equal(orbFill(0.52, true), 50);
   assert.equal(orbFill(0.31, true), 70);
-  assert.ok(css.includes("@media (prefers-reduced-motion: reduce) { .orbLiquid { transition: none; } }"));
-  assert.ok(css.includes('html[data-motion="reduce"]) .orbLiquid { transition: none; }'));
+  assert.ok(css.includes("@media (prefers-reduced-motion: reduce) { .orbFill { transition: none; } }"));
+  assert.ok(css.includes('html[data-motion="reduce"]) .orbFill { transition: none; }'));
   // The old waves, bubbles and shine are hidden, not animated.
   assert.ok(css.includes(".orbWave, .orbBubble, .orbShine { display: none; }"));
   assert.ok(!/@keyframes orb(Spin|Rise)/.test(css));
   // The level is an inset well with a flat accent fill, and the digits sit on a raised chip.
   assert.match(css, /\.orb \{[^}]*background: var\(--fx-inset-bg\);[^}]*box-shadow: var\(--fx-shadow-in\);/);
-  assert.match(css, /\.orbLiquid \{[^}]*background: var\(--fx-accent-fill\);/);
+  assert.match(css, /\.orbFill \{[^}]*background: var\(--fx-accent-fill\);/);
   assert.match(css, /\.orb \.time \{[^}]*background: var\(--fx-raised\);/);
 });
 

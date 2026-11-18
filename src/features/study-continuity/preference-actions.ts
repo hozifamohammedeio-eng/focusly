@@ -11,8 +11,8 @@ export async function experiencePreferences(): Promise<ExperiencePreferences | n
     const result = await student.client.from("study_experience_preferences").select("*").eq("user_id", student.user.id).maybeSingle();
     if (result.error) return null;
     if (!result.data) return experienceDefaults;
-    const { glass_opacity, background, density, response_length, motivation, proactive, city_preview, city_preview_motion, city_life } = result.data;
-    return { glass_opacity, background, density, response_length, motivation, proactive, city_preview: city_preview ?? true, city_preview_motion: city_preview_motion ?? true, city_life: city_life ?? false };
+    const { background, density, response_length, motivation, proactive, city_preview, city_preview_motion, city_life } = result.data;
+    return { background, density, response_length, motivation, proactive, city_preview: city_preview ?? true, city_preview_motion: city_preview_motion ?? true, city_life: city_life ?? false };
   } catch { return null; }
 }
 
@@ -22,7 +22,7 @@ export async function saveExperience(value: ExperiencePreferences, remove = fals
     const student = await companionStudent(); if (!student) return false;
     const result = remove ? await student.client.from("study_experience_preferences").delete().eq("user_id", student.user.id)
       : await student.client.from("study_experience_preferences").upsert({ user_id: student.user.id,
-        glass_opacity: value.glass_opacity, background: value.background, density: value.density,
+        background: value.background, density: value.density,
         response_length: value.response_length, motivation: value.motivation, proactive: value.proactive,
         // The three city_* columns exist only after living_city_memory. While the City is frozen they are never written.
         ...(cityConstructionEnabled() ? { city_preview: value.city_preview, city_preview_motion: value.city_preview_motion, city_life: value.city_life } : {}),

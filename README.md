@@ -143,3 +143,9 @@ Authenticated root HTML now uses Supabase theme/accent/locale before hydration. 
 The Dashboard opens a bilingual planning wizard in a dialog. Generation uses the server-only Google Gemini SDK with structured output. Set `GEMINI_API_KEY` and `FOCUSLY_AI_PLANNER_MODEL` in the server environment to enable it; neither value belongs in a `NEXT_PUBLIC_` variable. Without them, generation reports an unavailable state instead of inventing a plan. The provider response is parsed at runtime and checked against owned subjects, the saved timezone, Saturday–Friday dates, fixed events, existing Planner occurrences, days off, durations, and daily capacity.
 
 The AI Planner save migration is `20261003114939_ai_weekly_planner_save.sql`. Its owner-scoped RPC saves one Task per work item and linked study blocks for scheduled sessions, all in one transaction. It checks live conflicts and makes retries idempotent. Verify the target migration history before any rollout.
+
+## Design system and brand
+
+The interface uses the "Tactile" system: solid raised, inset and pressed surfaces on a warm-charcoal (dark) or warm-paper (light) base, one amber accent, Readex Pro, and a docked navigation rail (bottom bar on phones). All colour, elevation, radius and motion values are tokens in `src/styles/tokens.css`; components use the tokens (`--fx-raised`, `--fx-inset-bg`, `--fx-accent-fill`, `--fx-accent-text`, ...) and never raw colours. The selectable accents are Amber (default; stored as `violet`), Blue, Green and Orange; each re-derives the button gradient, accent text and focus ring.
+
+The logo is an amber ring with a gap and a centre dot: use the `<Logo />` component (`src/components/brand/logo.tsx`; the static drawing is `src/components/brand/logo.svg`). The app icons (`public/icon-*.png`, `public/apple-touch-icon.png`, `src/app/favicon.ico`, `src/app/icon.svg`) are rendered from that drawing on `#171a20`.

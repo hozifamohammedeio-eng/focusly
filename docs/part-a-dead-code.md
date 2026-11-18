@@ -14,7 +14,7 @@ Sizes are bytes on disk. "Importers" is a repo-wide search of `src/` and `tests/
 
 ## Not dead yet: needs a replacement first
 
-`src/features/planning/liquid-navigation.module.css` (5,661 bytes) has no app importer, but it is still used by:
+`src/features/planning/planner-navigation.module.css` (formerly `liquid-navigation.module.css`) (5,661 bytes) has no app importer, but it is still used by:
 
 - `src/app/qa/preview.tsx` (the older `/qa` demo pages: sidebar, group buttons, logo styles), and
 - `tests/navigation-focus-ui.test.ts` (asserts the drawer width and a reduced-motion rule in that file).

@@ -38,7 +38,7 @@ This checklist is for the **frozen City release**: the 3D City (migrations `city
 
 ## 5. City (frozen)
 - [ ] City tab opens. **No 3D canvas** and no "build here next" or construction controls. This is expected.
-- [ ] The fallback scene shows: the Streak Tower illustration in a soft glass card (its stage matches the Focus Tower level), the six-building map, and a details card beside the map (below it on phones).
+- [ ] The fallback scene shows: the Streak Tower illustration in a raised card (its stage matches the Focus Tower level), the six-building map, and a details card beside the map (below it on phones).
 - [ ] Selecting a building in the map updates the details card. Building names are the new ones (Resolve Lighthouse, Streak Tower, Continuity Library, Patience Lab, Grit Observatory, Perseverance Hall).
 - [ ] After a completed focus session the City shows **no building-part award**. Existing level, coin and XP behavior is unchanged.
 - [ ] The Graphics High/Light toggle is present; **no** City-specific options (preview, motion, city life) appear anywhere.
@@ -46,12 +46,12 @@ This checklist is for the **frozen City release**: the 3D City (migrations `city
 
 ## 6. Theme, accent and quality
 - [ ] Top bar moon/sun toggles light and dark; the choice survives a reload.
-- [ ] Settings > Appearance: change the accent (violet, blue, green, orange). Only the soft background glow and the AI Planner icon chip change. Buttons stay mint.
+- [ ] Settings > Appearance: change the accent (Amber, which is the default and is stored as `violet`, Blue, Green, Orange). The primary button gradient, the active navigation text, the progress fills and the focus ring all follow the accent, and every text stays readable in light and dark.
 - [ ] Settings > Display: **Reduce motion** on: background drift stops. **Graphics: Light**: the background glow and blur turn off. Reload: both are remembered on this device.
 - [ ] Open the City after setting Graphics to Light: the fallback scene still renders.
 
 ## 7. Settings save (study_continuity only)
-- [ ] Settings > Appearance and companion style: change glass opacity, background, density, response length, motivational messages and the proactive checkbox, then **Save**. It reports success (not "failed"). Reload: the values persist.
+- [ ] Settings > Appearance and companion style: change background, density, response length, motivational messages and the proactive checkbox, then **Save**. It reports success (not "failed"). Reload: the values persist.
 - [ ] The three City checkboxes (construction preview, preview growth, city life) are **not** shown.
 - [ ] **Delete preferences and restore defaults** works.
 - [ ] After a completed session, write a reflection note in the note editor on the finished-session screen of the Focus page and save it. It appears in the Statistics review list and survives a reload.
@@ -98,3 +98,10 @@ Record anything that fails with the page URL, the language and theme, and a scre
 | `FOCUSLY_CITY_CONSTRUCTION` | leave unset or `false` |
 
 **TEST Supabase Auth settings must allow the preview URL.** In the TEST project's Auth URL configuration, set **Site URL** to the preview origin and add it to **Redirect URLs**. Sign-up confirmation links go to `${SITE_URL}/auth/confirm` and password-reset links go to `${SITE_URL}/auth/callback?flow=recovery` (see `src/features/auth/actions.ts`), so both paths must be allowed (a pattern such as `https://<preview>.vercel.app/**` works). If the preview URL is missing from this list, sign-up confirmation and password reset fail even though the app is correct. The exact dashboard wording may differ by Supabase version.
+
+## Rebrand (Tactile identity)
+
+- [ ] The logo everywhere is the amber focus ring with a gap and a centre dot (rail, sign-in, onboarding, landing header, confirmation screen). There is no mint, sky or purple mark, no "f." badge and no "focusly." text wordmark.
+- [ ] The browser tab shows the amber mark on a dark square (favicon), and the installed app icon and splash use the dark `#171a20` background.
+- [ ] Settings no longer offers "Glass opacity". Accounts that saved it before still open Settings without errors.
+- [ ] The accent list reads Amber, Blue, Green, Orange. An account that stored the old value renders amber.

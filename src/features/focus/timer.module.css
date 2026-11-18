@@ -1402,7 +1402,7 @@ input[name="duration"] {
   background: var(--fx-inset-bg);
   box-shadow: var(--fx-shadow-in);
 }
-.orbLiquid {
+.orbFill {
   position: absolute;
   inset-inline: 0;
   inset-block-end: 0;
@@ -1429,6 +1429,6 @@ input[name="duration"] {
 .dialWrap > .status { margin-block-start: 14px; text-align: center; color: var(--fx-muted); }
 
 /* Reduced motion (OS or in-app): the level moves without a transition. */
-@media (prefers-reduced-motion: reduce) { .orbLiquid { transition: none; } }
-:global(html[data-motion="reduce"]) .orbLiquid { transition: none; }
-.orb[data-empty="true"] .orbLiquid { display: none; }
+@media (prefers-reduced-motion: reduce) { .orbFill { transition: none; } }
+:global(html[data-motion="reduce"]) .orbFill { transition: none; }
+.orb[data-empty="true"] .orbFill { display: none; }

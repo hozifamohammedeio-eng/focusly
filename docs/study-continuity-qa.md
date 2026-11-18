@@ -90,7 +90,7 @@ Test desktop, tablet, 390px, English/Arabic, Light/Dark and 200% zoom.
 - Check all six City buildings repeatedly, keyboard Enter/Space, stable hit areas,
   orbit/touch opt-in, no jitter, no layout jump and fallback/reduced motion.
 - Check full long mixed Arabic/English titles, digit order, dialogs, navigation,
-  visible focus, no traps/overflow and readable bounded glass appearance.
+  visible focus, no traps/overflow and readable, solid Tactile surfaces.
 - Verify appearance/Companion preference save/reset, account switching, and no
   unsolicited messages during active or unknown Focus state.
 - Inspect console/network for hydration, failed requests and unexpected duplicate
@@ -362,7 +362,7 @@ review; native browser tooling remains blocked as recorded above.
 
 The preview incorrectly used `study-shell` (the desktop two-column application grid) as a main containing separate banner, controls, navigation and page children. CSS places those children into the sidebar/content tracks and stretches grid rows; the flex toolbar inherited the stretched row. This also forced dashboard text into the narrow sidebar track. The real application shell already uses an aside and one content container; it does not have this structural mistake.
 
-The preview now follows that same structure and reuses liquid-navigation CSS, the real Button, DashboardExperience, FocusDial and read-only ConstructionCity. The notice is a compact localized paragraph in the topbar. Other views share one study-main container, while Dashboard retains its own main. Mobile navigation wraps below the topbar. No global CSS overrides, timer changes, backend actions, migrations or production changes were made.
+The preview now follows that same structure and reuses planner-navigation CSS, the real Button, DashboardExperience, FocusDial and read-only ConstructionCity. The notice is a compact localized paragraph in the topbar. Other views share one study-main container, while Dashboard retains its own main. Mobile navigation wraps below the topbar. No global CSS overrides, timer changes, backend actions, migrations or production changes were made.
 
 Evidence: /qa and both referenced stylesheet resources returned HTTP 200 locally. 34 focused rendering/domain/access tests passed (including EN/AR × light/dark preview frame tests). These are structural/rendering tests, NOT browser visual verification or computed-style measurements.
 

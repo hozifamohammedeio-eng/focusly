@@ -40,6 +40,6 @@ test("Arabic notes/review/appearance actions are localized and inputs have label
   const html = render("ar", <><ReviewList rows={[row]} /><ReflectionEditor sessionId="b" /><ExperienceSettings /></>);
   for (const copy of ["تقييمك لفهمك", "محتاج تدريب", "ملاحظة للجلسة الجاية", "مسح التفضيلات", "الخلفية", "طول رد المساعد"])
     assert.ok(html.includes(copy), copy);
-  assert.match(html, /min="88" max="100"/); assert.match(html, /maxlength="1200"/i);
+  assert.doesNotMatch(html, /min="88"|عتامة الزجاج/); assert.match(html, /maxlength="1200"/i);
   assert.doesNotMatch(html, /Needs practice|No assessment|Delete preferences/);
 });

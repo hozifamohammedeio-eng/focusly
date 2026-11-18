@@ -7,7 +7,7 @@ import { experienceDefaults, validExperience } from "../src/features/study-conti
 // Frozen City release. With only the study_continuity migration applied, study_experience_preferences has NO city_* columns.
 const FLAG = "FOCUSLY_CITY_CONSTRUCTION";
 const CITY = ["city_preview", "city_preview_motion", "city_life"];
-const SIX = ["glass_opacity", "background", "density", "response_length", "motivation", "proactive"];
+const SIX = ["background", "density", "response_length", "motivation", "proactive"];
 
 function moduleAt(path, require) {
   const source = fs.readFileSync(new URL(path, import.meta.url), "utf8");
@@ -50,7 +50,7 @@ function database({ hasCityColumns, row = null }) {
 test("flag OFF: saving appearance succeeds when only study_continuity exists and never writes city_* keys", async () => {
   await withFlag(undefined, async () => {
     const { actions, log } = database({ hasCityColumns: false });
-    const value = { ...experienceDefaults, glass_opacity: 90, background: "gradient", density: "compact", response_length: "detailed", motivation: "off", proactive: false };
+    const value = { ...experienceDefaults, background: "gradient", density: "compact", response_length: "detailed", motivation: "off", proactive: false };
     assert.equal(await actions.saveExperience(value), true);
     assert.equal(log.upserts.length, 1);
     const payload = log.upserts[0];
@@ -85,10 +85,10 @@ test("flag ON (current behavior): city_* keys are written, and need the living_c
 });
 
 test("reading preferences keeps its fallbacks when the city_* columns do not exist", async () => {
-  const row = { user_id: "owner", glass_opacity: 92, background: "plain", density: "compact", response_length: "short", motivation: "gentle", proactive: true, updated_at: "2026-10-10T00:00:00Z" };
+  const row = { user_id: "owner", glass_opacity: 92 /* legacy column: ignored */, background: "plain", density: "compact", response_length: "short", motivation: "gentle", proactive: true, updated_at: "2026-10-10T00:00:00Z" };
   for (const flag of [undefined, "true"]) await withFlag(flag, async () => {
     const { actions } = database({ hasCityColumns: false, row });
-    assert.deepEqual(await actions.experiencePreferences(), { glass_opacity: 92, background: "plain", density: "compact", response_length: "short", motivation: "gentle", proactive: true, city_preview: true, city_preview_motion: true, city_life: false });
+    assert.deepEqual(await actions.experiencePreferences(), { background: "plain", density: "compact", response_length: "short", motivation: "gentle", proactive: true, city_preview: true, city_preview_motion: true, city_life: false });
     const none = database({ hasCityColumns: false, row: null });
     assert.deepEqual(await none.actions.experiencePreferences(), experienceDefaults);
   });

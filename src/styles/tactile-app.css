@@ -30,12 +30,6 @@
   --radius: var(--fx-radius-xl);
   color: var(--fx-ink);
   font-family: var(--fx-font-body);
-  /* Older passes in globals.css read these glass variables; they now resolve to solid Tactile values. */
-  --focusly-glass-bg: var(--fx-surface);
-  --focusly-glass-border: var(--fx-edge);
-  --focusly-glass-shadow: var(--fx-shadow);
-  --focusly-glass-inset: var(--fx-highlight);
-  --focusly-card-radius: var(--fx-radius-xl);
 }
 
 /* ---- card primitive: explicit padding, overridable by utilities / component rules ---- */

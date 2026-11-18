@@ -34,8 +34,6 @@ export function ExperienceSettings({ cityControls = false }: { cityControls?: bo
     <p className="muted mb-4 text-sm">{ar ? "معاينة مباشرة. تفضيلاتك فقط، بدون حفظ محتوى المحادثة أو استنتاج حالتك." : "Live preview. Only your preferences are saved, not conversation content or inferred feelings."}</p>
     {!available && <p role="status">{ar ? "حفظ التفضيلات مش متاح دلوقتي. تقدر تجرب المعاينة." : "Saving preferences is unavailable right now. You can try the preview."}</p>}
     <fieldset className="grid gap-4" disabled={state === "saving"}>
-      <label className="grid gap-2">{ar ? "عتامة الزجاج (وضوح محفوظ)" : "Glass opacity (readability bounded)"}<input type="range" min={88} max={100} value={value.glass_opacity}
-        onChange={event => { preview({ ...value, glass_opacity: Number(event.target.value) }); setState("ready"); }} /><output><bdi>{value.glass_opacity}%</bdi></output></label>
       {select("background", ar ? "الخلفية" : "Background", [["plain", ar ? "سادة" : "Plain"], ["gradient", ar ? "تدرّج هادي" : "Soft gradient"]])}
       {select("density", ar ? "العرض" : "Display", [["compact", ar ? "مختصر" : "Compact"], ["detailed", ar ? "تفاصيل أكثر" : "Detailed"]])}
       {select("response_length", ar ? "طول رد المساعد" : "Companion response length", [["short", ar ? "مختصر" : "Short"], ["detailed", ar ? "تفاصيل مفيدة" : "More detail"]])}

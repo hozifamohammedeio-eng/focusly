@@ -1603,7 +1603,7 @@ function ModePill({
   );
 }
 
-/** Level of the liquid for a fixed timer: empty at the start, full at completion (progress is the REMAINING fraction). */
+/** Fill level for a fixed timer: empty at the start, full at completion (progress is the REMAINING fraction). */
 export function orbFill(progress: number | null, reduced = false): number {
   if (progress === null) return 30; // Open Study has no end: a calm, constant level.
   const remaining = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
@@ -1622,7 +1622,7 @@ function motionReduced() {
 }
 
 /**
- * Focus Orb: a glass sphere that fills with mint liquid as the session
+ * Focus Orb: an inset sphere that fills with the accent gradient as the session
  * progresses. Same props and timer semantics as the former ring: `progress`
  * is the remaining fraction (1 at the start, 0 at the end) and null for Open
  * Study. Purely presentational.
@@ -1663,7 +1663,7 @@ export function FocusDial({
           data-high={fill >= 42}
           style={{ "--orb-fill": `${fill}%` } as CSSProperties}
         >
-          <div className={styles.orbLiquid} aria-hidden="true">
+          <div className={styles.orbFill} aria-hidden="true">
             <span className={styles.orbWave} />
             <span className={`${styles.orbWave} ${styles.orbWaveBack}`} />
             {bubbles.map((i) => <span key={i} className={styles.orbBubble} style={{ "--i": i } as CSSProperties} />)}

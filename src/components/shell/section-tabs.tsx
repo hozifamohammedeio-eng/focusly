@@ -10,7 +10,7 @@ import { tabGroups, type TabGroup } from "./navigation";
 
 import styles from "./section-tabs.module.css";
 
-/** Glass segmented tabs linking the related screens behind one dock destination. */
+/** Segmented tabs linking the related screens behind one dock destination. */
 export function SectionTabs({ group }: { group: TabGroup }) {
   const path = usePathname();
   const { locale } = useLocale();

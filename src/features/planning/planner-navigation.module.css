@@ -1,7 +1,7 @@
 .desktopSidebar {
   min-width: 0;
   padding: 25px 14px 18px !important;
-  background: color-mix(in srgb, var(--surface) var(--study-glass-opacity, 94%), transparent) !important;
+  background: var(--fx-raised) !important;
   border-inline-end: 1px solid var(--border);
   gap: 18px;
   overflow-y: auto;

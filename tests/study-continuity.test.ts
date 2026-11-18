@@ -35,7 +35,9 @@ test("latest self-assessment replaces older review need without treating an empt
 });
 test("appearance and companion preferences are bounded and reject unsafe values", () => {
   assert.equal(validExperience(experienceDefaults), true);
-  for (const glass_opacity of [87, 101, 94.5, NaN]) assert.equal(validExperience({ ...experienceDefaults, glass_opacity }), false);
+  assert.ok(!("glass_opacity" in experienceDefaults), "the glass opacity preference is gone");
+  // A row saved before the removal still carries the key: it is accepted and ignored, never an error.
+  for (const glass_opacity of [87, 94, 101, NaN, undefined]) assert.equal(validExperience({ ...experienceDefaults, glass_opacity }), true);
   assert.equal(validExperience({ ...experienceDefaults, proactive: "yes" }), false);
 });
 test("contextual encouragement requires real evidence and avoids immediate text repetition", () => {

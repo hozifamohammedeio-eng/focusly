@@ -85,6 +85,6 @@
 .track { background: var(--fx-inset-bg); box-shadow: var(--fx-shadow-in); }
 .track i, .track span { background: var(--fx-accent-fill); }
 @media (max-width: 560px) { .page { padding-inline: var(--fx-space-4); } }
-/* Review pass: the glass wrappers around "Almost there" and "Recently unlocked" need their own inset. */
+/* Review pass: the card wrappers around "Almost there" and "Recently unlocked" need their own inset. */
 .feature, .recent { padding: var(--fx-space-5); }
 .feature h2, .recent h2 { margin-block-end: var(--fx-space-3); }

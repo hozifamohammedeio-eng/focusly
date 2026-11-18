@@ -2065,8 +2065,6 @@ a[aria-label="Focusly home"] {
 
 .timer-digits,
 .quick-digits,
-.focus-glass-timer__digits,
-
 [role="timer"] {
   font-family:
     var(--font-focusly-en),
@@ -4087,18 +4085,17 @@ li:last-child {
 .focusly-dialog { background: var(--surface) !important; }
 
 /* Account-scoped study preferences: bounded surfaces, never timer geometry. */
-:root { --study-glass-opacity: 94%; --study-panel-radius: 20px; }
-.study-shell { --focusly-user-glass-opacity: var(--study-glass-opacity); }
+:root { --study-panel-radius: 20px; }
 html[data-study-background="gradient"] .study-shell {
   background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 5%, var(--background)), var(--background) 65%);
 }
 .study-shell .study-reflection,
 .study-shell .surface:not(.card-accent):not(.goal-card),
 .study-shell .study-sidebar {
-  background-color: color-mix(in srgb, var(--surface) var(--study-glass-opacity), transparent);
+  background-color: var(--fx-surface);
 }
 .study-shell .study-reflection,
-.study-shell .focusly-dialog { background: color-mix(in srgb, var(--surface) var(--study-glass-opacity), transparent) !important; }
+.study-shell .focusly-dialog { background: var(--fx-raised) !important; }
 .study-reflection { min-width: 0; text-align: start; overflow-wrap: anywhere; }
 .study-reflection textarea { width: 100%; min-width: 0; resize: vertical; line-height: 1.65; }
 .study-shell details > summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
