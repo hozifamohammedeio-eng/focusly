@@ -108,7 +108,7 @@
 /* ---- INSET fields ---- */
 [data-fx-shell] :is(.field, input.field, select.field, textarea.field) {
   min-height: 54px;
-  border: 1px solid var(--fx-edge) !important;
+  border: 1px solid var(--fx-field-edge) !important;
   border-radius: var(--fx-radius-md) !important;
   background: var(--fx-inset-bg) !important;
   color: var(--fx-ink) !important;

@@ -37,6 +37,8 @@
   --fx-edge: rgb(110 95 70 / 0.16);
   --fx-control-edge: rgb(98 91 79 / 0.78);
   --fx-overlay: rgb(42 38 32 / 0.45);
+  /* Boundary of INSET form fields only (>= 3:1 against the raised card behind them; --fx-edge stays light for every other surface). */
+  --fx-field-edge: #766e62;
   --fx-ink: #2a2620;
   --fx-muted: #625b4f;
   --fx-accent-text: var(--fx-at-light);
@@ -109,6 +111,7 @@ html[data-theme="dark"] {
   --fx-shadow-in: inset 5px 5px 11px rgb(0 0 0 / 0.6), inset -4px -4px 9px rgb(255 255 255 / 0.045);
   --fx-edge: rgb(255 255 255 / 0.08);
   --fx-control-edge: rgb(189 184 174 / 0.55);
+  --fx-field-edge: #8e8b85;
   --fx-overlay: rgb(0 0 0 / 0.6);
   --fx-ink: #f3eee6;
   --fx-muted: #bdb8ae;
@@ -127,8 +130,8 @@ html[data-theme="dark"] {
     --fx-shadow-in: inset 5px 5px 11px rgb(0 0 0 / 0.6), inset -4px -4px 9px rgb(255 255 255 / 0.045);
     --fx-edge: rgb(255 255 255 / 0.08);
     --fx-control-edge: rgb(189 184 174 / 0.55);
+    --fx-field-edge: #8e8b85;
     --fx-overlay: rgb(0 0 0 / 0.6);
-  --fx-overlay: rgb(0 0 0 / 0.6);
     --fx-ink: #f3eee6;
     --fx-muted: #bdb8ae;
     --fx-accent-text: var(--fx-at-dark);
