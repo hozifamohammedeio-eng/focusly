@@ -17,7 +17,6 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return <>
-    {process.env.NODE_ENV === "development" && <div style={{ position: "fixed", top: 0, left: 0, width: "100%", zIndex: 99999, padding: "8px", background: "#ffeb00", color: "#000", fontWeight: 800, textAlign: "center", pointerEvents: "none" }}>FOCUSLY V2 TEST</div>}
     <Landing />
   </>;
 }

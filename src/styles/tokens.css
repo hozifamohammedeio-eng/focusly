@@ -150,6 +150,9 @@ html[data-theme="dark"] {
 :root[data-accent="blue"] { --fx-accent-a: #8cc0ff; --fx-accent-b: #3f88e8; --fx-accent-ink: #0b1c36; --fx-at-light: #1c58b8; --fx-at-dark: #8cc0ff; --fx-decor: 140 192 255; }
 :root[data-accent="green"] { --fx-accent-a: #86dfae; --fx-accent-b: #2fae74; --fx-accent-ink: #082818; --fx-at-light: #0c6a40; --fx-at-dark: #7fdcab; --fx-decor: 127 220 171; }
 
+/* The four selectable accents as fixed swatches (the picker dots; independent of the active accent). "violet" is the stored default and is the amber swatch. */
+:root { --accent-violet: #ee9627; --accent-blue: #3f88e8; --accent-green: #2fae74; --accent-orange: #e8642a; }
+
 /*
  * Reduced motion. Honoured from the OS (prefers-reduced-motion) and from the
  * in-app setting (data-motion="reduce"): transitions become effectively instant.

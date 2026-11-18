@@ -39,7 +39,7 @@ test("the stored 'violet' accent is labelled and drawn as amber in every languag
     assert.ok(source.includes('violet: "Amber"') && source.includes('violet: "كهرماني"'), file);
     assert.ok(!source.includes('violet: "Violet"') && !source.includes('violet: "بنفسجي"'), file);
   }
-  assert.match(app, /--accent-violet: #ee9627;/);
+  assert.match(read("../src/styles/tokens.css"), /--accent-violet: #ee9627;/);
 });
 
 test("auth and onboarding logic is untouched: this change adds no server action, redirect or env handling", () => {

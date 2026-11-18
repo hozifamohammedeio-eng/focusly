@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
 import { cookies, headers } from "next/headers";
 import { getIdentity } from "@/features/auth/session";
 import { TimerDemo, TaskDemo, CityDemo, CompanionDemo, Reveal } from "./demos";
@@ -21,7 +22,7 @@ export async function Landing() {
     <div className={styles.page} lang={locale} dir={ar ? "rtl" : "ltr"}>
       <a className="skip-link" href="#main">{ar ? "انتقل للمحتوى" : "Skip to content"}</a>
       <header className={styles.header}>
-        <Link href="/" className={styles.brand} dir="ltr">focusly<span>.</span></Link>
+        <Link href="/" className={styles.brand} dir="ltr" aria-label="Focusly"><Logo wordmark size={32} /></Link>
         <nav aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}>
           <a href="#features">{ar ? "المميزات" : "Features"}</a><a href="#how-it-works">{ar ? "بنبدأ إزاي" : "How it works"}</a>
           <LandingControls ar={ar} />

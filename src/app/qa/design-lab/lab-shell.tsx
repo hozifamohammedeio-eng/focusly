@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
 import { usePathname } from "next/navigation";
 import { copy } from "./copy";
 import { Icon } from "./primitives";
@@ -34,7 +35,7 @@ export function LabShell({children}:{children:ReactNode}) {
  return <div className={s.lab} data-theme={theme} dir={ar?"rtl":"ltr"} lang={locale}>
   <a className={s.skip} href="#lab-main">{ar?"انتقل للمحتوى":"Skip to content"}</a>
   <aside className={s.sidebar}>
-   <div className={s.brandRow}><Link href={hrefFor("dashboard")} className={s.brand} aria-label="Focusly"><span className={s.brandMark}>f</span><span dir="ltr">focusly<span className={s.dot}>.</span></span></Link><button className={s.mobileToggle} aria-expanded={open} aria-controls="lab-navigation" onClick={()=>setOpen(v=>!v)}>{ar?"القائمة":"Menu"}</button></div>
+   <div className={s.brandRow}><Link href={hrefFor("dashboard")} className={s.brand} aria-label="Focusly"><Logo wordmark size={32} /></Link><button className={s.mobileToggle} aria-expanded={open} aria-controls="lab-navigation" onClick={()=>setOpen(v=>!v)}>{ar?"القائمة":"Menu"}</button></div>
    <p className={s.eyebrow}>{t.space}</p>
    <nav id="lab-navigation" className={s.navigation} data-open={open} aria-label={t.nav}>{(["dashboard",...sections] as const).map(key=><Link key={key} prefetch={false} href={hrefFor(key)} aria-current={page===key?"page":undefined} onClick={()=>setOpen(false)}><Icon name={key==="dashboard"?"overview":key}/><span>{labels[locale][key]}</span></Link>)}</nav>
    <div className={s.sideNote}><Icon name="subjects"/><p>{t.plan}</p><small>{t.planNote}</small></div>

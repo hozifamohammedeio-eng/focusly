@@ -40,7 +40,6 @@ html body .auth-page {
 .auth-page .auth-form h1 { font-family: var(--fx-font-display); font-size: var(--fx-text-h1); font-weight: 700; line-height: 1.3; letter-spacing: 0; }
 .auth-page .auth-form .muted { color: var(--fx-muted); }
 .auth-page .auth-stack { display: grid; justify-items: center; gap: var(--fx-space-4); margin-block-end: var(--fx-space-5); }
-.auth-page .auth-mark { border: 1px solid var(--fx-edge); border-radius: var(--fx-radius-md); background: var(--fx-inset-bg); box-shadow: var(--fx-shadow-in); color: var(--fx-accent-text); }
 .auth-page .auth-form form { margin-top: var(--fx-space-6); }
 
 /* Labels sit above the INSET field, 14px, never placeholder-only. */

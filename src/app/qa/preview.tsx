@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/brand/logo";
 import shell from "@/features/planning/planner-navigation.module.css";
 import styles from "./preview.module.css";
 import { Card } from "@/components/ui/card";
@@ -29,7 +30,7 @@ export function QAPreview(){
  }
  return <div className="study-shell" dir={ar?"rtl":"ltr"}>
  <aside className={`study-sidebar ${shell.desktopSidebar}`}>
-  <span className={shell.logo} dir="ltr">focusly<span>.</span></span>
+  <span className={shell.logo} dir="ltr"><Logo wordmark size={28} /></span>
   {navigation()}
  </aside>
  <div className={shell.content}>

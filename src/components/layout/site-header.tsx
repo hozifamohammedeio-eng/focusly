@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { Logo } from "@/components/brand/logo";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { useCopy } from "@/features/i18n/use-copy";
 export function SiteHeader({ authLinks = false }: { authLinks?: boolean }) {
@@ -18,7 +19,7 @@ export function SiteHeader({ authLinks = false }: { authLinks?: boolean }) {
           aria-label="Focusly"
           dir="ltr"
         >
-          focusly<span className="text-[var(--accent)]">.</span>
+          <Logo wordmark size={32} />
         </Link>
         <nav className="flex flex-wrap items-center gap-2">
           <Button

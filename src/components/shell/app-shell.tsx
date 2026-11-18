@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { FocuslyMark } from "@/components/brand/logo";
+import { Logo } from "@/components/brand/logo";
 import { NavigationProgress } from "@/components/layout/navigation-progress";
 import { TimeZoneSetup } from "@/features/focus/settings";
 import { useLocale } from "@/features/i18n/locale-provider";
@@ -101,7 +101,7 @@ export function AppShell({ settings, name, stats, children }: {
       <a className="skip-link" href="#main">{t.skip}</a>
 
       <nav className={styles.dock} aria-label={t.dock}>
-        <Link href="/app" className={styles.logo} aria-label={t.logo}><FocuslyMark size={44} /></Link>
+        <Link href="/app" className={styles.logo} aria-label={t.logo}><Logo size={44} /></Link>
         <ul>
           {dockItems.map((item) => {
             const active = dockActiveKey === item.key;

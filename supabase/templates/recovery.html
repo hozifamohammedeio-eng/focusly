@@ -1,3 +1,11 @@
-<h2>Reset your Focusly password / إعادة تعيين كلمة المرور</h2>
-<p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery">Choose a new password / اختيار كلمة مرور جديدة</a></p>
-<p>If you did not request this change, ignore this email.</p>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<!-- Tactile identity (see confirmation.html for the token values these repeat). -->
+<body style="margin:0;padding:32px 16px;background:#e6e1d8;color:#2a2620;font-family:Arial,Helvetica,sans-serif">
+  <div style="max-width:520px;margin:0 auto;padding:32px;background:#f7f3eb;border:1px solid #d8d1c4;border-radius:30px">
+    <p style="margin:0 0 24px;font-size:22px;font-weight:700"><img src="{{ .SiteURL }}/icon-192.png" width="36" height="36" alt="" style="vertical-align:middle;border-radius:8px;margin-right:10px">Focusly</p>
+    <h2 style="margin:0 0 16px;font-size:22px;line-height:1.4">Reset your Focusly password / إعادة تعيين كلمة المرور</h2>
+    <p style="margin:0 0 24px"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery" style="display:inline-block;padding:14px 22px;border-radius:999px;background:#ee9627;background-image:linear-gradient(145deg,#ffc25f,#ee9627);color:#2a1804;text-decoration:none;font-size:15px;font-weight:700">Choose a new password / اختيار كلمة مرور جديدة</a></p>
+    <p style="margin:0;font-size:14px;line-height:1.5">If you did not request this change, ignore this email.</p>
+  </div>
+</body></html>

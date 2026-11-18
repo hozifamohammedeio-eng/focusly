@@ -3,82 +3,23 @@
 @import "../styles/tactile-app.css";
 @import "../styles/tactile-auth.css";
 
+/*
+ * Legacy variable names still read by older rules. They resolve to the Tactile tokens
+ * (src/styles/tokens.css), so there is no raw colour here and nothing to keep in sync.
+ */
 :root {
-  --accent-violet: #6558d3;
-  --accent-blue: #2878d0;
-  --accent-green: #187d58;
-  --accent-orange: #c45a24;
-  --focusly-ink: #17191c;
-  --focusly-paper: #ffffff;
-  --focusly-mist: #f2f2f3;
-  --focusly-fog: #fafafb;
-  --focusly-muted: #777b86;
-  --focusly-tertiary: #979799;
-  --focusly-placeholder: #a3a6af;
-  --focusly-border: #ececec;
-  --focusly-peach: #fbe1d1;
-  --focusly-brown: #5d2a1a;
-  --highlight: var(--focusly-peach);
-  --highlight-ink: var(--focusly-brown);
-  --background: var(--focusly-paper);
-  --surface: #ffffff;
-  --surface-subtle: var(--focusly-mist);
-  --foreground: var(--focusly-ink);
-  --muted: #656974;
-  --border: var(--focusly-border);
-  --accent: var(--accent-violet);
-  --accent-contrast: #ffffff;
-  --shadow: 0 0 0 1px rgb(4 23 43 / .05), 0 20px 25px -5px rgb(0 0 0 / .08), 0 8px 10px -6px rgb(0 0 0 / .07);
+  --highlight: var(--fx-raised);
+  --highlight-ink: var(--fx-ink);
+  --background: var(--fx-bg);
+  --surface: var(--fx-surface);
+  --surface-subtle: var(--fx-surface);
+  --foreground: var(--fx-ink);
+  --muted: var(--fx-muted);
+  --border: var(--fx-edge);
+  --accent: var(--fx-accent-b);
+  --accent-contrast: var(--fx-accent-ink);
+  --shadow: var(--fx-shadow);
   --radius: 1.5rem;
-}
-
-html[data-theme="dark"] {
-  --accent-violet: #aba0ff;
-  --accent-blue: #83baff;
-  --accent-green: #73d8ad;
-  --accent-orange: #ffb280;
-  --highlight: #493027;
-  --highlight-ink: #fbe1d1;
-  --background: #17191c;
-  --surface: #1d2024;
-  --surface-subtle: #24272c;
-  --foreground: #f3f1ed;
-  --muted: #adb0b8;
-  --border: #363a41;
-  --accent-contrast: #10100f;
-  --shadow: 0 18px 55px rgb(0 0 0 / 0.28);
-}
-
-@media (prefers-color-scheme: dark) {
-  html[data-theme="system"] {
-    --accent-violet: #aba0ff;
-    --accent-blue: #83baff;
-    --accent-green: #73d8ad;
-    --accent-orange: #ffb280;
-    --highlight: #493027;
-  --highlight-ink: #fbe1d1;
-  --background: #17191c;
-    --surface: #1d2024;
-    --surface-subtle: #24272c;
-    --foreground: #f3f1ed;
-    --muted: #adb0b8;
-    --border: #363a41;
-    --accent-contrast: #10100f;
-    --shadow: 0 18px 55px rgb(0 0 0 / 0.28);
-  }
-}
-
-html[data-accent="violet"] {
-  --accent: var(--accent-violet);
-}
-html[data-accent="blue"] {
-  --accent: var(--accent-blue);
-}
-html[data-accent="green"] {
-  --accent: var(--accent-green);
-}
-html[data-accent="orange"] {
-  --accent: var(--accent-orange);
 }
 
 * {
@@ -793,7 +734,6 @@ textarea.field { min-height: 8rem; resize: vertical; }
 .auth-form h1 { font-size: clamp(2.4rem, 5vw, 3rem); }
 .auth-form form { margin-top: 2rem; }
 .auth-form { position: relative; }
-.auth-mark { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-bottom: 1.25rem; border: 1px solid var(--border); border-radius: 1rem; color: var(--accent); font-size: 1.35rem; font-weight: 800; box-shadow: 0 8px 24px color-mix(in srgb, var(--foreground) 8%, transparent); }
 .auth-password { position: relative; display: flex; align-items: center; }
 .auth-password .field { padding-inline-end: 5rem; }
 .auth-password button { position: absolute; inset-inline-end: .75rem; color: var(--accent); font-size: .78rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

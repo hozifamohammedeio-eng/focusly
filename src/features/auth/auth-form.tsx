@@ -10,7 +10,7 @@ import { Field } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/layout/site-header";
 import { PasswordField } from "./password-field";
-import { FocuslyLogo } from "@/components/brand/logo";
+import { Logo } from "@/components/brand/logo";
 import { LanguageChoice } from "./language-choice";
 const actions = { login, signup, forgot, reset };
 export type AuthMode = keyof typeof actions;
@@ -42,7 +42,7 @@ export function AuthForm({
       <SiteHeader />
       <main id="main" className="auth-page" data-fx-shell>
         <section className="auth-form" dir={locale === "ar" ? "rtl" : "ltr"}>
-          <div className="auth-stack"><FocuslyLogo size={44} />{(signingUp || mode === "login") && <LanguageChoice />}</div>
+          <div className="auth-stack"><Logo size={44} wordmark />{(signingUp || mode === "login") && <LanguageChoice />}</div>
           <h1 className="text-3xl font-semibold tracking-tight">
             {mode === "forgot"
               ? e.forgotTitle

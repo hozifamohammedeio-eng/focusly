@@ -10,8 +10,7 @@
 .page :global(.landing-introduction) h1 { max-width: 12ch; text-wrap: balance; }
 .page :global(.landing-description) { max-width: 44ch; }
 .header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem max(var(--landing-gutter), calc((100vw - 1200px)/2 + var(--landing-gutter))); border-bottom: 1px solid var(--border); background: var(--background); }
-.brand { font-size: 1.7rem; font-weight: 800; letter-spacing: -.07em; white-space: nowrap; }
-.brand span { color: var(--accent); }
+.brand { display: inline-flex; white-space: nowrap; text-decoration: none; }
 .header nav { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; flex-wrap: wrap; font-size: .8rem; }
 .header :is(a,button,select) { min-height: 44px; display: inline-flex; align-items: center; }
 .header select { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; max-width: 100px; padding: .4rem; }
