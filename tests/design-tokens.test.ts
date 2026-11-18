@@ -28,7 +28,7 @@ const contrast = (a: number[], b: number[]) => {
 
 // Every solid colour a text colour can sit on: the two stops of the raised gradient, the page, and the inset well.
 const stops = (theme: Record<string, string>) => [
-  ...[...theme["--fx-glass-fill"]!.matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0]),
+  ...[...theme["--fx-raised"]!.matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0]),
   theme["--fx-bg"]!,
   theme["--fx-inset-bg"]!,
 ];
@@ -45,14 +45,14 @@ test("dark theme tokens are identical for data-theme=dark and system+prefers-dar
 
 test("approved Tactile palette and elevation tokens are present (light and dark)", () => {
   assert.equal(light["--fx-bg"], "#e6e1d8");
-  assert.equal(light["--fx-glass-fill"], "linear-gradient(145deg, #f7f3eb, #ebe6dc)");
+  assert.equal(light["--fx-raised"], "linear-gradient(145deg, #f7f3eb, #ebe6dc)");
   assert.equal(light["--fx-inset-bg"], "#dcd6cb");
   assert.equal(light["--fx-shadow"], "10px 12px 24px rgb(120 105 80 / 0.3), -8px -8px 18px rgb(255 255 255 / 0.9)");
   assert.equal(light["--fx-shadow-in"], "inset 4px 4px 9px rgb(120 105 80 / 0.38), inset -4px -4px 8px rgb(255 255 255 / 0.85)");
   assert.equal(light["--fx-ink"], "#2a2620");
   assert.equal(light["--fx-muted"], "#625b4f");
   assert.equal(dark["--fx-bg"], "#171a20");
-  assert.equal(dark["--fx-glass-fill"], "linear-gradient(145deg, #2c313c, #22262f)");
+  assert.equal(dark["--fx-raised"], "linear-gradient(145deg, #2c313c, #22262f)");
   assert.equal(dark["--fx-inset-bg"], "#1a1d24");
   assert.equal(dark["--fx-shadow"], "12px 14px 28px rgb(0 0 0 / 0.55), -8px -8px 20px rgb(255 255 255 / 0.035)");
   assert.equal(dark["--fx-shadow-in"], "inset 5px 5px 11px rgb(0 0 0 / 0.6), inset -4px -4px 9px rgb(255 255 255 / 0.045)");
@@ -76,7 +76,7 @@ test("amber is the default accent and the accent setting derives the gradient (v
   assert.equal(light["--fx-accent-ink"], "#2a1804");
   assert.deepEqual(Object.keys(accents).sort(), ["blue", "green", "orange", "violet"]);
   assert.deepEqual(accents.violet, { a: "#ffc25f", b: "#ee9627", ink: "#2a1804", light: "#8f4c00", dark: "#f5a83c" });
-  assert.match(light["--fx-mint-fill"]!, /linear-gradient\(145deg, var\(--fx-accent-a\), var\(--fx-accent-b\)\)/);
+  assert.match(light["--fx-accent-fill"]!, /linear-gradient\(145deg, var\(--fx-accent-a\), var\(--fx-accent-b\)\)/);
 });
 
 test("text on every Tactile surface meets WCAG AA (4.5:1) in light and dark, for ink, muted and each accent text", () => {

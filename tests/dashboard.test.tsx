@@ -136,7 +136,7 @@ test("Arabic, English, long content and active Focus have accessible responsive 
   assert.match(en, /role="list"/);
   assert.match(en, /Long study task/);
   const css = readFileSync(new URL("../src/features/dashboard/dashboard.module.css", import.meta.url), "utf8");
-  assert.match(css, /var\(--fx-glass-fill\)/); assert.match(css, /var\(--fx-accent-text\)/);
+  assert.match(css, /var\(--fx-raised\)/); assert.match(css, /var\(--fx-accent-text\)/);
   assert.match(css, /max-width: 390px/); assert.match(css, /prefers-reduced-motion: reduce/);
   assert.match(css, /overflow-wrap: anywhere/); assert.match(css, /focus-visible/);
 });

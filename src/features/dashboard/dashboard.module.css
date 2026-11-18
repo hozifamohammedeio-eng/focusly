@@ -11,7 +11,7 @@
   padding: var(--fx-card-pad);
   border: 1px solid var(--fx-edge);
   border-radius: var(--fx-radius-xl);
-  background: var(--fx-glass-fill);
+  background: var(--fx-raised);
   box-shadow: var(--fx-shadow), var(--fx-highlight);
 }
 .kicker { color: var(--fx-muted); font-size: var(--fx-text-label); font-weight: 650; margin-block-end: var(--fx-space-2); }
@@ -42,12 +42,12 @@
   padding: 0 var(--fx-space-7);
   border: 1px solid var(--fx-edge);
   border-radius: var(--fx-radius-pill);
-  background: var(--fx-mint-fill);
+  background: var(--fx-accent-fill);
   color: var(--fx-accent-ink);
   font-size: var(--fx-text-body);
   font-weight: 650;
   text-decoration: none;
-  box-shadow: var(--fx-shadow-mint);
+  box-shadow: var(--fx-shadow-accent);
   transition: box-shadow var(--fx-dur) var(--fx-ease), transform var(--fx-dur) var(--fx-ease);
 }
 .primaryAction:active { box-shadow: var(--fx-shadow-in); transform: translateY(1px); }
@@ -64,13 +64,13 @@
 .taskList small { display: block; color: var(--fx-muted); font-size: var(--fx-text-label); margin-block-start: 4px; overflow-wrap: anywhere; }
 .taskMark, .taskComplete { display: grid; place-items: center; inline-size: 24px; block-size: 24px; flex: 0 0 24px; border-radius: 50%; border: 1px solid var(--fx-edge); }
 .taskMark { background: var(--fx-inset-bg); box-shadow: var(--fx-shadow-in); }
-.taskComplete { border-color: var(--fx-accent-b); background: var(--fx-mint-fill); color: var(--fx-accent-ink); font-size: 0.8rem; }
+.taskComplete { border-color: var(--fx-accent-b); background: var(--fx-accent-fill); color: var(--fx-accent-ink); font-size: 0.8rem; }
 .done { color: var(--fx-muted); text-decoration: line-through; }
 .more { color: var(--fx-muted); font-size: var(--fx-text-label); margin-block-start: var(--fx-space-3); }
 .progressLabel { display: flex; justify-content: space-between; gap: var(--fx-space-3); font-size: var(--fx-text-label); line-height: 1.4; margin-block-end: var(--fx-space-2); }
 .progressLabel strong, .progressLabel bdi { font-weight: 700; }
 .track { block-size: 14px; overflow: hidden; border: 1px solid var(--fx-edge); border-radius: var(--fx-radius-pill); background: var(--fx-inset-bg); box-shadow: var(--fx-shadow-in); }
-.track span { display: block; block-size: 100%; border-radius: inherit; background: var(--fx-mint-fill); transition: width var(--fx-dur-slow) var(--fx-ease); }
+.track span { display: block; block-size: 100%; border-radius: inherit; background: var(--fx-accent-fill); transition: width var(--fx-dur-slow) var(--fx-ease); }
 
 /* ---- secondary card: collapsed lists ---- */
 .secondary { display: grid; gap: var(--fx-space-4); }
@@ -80,7 +80,7 @@
 .next small { display: block; color: var(--fx-muted); font-size: var(--fx-text-label); margin-block-start: 4px; overflow-wrap: anywhere; }
 .nextActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--fx-space-4); }
 .nextActions .primaryAction { margin-block-start: 0; }
-.linkButton { min-height: 44px; padding-inline: var(--fx-space-4); border: 1px solid var(--fx-edge); border-radius: var(--fx-radius-pill); background: var(--fx-glass-fill); box-shadow: var(--fx-shadow-sm), var(--fx-highlight); color: var(--fx-accent-text); font: inherit; font-size: var(--fx-text-label); font-weight: 650; cursor: pointer; }
+.linkButton { min-height: 44px; padding-inline: var(--fx-space-4); border: 1px solid var(--fx-edge); border-radius: var(--fx-radius-pill); background: var(--fx-raised); box-shadow: var(--fx-shadow-sm), var(--fx-highlight); color: var(--fx-accent-text); font: inherit; font-size: var(--fx-text-label); font-weight: 650; cursor: pointer; }
 .linkButton:active { box-shadow: var(--fx-shadow-in); background: var(--fx-inset-bg); }
 .details summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 650; }
 
@@ -95,7 +95,7 @@
 .weekTotals span { color: var(--fx-muted); font-size: var(--fx-text-label); line-height: 1.5; }
 .weekBars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; block-size: 72px; margin-block-start: var(--fx-space-4); }
 .weekBars > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; gap: 4px; }
-.weekBars > div > span { display: block; inline-size: min(100%, 18px); border-radius: 8px 8px 4px 4px; background: var(--fx-mint-fill); }
+.weekBars > div > span { display: block; inline-size: min(100%, 18px); border-radius: 8px 8px 4px 4px; background: var(--fx-accent-fill); }
 .weekBars small { color: var(--fx-muted); font-size: 12px; overflow: hidden; max-inline-size: 100%; }
 .milestone { display: grid; gap: var(--fx-space-2); }
 .milestone > span { color: var(--fx-muted); font-size: var(--fx-text-label); }

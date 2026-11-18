@@ -27,7 +27,7 @@ test("the onboarding card no longer zeroes its inline padding", () => {
 });
 
 test("the Settings cards keep their raised chrome on hover (same rule as every other card)", () => {
-  assert.match(tactile, /\[data-fx-shell\] :is\(\.surface, \.card-neutral[^)]*\):not\(\.card-accent\) \{\n  border: 1px solid var\(--fx-edge\) !important;\n  border-radius: var\(--fx-radius-xl\) !important;\n  background: var\(--fx-glass-fill\) !important;\n  box-shadow: var\(--fx-shadow\), var\(--fx-highlight\) !important;/);
+  assert.match(tactile, /\[data-fx-shell\] :is\(\.surface, \.card-neutral[^)]*\):not\(\.card-accent\) \{\n  border: 1px solid var\(--fx-edge\) !important;\n  border-radius: var\(--fx-radius-xl\) !important;\n  background: var\(--fx-raised\) !important;\n  box-shadow: var\(--fx-shadow\), var\(--fx-highlight\) !important;/);
 });
 
 test("the Settings page structure is untouched: same fields and logic components", () => {

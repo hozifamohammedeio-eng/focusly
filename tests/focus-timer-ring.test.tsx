@@ -72,8 +72,8 @@ test("reduced motion steps the level in 5% increments; the Tactile orb has no de
   assert.ok(!/@keyframes orb(Spin|Rise)/.test(css));
   // The level is an inset well with a flat accent fill, and the digits sit on a raised chip.
   assert.match(css, /\.orb \{[^}]*background: var\(--fx-inset-bg\);[^}]*box-shadow: var\(--fx-shadow-in\);/);
-  assert.match(css, /\.orbLiquid \{[^}]*background: var\(--fx-mint-fill\);/);
-  assert.match(css, /\.orb \.time \{[^}]*background: var\(--fx-glass-fill\);/);
+  assert.match(css, /\.orbLiquid \{[^}]*background: var\(--fx-accent-fill\);/);
+  assert.match(css, /\.orb \.time \{[^}]*background: var\(--fx-raised\);/);
 });
 
 test("long digits remain LTR and receive responsive, tabular typography", () => {

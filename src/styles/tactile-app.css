@@ -63,14 +63,14 @@
 [data-fx-shell] :is(.surface, .card-neutral, .card-paper, .card-floating, .week-day, .session-card, .focus-result, .focusly-dialog, .study-toast):not(.card-accent) {
   border: 1px solid var(--fx-edge) !important;
   border-radius: var(--fx-radius-xl) !important;
-  background: var(--fx-glass-fill) !important;
+  background: var(--fx-raised) !important;
   box-shadow: var(--fx-shadow), var(--fx-highlight) !important;
   color: var(--fx-ink);
 }
 [data-fx-shell] .card-accent {
   border: 1px solid var(--fx-edge) !important;
   border-radius: var(--fx-radius-xl) !important;
-  background: var(--fx-glass-fill) !important;
+  background: var(--fx-raised) !important;
   box-shadow: var(--fx-shadow), var(--fx-highlight) !important;
   color: var(--fx-ink) !important;
 }
@@ -91,14 +91,14 @@
 @media (max-width: 560px) { [data-fx-shell] .focusly-button { min-height: 48px; } }
 [data-fx-shell] .focusly-button.button-primary {
   border: 1px solid var(--fx-edge) !important;
-  background: var(--fx-mint-fill) !important;
+  background: var(--fx-accent-fill) !important;
   color: var(--fx-accent-ink) !important;
-  box-shadow: var(--fx-shadow-mint) !important;
+  box-shadow: var(--fx-shadow-accent) !important;
   opacity: 1 !important;
 }
 [data-fx-shell] .focusly-button.button-secondary {
   border: 1px solid var(--fx-edge) !important;
-  background: var(--fx-glass-fill) !important;
+  background: var(--fx-raised) !important;
   color: var(--fx-ink) !important;
   box-shadow: var(--fx-shadow-sm), var(--fx-highlight) !important;
 }
@@ -136,12 +136,12 @@
 }
 [data-fx-shell] .task-row:hover { background: var(--fx-inset-bg) !important; }
 [data-fx-shell] .completion-check { border-color: var(--fx-control-edge) !important; }
-[data-fx-shell] .task-completed .completion-check { background: var(--fx-mint-fill) !important; border-color: var(--fx-accent-b) !important; color: var(--fx-accent-ink) !important; }
+[data-fx-shell] .task-completed .completion-check { background: var(--fx-accent-fill) !important; border-color: var(--fx-accent-b) !important; color: var(--fx-accent-ink) !important; }
 [data-fx-shell] .filter-button {
   min-height: 44px;
   border: 1px solid var(--fx-edge) !important;
   border-radius: var(--fx-radius-pill) !important;
-  background: var(--fx-glass-fill) !important;
+  background: var(--fx-raised) !important;
   color: var(--fx-ink) !important;
   box-shadow: var(--fx-shadow-sm), var(--fx-highlight) !important;
 }
@@ -165,8 +165,8 @@
   -webkit-appearance: none;
 }
 [data-fx-shell] :is(progress, .focus-progress)::-webkit-progress-bar { background: var(--fx-inset-bg); border-radius: var(--fx-radius-pill); }
-[data-fx-shell] :is(progress, .focus-progress)::-webkit-progress-value { background: var(--fx-mint-fill); border-radius: var(--fx-radius-pill); }
-[data-fx-shell] :is(progress, .focus-progress)::-moz-progress-bar { background: var(--fx-mint-fill); border-radius: var(--fx-radius-pill); }
+[data-fx-shell] :is(progress, .focus-progress)::-webkit-progress-value { background: var(--fx-accent-fill); border-radius: var(--fx-radius-pill); }
+[data-fx-shell] :is(progress, .focus-progress)::-moz-progress-bar { background: var(--fx-accent-fill); border-radius: var(--fx-radius-pill); }
 
 /* ---- focus: one 2px accent ring, offset 2px, on every interactive element ---- */
 [data-fx-shell] :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible,

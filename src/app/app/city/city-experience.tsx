@@ -14,7 +14,6 @@ import { buildings } from "./city-buildings";
 import { CityBuildingArt } from "./city-building-art";
 import { ConstructionCity } from "@/features/city/construction-city";
 import type { ConstructionState } from "@/features/city/construction";
-import { GraphicsToggle } from "@/components/shell/graphics-toggle";
 import styles from "./city.module.css";
 import { latinDigits } from "@/lib/format/latin";
 
@@ -66,7 +65,6 @@ export function CityExperience({ timezone = "UTC", overview, focusProgress = nul
     <header className={styles.header}>
       <div><p className="eyebrow">{t.eyebrow}</p><h1 className={styles.title}>{t.title}</h1><p className={styles.intro}>{t.intro}</p></div>
       <span className={styles.autoBadge}>{t.automatic}</span>
-      <GraphicsToggle />
     </header>
 
     <dl className={styles.resources}>

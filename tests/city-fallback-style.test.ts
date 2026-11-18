@@ -7,7 +7,7 @@ const scene = read("../src/app/app/city/papercut-city.module.css");
 const city = read("../src/app/app/city/city.module.css");
 
 test("the Papercut fallback scene uses the design tokens, with light and dark palettes", () => {
-  for (const token of ["--fx-glass-fill", "--fx-sheen", "--fx-edge", "--fx-ink", "--fx-muted", "--fx-link", "--fx-font-display"]) assert.ok(scene.includes(`var(${token})`), token);
+  for (const token of ["--fx-raised", "--fx-edge", "--fx-ink", "--fx-muted", "--fx-accent-text", "--fx-font-display"]) assert.ok(scene.includes(`var(${token})`), token);
   for (const ambient of ["dawn", "morning", "golden"]) {
     // dawn is the default; morning and golden override it in light, explicit dark and system dark.
     if (ambient !== "dawn") assert.equal((scene.match(new RegExp(`data-ambient="${ambient}"`, "g")) ?? []).length, 3, ambient);
@@ -19,7 +19,7 @@ test("the Papercut fallback scene uses the design tokens, with light and dark pa
 test("the Papercut scene stays accessible: reduced motion, focus ring, 44px target, no physical-direction layout", () => {
   assert.match(scene, /prefers-reduced-motion: reduce/);
   assert.match(scene, /html\[data-motion="reduce"\]/);
-  assert.match(scene, /\.info button:focus-visible \{ outline: 3px solid var\(--fx-link\)/);
+  assert.match(scene, /\.info button:focus-visible \{ outline: 2px solid var\(--fx-accent-text\)/);
   assert.match(scene, /min-block-size: 44px/);
   const css = scene.replace(/\/\*[\s\S]*?\*\//g, "");
   assert.doesNotMatch(css, /(margin|padding)-(left|right)\s*:/);
@@ -58,12 +58,10 @@ test("contrast pass: light trees are #a6cdb2 and dark trees are unchanged", () =
 });
 
 test("contrast pass: the selected building ring is the full-alpha link color, also for a maxed building", () => {
-  assert.match(city, /\.building\[aria-pressed="true"\]::before,\s*\.building\[data-state="max"\]\[aria-pressed="true"\]::before \{ border-color: var\(--fx-link\); \}/);
+  assert.match(city, /\.building\[aria-pressed="true"\]::before,\s*\.building\[data-state="max"\]\[aria-pressed="true"\]::before \{ border-color: var\(--fx-accent-text\); \}/);
 });
 
-test("contrast pass 2: in dark the scene button hover uses the surface and a link-colored border (explicit and system dark)", () => {
-  assert.match(scene, /:global\(:root\[data-theme="dark"\]\) \.info button:hover \{ background: var\(--fx-sheen\), var\(--fx-surface\); border-color: var\(--fx-link\); \}/);
-  assert.match(scene, /@media \(prefers-color-scheme: dark\) \{ :global\(:root:not\(\[data-theme="light"\]\)\) \.info button:hover \{ background: var\(--fx-sheen\), var\(--fx-surface\); border-color: var\(--fx-link\); \} \}/);
-  // Light keeps the mint tint, which measures 12:1 there.
-  assert.match(scene, /\n\.info button:hover \{ background: var\(--fx-sheen\), var\(--fx-tint-mint\); transform: translateY\(-1px\); \}/);
+test("the scene button hover is INSET in every theme (no theme-specific hover rules are needed any more)", () => {
+  assert.ok(scene.includes(".info button:hover { background: var(--fx-inset-bg); box-shadow: var(--fx-shadow-in); }"));
+  assert.ok(!/\.info button:hover \{[^}]*--fx-surface/.test(scene));
 });

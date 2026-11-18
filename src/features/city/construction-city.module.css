@@ -29,24 +29,23 @@
 @media(max-width:600px) { .list { grid-template-columns: repeat(2,minmax(0,1fr)); } .toolbar { gap: 6px; } .scene { height: 330px; } }
 @media(prefers-reduced-motion:reduce) { .section *, .target * { transition: none !important; animation: none !important; } }
 
-/* Liquid Glass (design step 6): the stage and its controls use the shared tokens. Presentation only. */
+/* Tactile (design step 6): the stage and its controls use the shared tokens. Presentation only. */
 .section { color: var(--fx-ink); }
 .header h2 { font-family: var(--fx-font-display); letter-spacing: 0; }
-.scene { border: 1px solid var(--fx-edge); border-radius: var(--fx-radius-xl); overflow: hidden; background: var(--fx-sheen), var(--fx-tint-sky); box-shadow: var(--fx-shadow), var(--fx-highlight); }
-.building { border: 1px solid var(--fx-edge); border-radius: var(--fx-radius-md); background: var(--fx-sheen), var(--fx-chip); color: var(--fx-ink); }
-.building[aria-pressed="true"] { background: var(--fx-mint-fill); color: var(--fx-on-bright); box-shadow: var(--fx-shadow-mint); }
-.track { background: var(--fx-track); }
-.track i, .track span { background: var(--fx-mint-fill); }
+.scene { border: 1px solid var(--fx-edge); border-radius: var(--fx-radius-xl); overflow: hidden; background: var(--fx-raised); box-shadow: var(--fx-shadow), var(--fx-highlight); }
+.building { border: 1px solid var(--fx-edge); border-radius: var(--fx-radius-md); background: var(--fx-raised); color: var(--fx-ink); }
+.building[aria-pressed="true"] { background: var(--fx-accent-fill); color: var(--fx-accent-ink); box-shadow: var(--fx-shadow-accent); }
+.track { background: var(--fx-inset-bg); }
+.track i, .track span { background: var(--fx-accent-fill); }
 .muted { color: var(--fx-muted); }
 .section {
   --muted: var(--fx-muted);
-  --border: var(--fx-line);
+  --border: var(--fx-edge);
   --surface: var(--fx-surface);
-  --surface-subtle: var(--fx-chip);
-  --accent: var(--fx-mint-b);
+  --surface-subtle: var(--fx-raised);
+  --accent: var(--fx-accent-b);
   border: 1px solid var(--fx-edge);
   border-radius: var(--fx-radius-xl);
-  background: var(--fx-sheen), var(--fx-glass-fill);
+  background: var(--fx-raised);
   box-shadow: var(--fx-shadow), var(--fx-highlight);
 }
-:global(html[data-quality="light"]) .section {background: var(--fx-surface); }

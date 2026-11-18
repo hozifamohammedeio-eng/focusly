@@ -28,9 +28,6 @@ export const shellCopy = {
     reduceMotion: "Reduce motion",
     reduceMotionHint: "Turns off decorative animation. The system setting is always respected too.",
     language: "Language",
-    graphics: "Graphics",
-    graphicsHigh: "High",
-    graphicsLight: "Light",
     tabs: { tasks: "Tasks", subjects: "Subjects", planner: "Week", calendar: "Calendar", schedule: "Lessons", progress: "Progress", challenges: "Challenges", achievements: "Achievements", profile: "Profile" },
   },
   ar: {
@@ -61,9 +58,6 @@ export const shellCopy = {
     reduceMotion: "تقليل الحركة",
     reduceMotionHint: "بيوقف الحركات الزخرفية. وإعداد النظام بيتحترم دايمًا.",
     language: "اللغة",
-    graphics: "الرسومات",
-    graphicsHigh: "عالية",
-    graphicsLight: "خفيفة",
     tabs: { tasks: "المهام", subjects: "المواد", planner: "الأسبوع", calendar: "التقويم", schedule: "جدول الدروس", progress: "التقدم", challenges: "التحديات", achievements: "الإنجازات", profile: "الملف الشخصي" },
   },
 } as const;

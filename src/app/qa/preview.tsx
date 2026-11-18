@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import shell from "@/features/planning/liquid-navigation.module.css";
+import shell from "@/features/planning/planner-navigation.module.css";
 import styles from "./preview.module.css";
 import { Card } from "@/components/ui/card";
 import { useLocale } from "@/features/i18n/locale-provider";

@@ -15,7 +15,7 @@ test("every screen, public ones included, sits in the Tactile scope and on the a
 });
 
 test("the auth card is a centred RAISED card; fields are INSET 54px with a label above; the primary action is full width amber", () => {
-  assert.match(auth, /\.auth-page \.auth-form \{[^}]*width: min\(480px, 100%\);[^}]*background: var\(--fx-glass-fill\);[^}]*box-shadow: var\(--fx-shadow\), var\(--fx-highlight\);/);
+  assert.match(auth, /\.auth-page \.auth-form \{[^}]*width: min\(480px, 100%\);[^}]*background: var\(--fx-raised\);[^}]*box-shadow: var\(--fx-shadow\), var\(--fx-highlight\);/);
   assert.match(app, /:is\(\.field, input\.field, select\.field, textarea\.field\) \{\s*min-height: 54px;[^}]*background: var\(--fx-inset-bg\) !important;[^}]*box-shadow: var\(--fx-shadow-in\) !important;/);
   assert.match(auth, /\.focusly-button\.button-primary \{ width: 100%; min-height: 52px; \}/);
   const fieldSource = read("../src/components/ui/field.tsx");

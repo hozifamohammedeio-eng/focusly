@@ -29,7 +29,7 @@ import {
 import "./globals.css";
 
 /*
- * Focusly Typography ("Liquid Glass" design system)
+ * Focusly Typography ("Tactile" design system)
  *
  * Display: Marhey. Body: Readex Pro. Both cover Arabic and Latin, so one
  * pair serves both languages. They are variable fonts handled by Next.js
@@ -201,11 +201,6 @@ export default async function RootLayout({
         preferences.get("focusly-motion")?.value === "reduce"
           ? "reduce"
           : "auto"
-      }
-      data-quality={
-        preferences.get("focusly-quality")?.value === "light"
-          ? "light"
-          : "high"
       }
       data-theme={
         initial.theme

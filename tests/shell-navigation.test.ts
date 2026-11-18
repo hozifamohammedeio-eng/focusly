@@ -73,7 +73,7 @@ test("Settings holds logout, language, theme and the on-device display options",
   const panel = settings.slice(settings.indexOf("export function SettingsPanel"));
   for (const piece of ["<LogoutButton />", "<LanguageSettings", "<AppearanceSettings />", "<DisplaySettings />"]) assert.ok(panel.includes(piece), piece);
   const display = readFileSync(new URL("../src/components/shell/display-settings.tsx", import.meta.url), "utf8");
-  assert.ok(display.includes("focusly-motion") && display.includes("GraphicsToggle"));
+  assert.ok(display.includes("focusly-motion") && !display.includes("GraphicsToggle"), "the blur-era graphics switch is gone");
 });
 
 test("Welcome and sign-in offer a language choice that does not touch the database", () => {
@@ -92,7 +92,7 @@ test("the saved accent re-derives the whole accent set (gradient, button text, a
     for (const name of ["--fx-accent-a", "--fx-accent-b", "--fx-accent-ink", "--fx-at-light", "--fx-at-dark", "--fx-decor"]) assert.ok(rule![1]!.includes(`${name}:`), `${accent} ${name}`);
   }
   const app = readFileSync(new URL("../src/styles/tactile-app.css", import.meta.url), "utf8");
-  assert.match(app, /\.focusly-button\.button-primary \{[^}]*background: var\(--fx-mint-fill\)/, "the primary button follows the accent gradient");
+  assert.match(app, /\.focusly-button\.button-primary \{[^}]*background: var\(--fx-accent-fill\)/, "the primary button follows the accent gradient");
   assert.match(app, /outline: 2px solid var\(--fx-accent-text\)/, "the focus ring follows the accent");
 });
 

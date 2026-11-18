@@ -62,16 +62,16 @@
 @media (prefers-reduced-motion: reduce) { .page *, .page *::before, .page *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
 /* ==========================================================================
-   Liquid Glass (design step 7). Presentation only. Tokens: src/styles/tokens.css.
+   Tactile (design step 7). Presentation only. Tokens: src/styles/tokens.css.
    ========================================================================== */
 .page {
   --muted: var(--fx-muted);
   --foreground: var(--fx-ink);
-  --border: var(--fx-line);
+  --border: var(--fx-edge);
   --surface: var(--fx-surface);
-  --surface-subtle: var(--fx-chip);
-  --accent: var(--fx-mint-b);
-  --accent-contrast: var(--fx-on-bright);
+  --surface-subtle: var(--fx-raised);
+  --accent: var(--fx-accent-b);
+  --accent-contrast: var(--fx-accent-ink);
   color: var(--fx-ink);
   padding-inline: var(--fx-space-6);
 }
@@ -79,10 +79,9 @@
 .card, .summary, .weekCard, .lifetime, .progression, .links, .empty {
   border: 1px solid var(--fx-edge);
   border-radius: var(--fx-radius-xl);
-  background: var(--fx-sheen), var(--fx-glass-fill);
+  background: var(--fx-raised);
   box-shadow: var(--fx-shadow), var(--fx-highlight);
 }
-.track { background: var(--fx-track); box-shadow: inset 0 1px 3px rgb(23 20 58 / 0.14); }
-.track i, .track span { background: var(--fx-mint-fill); }
+.track { background: var(--fx-inset-bg); box-shadow: inset 0 1px 3px rgb(23 20 58 / 0.14); }
+.track i, .track span { background: var(--fx-accent-fill); }
 @media (max-width: 560px) { .page { padding-inline: var(--fx-space-4); } }
-:global(html[data-quality="light"]) .page :is(.card, .summary, .weekCard, .lifetime, .progression, .links, .empty) {background: var(--fx-surface); }

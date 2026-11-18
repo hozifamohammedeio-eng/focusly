@@ -13,7 +13,6 @@
 }
 
 /* The decorative background layer no longer exists; the markup stays hidden until it is removed. */
-.blobs { display: none; }
 
 /* ---- navigation: one <nav>, two layouts ---- */
 .dock {
@@ -28,7 +27,7 @@
   inline-size: var(--fx-rail-width);
   padding: var(--fx-space-5) var(--fx-space-3);
   border-inline-end: 1px solid var(--fx-edge);
-  background: var(--fx-glass-fill);
+  background: var(--fx-raised);
   box-shadow: var(--fx-shadow), var(--fx-highlight);
 }
 .logo {
@@ -117,14 +116,14 @@
   padding-inline: 16px;
   border: 1px solid var(--fx-edge);
   border-radius: var(--fx-radius-pill);
-  background: var(--fx-glass-fill);
+  background: var(--fx-raised);
   box-shadow: var(--fx-shadow-sm), var(--fx-highlight);
   color: var(--fx-ink);
   font-weight: 650;
   font-size: var(--fx-text-body);
 }
 .chip svg { color: var(--fx-accent-text); }
-.chipCoral, .chipSun, .chipMint { background: var(--fx-glass-fill); }
+.chipCoral, .chipSun, .chipMint { background: var(--fx-raised); }
 .num { font-variant-numeric: tabular-nums; }
 .levelLabel { font-size: var(--fx-text-label); color: var(--fx-accent-text); font-weight: 700; opacity: 1; }
 
@@ -136,7 +135,7 @@
   padding: 0;
   border: 1px solid var(--fx-edge);
   border-radius: var(--fx-radius-pill);
-  background: var(--fx-glass-fill);
+  background: var(--fx-raised);
   box-shadow: var(--fx-shadow-sm), var(--fx-highlight);
   color: var(--fx-ink);
   cursor: pointer;
@@ -153,8 +152,8 @@
   block-size: 48px;
   border: 1px solid var(--fx-edge);
   border-radius: var(--fx-radius-pill);
-  background: var(--fx-mint-fill);
-  box-shadow: var(--fx-shadow-mint);
+  background: var(--fx-accent-fill);
+  box-shadow: var(--fx-shadow-accent);
   color: var(--fx-accent-ink);
   font-family: var(--fx-font-display);
   font-weight: 700;
@@ -177,7 +176,7 @@
   list-style: none;
   border: 1px solid var(--fx-edge);
   border-radius: var(--fx-radius-xl);
-  background: var(--fx-glass-fill);
+  background: var(--fx-raised);
   box-shadow: var(--fx-shadow), var(--fx-highlight);
 }
 .menuItem {

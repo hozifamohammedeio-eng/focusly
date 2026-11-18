@@ -62,28 +62,27 @@
 @media (max-width:600px) { .dialog { width:100%; max-width:none; max-height:100dvh; height:100dvh; border:0; border-radius:0; } .header { padding:18px 20px 14px; } .progress { padding-inline:20px; } .content { padding:18px 20px 24px; max-height:calc(100dvh - 145px); min-height:0; } .two, .three { grid-template-columns:1fr; } .timelineRow { grid-template-columns:1fr; gap:4px; } .footer { position:sticky; bottom:-24px; margin-inline:-20px; padding:12px 20px 24px; background:var(--surface); border-block-start:1px solid var(--border); } }
 @media (prefers-reduced-motion:reduce) { .launcher, .chip { transition:none; } }
 
-/* Liquid Glass (review pass): the Home launcher and the planner dialog use the shared tokens. Presentation only. */
+/* Tactile (review pass): the Home launcher and the planner dialog use the shared tokens. Presentation only. */
 .launcher {
   min-height: 76px;
   padding: 14px 20px;
   border: 1px solid var(--fx-edge);
   border-radius: var(--fx-radius-xl);
-  background: var(--fx-sheen), var(--fx-glass-fill);
+  background: var(--fx-raised);
   box-shadow: var(--fx-shadow), var(--fx-highlight);
   color: var(--fx-ink);
   transition: transform var(--fx-dur) var(--fx-ease), box-shadow var(--fx-dur) var(--fx-ease);
 }
-.launcher:hover { background: var(--fx-sheen), var(--fx-tint-mint); transform: translateY(-1px); }
-.launcher:focus-visible { outline: 3px solid var(--fx-link); outline-offset: 3px; }
+.launcher:hover { background: var(--fx-raised); transform: translateY(-1px); }
+.launcher:focus-visible { outline: 3px solid var(--fx-accent-text); outline-offset: 3px; }
 .launcher strong { font-family: var(--fx-font-display); font-size: 1rem; color: var(--fx-ink); }
 .launcher small { color: var(--fx-muted); }
 .sparkle { flex: 0 0 44px; height: 44px; border-radius: 16px; color: var(--fx-ink); background: rgb(var(--fx-decor) / 0.45); box-shadow: var(--fx-highlight); font-size: 1.15rem; }
 .arrow { color: var(--fx-ink); }
-.dialog { border: 1px solid var(--fx-edge); border-radius: var(--fx-radius-xl); background: var(--fx-sheen), var(--fx-surface); color: var(--fx-ink); box-shadow: var(--fx-shadow); }
+.dialog { border: 1px solid var(--fx-edge); border-radius: var(--fx-radius-xl); background: var(--fx-surface); color: var(--fx-ink); box-shadow: var(--fx-shadow); }
 .dialog::backdrop { background: rgb(23 20 58 / 0.45); }
-:global(html[data-quality="light"]) .launcher {background: var(--fx-surface); }
 @media (prefers-reduced-motion: reduce) { .launcher:hover { transform: none; } }
 :global(html[data-motion="reduce"]) .launcher { transition: none; }
 :global(html[data-motion="reduce"]) .launcher:hover { transform: none; }
-@media (max-width: 600px) { .footer { background: var(--fx-surface); border-block-start: 1px solid var(--fx-line);} .dialog { border-radius: 0; } }
-.eyebrow { color: var(--fx-link); }
+@media (max-width: 600px) { .footer { background: var(--fx-surface); border-block-start: 1px solid var(--fx-edge);} .dialog { border-radius: 0; } }
+.eyebrow { color: var(--fx-accent-text); }

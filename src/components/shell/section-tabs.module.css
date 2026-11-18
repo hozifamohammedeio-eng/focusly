@@ -8,7 +8,7 @@
   list-style: none;
   border: 1px solid var(--fx-edge);
   border-radius: var(--fx-radius-pill);
-  background: var(--fx-glass-fill);
+  background: var(--fx-raised);
   box-shadow: var(--fx-shadow-sm), var(--fx-highlight);
 }
 .tabs a {
