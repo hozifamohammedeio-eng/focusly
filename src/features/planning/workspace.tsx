@@ -23,6 +23,7 @@ import type { PlanningData } from "./data";
 import { mutate } from "./actions";
 import { ChallengeRewardToast } from "@/features/challenges/reward-toast";
 import { CityGrowthToast } from "@/features/city/growth-toast";
+import { AiPlannerLauncher } from "@/features/ai-planner/launcher";
 import type { CityGrowth } from "@/features/city/receipt";
 import type { ChallengeAward } from "@/features/challenges/receipt";
 import { AchievementRewardToast } from "@/features/progression/achievement-toast";
@@ -478,6 +479,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
           <Button onClick={() => plan()}>+ {t.newSession}</Button>
         ) : null}
       </div>
+      {view === "planner" && <div className="mb-6"><AiPlannerLauncher subjects={data.subjects} weekStart={currentWeek} zone={zone} /></div>}
       <ChallengeRewardToast awards={challengeAwards} onDismiss={dismissChallengeAwards} />
       <AchievementRewardToast awards={achievementAwards} onDismiss={dismissAchievementAwards} />
       <CityGrowthToast growth={cityGrowth} onDismiss={dismissCityGrowth} />

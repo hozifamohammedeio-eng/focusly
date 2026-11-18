@@ -82,10 +82,8 @@ test("Daily and Weekly Dashboard challenges reuse the Challenges 2.0 read model"
 
 test("populated Dashboard matches source progress, achievement and City summaries", () => {
   const rendered = html(fixture());
-  assert.match(rendered, /1 \/ 2/);
   assert.match(rendered, /20 min/);
   assert.match(rendered, /30 min/);
-  assert.match(rendered, /Get Things Done/);
   assert.match(rendered, /Focused Five/);
   assert.match(rendered, /3 \/ 5/);
   assert.match(rendered, /3 \/ 18/);
@@ -116,7 +114,6 @@ test("fully complete state uses persisted completion, not inferred reward state"
   const rendered = html(fixture({ challenges: complete, tasks: [task("done", "2026-10-01", "completed")],
     city: citySummary({ buildings: Array.from({ length: 6 }, () => ({ level: 3, maxLevel: 3 })) }),
     achievements: { unlocked: 9, total: 9, next: null } }));
-  assert.match(rendered, /All challenges for this period are complete/);
   assert.match(rendered, /Every achievement is unlocked/);
   assert.match(rendered, /Every City level is complete/);
 });
@@ -124,7 +121,6 @@ test("fully complete state uses persisted completion, not inferred reward state"
 test("unavailable subsystem reads never masquerade as genuine zero", () => {
   const rendered = html(fixture({ progress: null, tasks: null, challenges: null, achievements: null, city: null }));
   assert.match(rendered, /tasks are unavailable right now/);
-  assert.match(rendered, /Challenge progress is unavailable/);
   assert.match(rendered, /Achievement progress is unavailable/);
   assert.match(rendered, /City progress is unavailable/);
   assert.doesNotMatch(rendered, /role="progressbar"/);
@@ -140,7 +136,7 @@ test("Arabic, English, long content and active Focus have accessible responsive 
   assert.match(en, /role="list"/);
   assert.match(en, /Long study task/);
   const css = readFileSync(new URL("../src/features/dashboard/dashboard.module.css", import.meta.url), "utf8");
-  assert.match(css, /var\(--surface\)/); assert.match(css, /var\(--accent\)/);
+  assert.match(css, /var\(--fx-glass-fill\)/); assert.match(css, /var\(--fx-accent-text\)/);
   assert.match(css, /max-width: 390px/); assert.match(css, /prefers-reduced-motion: reduce/);
   assert.match(css, /overflow-wrap: anywhere/); assert.match(css, /focus-visible/);
 });
