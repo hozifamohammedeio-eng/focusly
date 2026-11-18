@@ -10,28 +10,10 @@ export type CompanionContext = { today: string; zone: string; now: string; goalM
 export type DayBlock = { taskId: string; title: string; startsAt: string; endsAt: string };
 export type DayPlan = { blocks: DayBlock[]; day: string; zone: string; requestId: string };
 export type ReminderProposal = { title: string; day: string; time: string; remindAt: string; zone: string; requestId: string };
-export type AiIntent = "chat" | "suggest_task" | "suggest_focus" | "create_reminder_proposal" | "open_task" | "open_planner";
-export type AiReply = { message: string; intent: AiIntent; taskId: string | null; reminder: { title: string; day: string; time: string } | null };
 
 export function validCompanionName(value: unknown): value is string {
   return typeof value === "string" && value.trim().length >= 1 && [...value.trim()].length <= 40 &&
     !/[\x00-\x1f\x7f]/u.test(value);
-}
-
-export function parseAiReply(value: unknown): AiReply | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const x = value as Record<string, unknown>;
-  if (typeof x.message !== "string" || !x.message.trim() || x.message.length > 700 ||
-    !["chat", "suggest_task", "suggest_focus", "create_reminder_proposal", "open_task", "open_planner"].includes(String(x.intent)) ||
-    !(x.taskId === null || typeof x.taskId === "string" && x.taskId.length <= 36) ||
-    !(x.reminder === null || typeof x.reminder === "object" && !Array.isArray(x.reminder))) return null;
-  const reminder = x.reminder as Record<string, unknown> | null;
-  if (x.intent === "create_reminder_proposal") {
-    if (!reminder || typeof reminder.title !== "string" || !reminder.title.trim() || reminder.title.length > 160 ||
-      typeof reminder.day !== "string" || !validDate(reminder.day) ||
-      typeof reminder.time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(reminder.time)) return null;
-  }
-  return x as AiReply;
 }
 
 export function reminderFromLocal(title: string, day: string, time: string, zone: string, now: number, requestId: string): ReminderProposal | null {

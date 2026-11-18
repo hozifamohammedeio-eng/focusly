@@ -5,8 +5,7 @@ import { UUID, dayInZone, toInstant, validText, validZone } from "@/features/pla
 import { companionCopy } from "./copy";
 import { companionStudent, ownedContext, ownedPreferences } from "./data";
 import { rankedTasks, makeDayPlan, reminderFromLocal, validCompanionName,
-  type AiReply, type CompanionPreference, type DayPlan, type Locale, type ReminderProposal } from "./model";
-import { companionProviderBusy, requestCompanionReply } from "./provider";
+  type CompanionPreference, type DayPlan, type Locale, type ReminderProposal } from "./model";
 
 type ErrorCode = "expired" | "invalid" | "unavailable" | "conflict" | "busy";
 type Result<T> = { ok: true; value: T } | { ok: false; error: ErrorCode };
@@ -111,33 +110,6 @@ export async function applyDayPlan(plan: DayPlan): Promise<Result<{ sessions: nu
     const value = result.data as Record<string, unknown>;
     return { ok: true, value: { sessions: Number(value.sessions) || 0, alreadySaved: value.alreadySaved === true } };
   } catch { return failed("unavailable"); }
-}
-
-export async function askCompanion(message: string, locale: Locale,
-  recent: { role: "student" | "companion"; text: string }[]): Promise<Result<{ reply: AiReply; proposal: ReminderProposal | null }>> {
-  if (!validLocale(locale) || typeof message !== "string" || !message.trim() || message.length > 500 ||
-    !Array.isArray(recent) || recent.length > 4 || recent.some(item =>
-      !item || !["student", "companion"].includes(item.role) || typeof item.text !== "string" || item.text.length > 500)) return failed("invalid");
-  try {
-    const preference = await ownedPreferences();
-    if (!preference || !preference.preference?.enabled) return failed("expired");
-    const context = await ownedContext();
-    if (!context) return failed("unavailable");
-    const reply = await requestCompanionReply(message.trim(), locale, context, recent);
-    if (!reply) {
-      return { ok: true, value: { reply: { message: companionCopy[locale].tryAgain, intent: "chat", taskId: null, reminder: null }, proposal: null } };
-    }
-    if (reply.taskId && !context.tasks.some(task => task.id === reply.taskId)) {
-      reply.intent = "chat"; reply.taskId = null;
-    }
-    const proposal = reply.intent === "create_reminder_proposal" && reply.reminder
-      ? reminderFromLocal(reply.reminder.title, reply.reminder.day, reply.reminder.time, context.zone, Date.now(), crypto.randomUUID()) : null;
-    if (reply.intent === "create_reminder_proposal" && !proposal) {
-      reply.intent = "chat"; reply.reminder = null;
-      reply.message = companionCopy[locale].tryAgain;
-    }
-    return { ok: true, value: { reply, proposal } };
-  } catch (error) { return failed(companionProviderBusy(error) ? "busy" : "unavailable"); }
 }
 
 export async function createStudyReminder(proposal: ReminderProposal): Promise<Result<{ id: string; alreadySaved: boolean }>> {

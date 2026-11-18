@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { companionCopy } from "../src/features/study-companion/copy.ts";
 import { automaticGreeting, shouldAutoOpen } from "../src/features/study-companion/greeting.ts";
-import { makeDayPlan, parseAiReply, reminderFromLocal, validCompanionName,
+import { makeDayPlan, reminderFromLocal, validCompanionName,
   type CompanionContext } from "../src/features/study-companion/model.ts";
 
 const context: CompanionContext = {
@@ -54,12 +54,6 @@ test("reminder proposal validates local time, DST gaps, and future boundary", ()
   const reminder = reminderFromLocal(" History ", "2026-10-05", "19:00", "Africa/Cairo", Date.parse(context.now), "id");
   assert.equal(reminder?.title, "History");
   assert.equal(reminder?.remindAt, "2026-10-05T16:00:00.000Z");
-});
-
-test("malformed AI output cannot become an action", () => {
-  assert.equal(parseAiReply({ message: "Done", intent: "write_sql", taskId: null, reminder: null }), null);
-  assert.equal(parseAiReply({ message: "Done", intent: "create_reminder_proposal", taskId: null, reminder: { title: "Test", day: "tomorrow", time: "7 PM" } }), null);
-  assert.equal(parseAiReply({ message: "Done", intent: "chat", taskId: null, reminder: null })?.intent, "chat");
 });
 
 test("panel requires explicit confirmation for proposed plans and agent writes; animation respects reduced motion", () => {
