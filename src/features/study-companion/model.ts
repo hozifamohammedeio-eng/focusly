@@ -3,7 +3,6 @@ import { compareStudyTasks } from "@/features/planning/task-context";
 import { latinDigits } from "@/lib/format/latin";
 
 export type Locale = "ar" | "en";
-export type Mood = "neutral" | "happy" | "thinking" | "reminder" | "celebrating";
 export type CompanionPreference = { companion_name: string; enabled: boolean; auto_greeting_enabled: boolean };
 export type CompanionTask = { id: string; title: string; subjectId: string | null; subjectName: string | null; day: string; priority: "low" | "medium" | "high"; estimatedMinutes: number | null; status?: "todo" | "in_progress"; dueAt?: string | null };
 export type CompanionBlock = { startsAt: string; endsAt: string; title: string };

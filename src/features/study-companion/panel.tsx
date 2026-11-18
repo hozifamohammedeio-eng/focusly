@@ -12,7 +12,8 @@ import { applyDayPlan, proposeDayPlan, saveCompanionName,
   suggestStudyNow, upcomingStudyReminders } from "./actions";
 import { CompanionAvatar } from "./avatar";
 import { companionCopy } from "./copy";
-import { validCompanionName, type DayPlan, type Mood } from "./model";
+import { validCompanionName, type DayPlan } from "./model";
+import type { CompanionState } from "./state";
 import type { AgentRef } from "./tools/resolve";
 import type { AgentCard, AgentChoice } from "./tools/execute";
 import type { AgentCall } from "./tools/registry";
@@ -29,7 +30,8 @@ const pageFromPath = (path: string): AgentPage => {
     "challenges", "achievements", "city"] as string[]).includes(part ?? "") ? part as AgentPage : part ? "other" : "home";
 };
 
-export default function CompanionPanel({ name, greeting, onClose, onNamed, selection, zone }: {
+export default function CompanionPanel({ name, greeting, onClose, onNamed, selection, zone, ambient = "happy" }: {
+  ambient?: CompanionState;
   name: string | null; greeting: string | null; onClose: () => void; onNamed: (name: string) => void;
   selection: { id: string; title: string; day: string } | null;
   zone: string;
@@ -56,7 +58,8 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
-  const mood: Mood = pending ? "thinking" : agentPending ? "reminder" : plan ? "happy" : displayName ? "neutral" : "celebrating";
+  // A companion request in flight always wins; otherwise the host-provided ambient face (focus, celebrate, sleepy, happy).
+  const state: CompanionState = pending ? "thinking" : ambient;
 
   useEffect(() => { (displayName ? inputRef.current : nameRef.current)?.focus(); }, [displayName]);
   useEffect(() => { endRef.current?.scrollIntoView({ block: "nearest" }); }, [messages]);
@@ -189,12 +192,13 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
 
   return <section className={styles.panel} role="region" aria-label={displayName ?? (locale === "ar" ? "رفيق المذاكرة" : "Study companion")}>
     <header className={styles.header}>
-      <span className={styles.avatarWrap}><CompanionAvatar mood={mood} size={42} /></span>
+      <span className={styles.avatarWrap}><CompanionAvatar state={state} size={40} /></span>
       <div className={styles.headerText}><strong dir="auto">{displayName ?? (locale === "ar" ? "رفيق المذاكرة" : "Study companion")}</strong>
         <span>{pending ? companionTone.working(locale) : locale === "ar" ? "معاك في يومك الدراسي" : "Here for your study day"}</span></div>
       <button type="button" className={styles.close} onClick={onClose} aria-label={t.close}>×</button>
     </header>
     <div className={styles.messages} role="log" aria-live="polite" aria-relevant="additions">
+      {!displayName && <div className={styles.hero}><CompanionAvatar state={state} size={96} /></div>}
       {messages.map((message, index) => <div key={index} className={`${styles.message} ${message.role === "student" ? styles.student : ""} ${index === 0 && !displayName ? styles.speech : ""}`} dir="auto">
         {message.text.length > 240 ? <><p>{message.text.slice(0, 180)}…</p><details><summary>{locale === "ar" ? "التفاصيل" : "Details"}</summary><p className="whitespace-pre-wrap">{message.text}</p></details></> : <p className="whitespace-pre-wrap">{message.text}</p>}
         {message.card && <div className={styles.actionCard} aria-label={message.card.title}>

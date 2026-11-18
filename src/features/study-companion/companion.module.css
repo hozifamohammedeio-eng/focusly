@@ -5,7 +5,10 @@
 .bubble:focus-visible, .close:focus-visible, .panel button:focus-visible, .panel input:focus-visible, .panel textarea:focus-visible, .panel summary:focus-visible { outline: 2px solid var(--fx-accent-text); outline-offset: 2px; }
 .panel { display: flex; flex-direction: column; width: min(420px, calc(100vw - 1.5rem)); max-height: min(690px, calc(100dvh - 5rem)); overflow: hidden; border: 1px solid var(--fx-edge); border-radius: 1.6rem; background: var(--fx-raised); box-shadow: var(--fx-shadow), var(--fx-highlight); animation: appear .3s cubic-bezier(.2,.7,.2,1) both; }
 .header { display: flex; align-items: center; gap: .7rem; min-height: 4.6rem; padding: .7rem .85rem; border-bottom: 1px solid var(--fx-edge); }
-.avatarWrap { flex: none; display: grid; place-items: center; width: 2.85rem; height: 2.85rem; border-radius: 999px; background: var(--fx-inset-bg); }
+.avatarWrap { flex: none; display: grid; place-items: center; width: 2.85rem; height: 2.85rem; }
+.hero { display: grid; place-items: center; padding-block: .25rem .5rem; }
+.notice { display: flex; align-items: flex-start; gap: .6rem; max-width: 24rem; margin-block-end: .5rem; padding: .75rem; border: 1px solid var(--fx-edge); border-radius: var(--fx-radius-lg); background: var(--fx-raised); box-shadow: var(--fx-shadow-sm), var(--fx-highlight); color: var(--fx-ink); font-size: .875rem; }
+.noticeAvatar { flex: none; display: grid; place-items: center; }
 .headerText { min-width: 0; display: grid; gap: .12rem; }
 .headerText strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .94rem; }
 .headerText span { color: var(--fx-muted); font-size: .72rem; }

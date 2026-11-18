@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { companionBootstrap, companionContext, dueStudyReminders } from "./actions";
 import { CompanionAvatar } from "./avatar";
+import { useAmbientCompanionState } from "./use-companion-state";
 import { companionCopy } from "./copy";
 import type { CompanionPreference } from "./model";
 import styles from "./companion.module.css";
@@ -29,6 +30,7 @@ export function CompanionHost({ zone, launcher = true }: { zone: string; launche
   const [selection, setSelection] = useState<{ id: string; title: string; day: string } | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const focusActive = useRef(true);
+  const { ambient, setFocusRunning } = useAmbientCompanionState();
 
   useEffect(() => {
     const onSelection = (event: Event) => {
@@ -64,6 +66,7 @@ export function CompanionHost({ zone, launcher = true }: { zone: string; launche
       if (!active || request !== generation) return;
       if (!context.ok) { focusActive.current = true; return; }
       focusActive.current = context.value.activeFocus ?? true;
+      setFocusRunning(context.value.activeFocus === true); // initial face; the Focus timer event keeps it exact afterwards
       // The companion never opens by itself: it stays a small collapsed button until the student opens it,
       // and nothing about a previous automatic opening is remembered.
     }
@@ -76,7 +79,7 @@ export function CompanionHost({ zone, launcher = true }: { zone: string; launche
     return () => { active = false; window.removeEventListener("focusly-companion-settings", reload);
       window.removeEventListener("focusly-context-refresh", reload); window.removeEventListener("focusly-focus-state", focus);
     };
-  }, [locale, preferences.proactive, preferences.motivation]);
+  }, [locale, preferences.proactive, preferences.motivation, setFocusRunning]);
 
   useEffect(() => {
     if (!boot?.preference?.enabled || !preferences.proactive) return;
@@ -105,16 +108,17 @@ export function CompanionHost({ zone, launcher = true }: { zone: string; launche
     window.requestAnimationFrame(() => trigger.current?.focus());
   };
   return <div className={styles.host}>
-    {notice.length > 0 && <div role="status" className="mb-2 max-w-sm rounded-2xl border bg-[var(--surface)] p-3 text-sm shadow-lg">
-      <ul className="grid gap-1">{notice.map((message, index) => <li key={index} dir="auto">{message}</li>)}</ul>
-      <button type="button" className="mt-2 underline" onClick={() => setNotice([])} aria-label={locale === "ar" ? "إغلاق التذكيرات" : "Dismiss reminders"}>×</button>
+    {notice.length > 0 && <div role="status" className={styles.notice}>
+      <span className={styles.noticeAvatar}><CompanionAvatar state="happy" size={40} /></span>
+      <div className="min-w-0"><ul className="grid gap-1">{notice.map((message, index) => <li key={index} dir="auto">{message}</li>)}</ul>
+      <button type="button" className="mt-2 underline" onClick={() => setNotice([])} aria-label={locale === "ar" ? "إغلاق التذكيرات" : "Dismiss reminders"}>×</button></div>
     </div>}
-    {open && <Suspense fallback={null}><CompanionPanel key={boot.owner} zone={zone} name={name} greeting={greeting} onClose={close} selection={selection}
+    {open && <Suspense fallback={null}><CompanionPanel key={boot.owner} zone={zone} name={name} greeting={greeting} onClose={close} selection={selection} ambient={ambient}
       onNamed={next => {
         setBoot({ ...boot, preference: { companion_name: next, enabled: true, auto_greeting_enabled: true } });
         setGreeting(null);
       }} /></Suspense>}
     {!open && launcher && <button ref={trigger} type="button" className={styles.bubble} aria-label={name ? `${companionCopy[locale].open}: ${name}` : companionCopy[locale].open}
-      onClick={() => { setGreeting(null); setOpen(true); }}><CompanionAvatar mood={notice.length ? "reminder" : "neutral"} size={43} /></button>}
+      onClick={() => { setGreeting(null); setOpen(true); }}><CompanionAvatar state={ambient} size={56} /></button>}
   </div>;
 }

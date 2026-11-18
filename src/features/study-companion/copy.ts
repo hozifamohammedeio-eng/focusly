@@ -12,6 +12,8 @@ export const companionCopy: Record<Locale, {
   reminderDue: (title: string) => string; notificationsAsk: string; notificationsEnable: string; notificationsLater: string;
   tryAgain: string; busy: string; invalidName: string; disabled: string; showWhenOpen: string; enabled: string;
   save: string; saved: string; confirm: string; cancel: string; loading: string;
+  /** Accessible name of the companion avatar when it stands alone (decorative uses are aria-hidden). */
+  avatarLabel: Record<"happy" | "focus" | "celebrate" | "sleepy" | "thinking", string>;
 }> = {
   en: {
     setup: "Hey 👋 I'm here to help you organize your studying. First... what would you like to call me?",
@@ -40,6 +42,7 @@ export const companionCopy: Record<Locale, {
     busy: "The AI service is busy. Try again shortly.", invalidName: "Choose a name up to 40 characters.",
     disabled: "Study companion is off. You can turn it back on in Settings.", showWhenOpen: "Show study companion when I open Focusly",
     enabled: "Enable study companion", save: "Save", saved: "Saved", confirm: "Confirm", cancel: "Cancel", loading: "Thinking…",
+    avatarLabel: { happy: "Study companion, happy", focus: "Study companion, focused", celebrate: "Study companion, celebrating", sleepy: "Study companion, sleepy", thinking: "Study companion, thinking" },
   },
   ar: {
     setup: "أهلًا 👋 أنا هنا عشان أساعدك في تنظيم مذاكرتك. بس الأول... تحب تسميني إيه؟",
@@ -68,5 +71,6 @@ export const companionCopy: Record<Locale, {
     busy: "خدمة الذكاء الاصطناعي مشغولة دلوقتي. جرّب كمان شوية.", invalidName: "اختار اسم لحد 40 حرف.",
     disabled: "رفيق المذاكرة متوقف. تقدر تفعّله من الإعدادات.", showWhenOpen: "إظهار رفيق المذاكرة عند فتح Focusly",
     enabled: "تفعيل رفيق المذاكرة", save: "حفظ", saved: "تم الحفظ", confirm: "تأكيد", cancel: "إلغاء", loading: "بفكر…",
+    avatarLabel: { happy: "رفيق المذاكرة، مبسوط", focus: "رفيق المذاكرة، مركّز", celebrate: "رفيق المذاكرة، بيحتفل", sleepy: "رفيق المذاكرة، نعسان", thinking: "رفيق المذاكرة، بيفكّر" },
   },
 };

@@ -1,0 +1,5 @@
+/* Idle bob for large companion instances (96px and up). Small ones (header, launcher, notices) stay still. */
+.bob { animation: companionBob 3.6s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes companionBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3%); } }
+@media (prefers-reduced-motion: reduce) { .bob { animation: none; } }
+:global(html[data-motion="reduce"]) .bob { animation: none; }

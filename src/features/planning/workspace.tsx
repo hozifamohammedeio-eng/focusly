@@ -1,5 +1,6 @@
 "use client";
 import { announceStudyChange } from "./live-context";
+import { COMPANION_TASK_COMPLETED_EVENT } from "@/features/study-companion/state";
 import { studyMessages } from "@/features/study-continuity/motivation";
 import { useExperience } from "@/features/study-continuity/experience-provider";
 import {
@@ -204,6 +205,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
         const r = await mutate(f);
         if (r.error) setError(t[r.error]);
         else {
+          if (task.status !== "completed") window.dispatchEvent(new Event(COMPANION_TASK_COMPLETED_EVENT)); // the companion celebrates
           if (task.status !== "completed" && experience.motivation !== "off") setMessage(studyMessages[locale].task_completed);
           if (r.challengeAwards?.length) setChallengeAwards(r.challengeAwards);
           if (r.achievementAwards?.length) setAchievementAwards(r.achievementAwards);
