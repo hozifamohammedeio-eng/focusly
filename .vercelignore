@@ -31,5 +31,7 @@ Thumbs.db
 
 # Local Supabase link data (points at a real project), CLI state and build cache
 supabase/.temp/
+# SQL reconciliation notes and hosted-only migrations are not part of the app and must not be uploaded with deploys
+supabase/reconciliation/
 tsconfig.tsbuildinfo
 .vercel/

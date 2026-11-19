@@ -58,7 +58,8 @@ test("history turns over the cap and other invalid input keep the existing gener
 });
 
 test("the Gemini call has a hard output cap (named constant), and nothing else about the call changed", () => {
-  assert.ok(COMPANION_MAX_OUTPUT_TOKENS >= 800 && COMPANION_MAX_OUTPUT_TOKENS <= 4000);
+  assert.equal(COMPANION_MAX_OUTPUT_TOKENS, 4096);
+  assert.match(read("../src/features/study-companion/limits.ts"), /INCLUDES THE MODEL'S THINKING TOKENS[\s\S]*NOT tested against the live model/);
   const provider = read("../src/features/study-companion/agent-provider.ts");
   assert.match(provider, /maxOutputTokens: COMPANION_MAX_OUTPUT_TOKENS/);
   assert.match(provider, /temperature: 0\.25/); assert.match(provider, /thinkingLevel: ThinkingLevel\.LOW/);
