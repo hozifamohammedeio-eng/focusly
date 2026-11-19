@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { UUID, dayInZone, localParts, toInstant } from "@/features/planning/logic";
 import { companionStudent } from "./data";
 import { companionProviderBusy } from "./provider";
+import { aiAvailability, AI_UNAVAILABLE_MESSAGE, isAiUnavailable } from "@/features/ai/switch";
 import { interpretAgentMessage } from "./agent-provider";
 import type { Locale } from "./model";
 import { executeTool } from "./tools/execute";
@@ -127,6 +128,9 @@ export async function agentMessage(message: string, locale: Locale, recent: Rece
     if (/^(what do i have tomorrow\??|ايه عندي بكرة[؟?]?|عندي ايه بكرة[؟?]?)$/iu.test(message.trim())) {
       return perform([{ tool: "read_day", args: { day: "tomorrow" } }], locale, memory, requestId, initial, session);
     }
+    // Everything above is deterministic (grammar shortcuts, the undo command, the tomorrow read). Only free text reaches the model,
+    // and only when the AI master switch is on and configured; otherwise no provider request is made.
+    if (aiAvailability() !== "ready") return { ok: false, text: AI_UNAVAILABLE_MESSAGE[locale], memory: session };
     const decision = await interpretAgentMessage(message.trim(), locale, snapshot, recent, context);
     if (!decision) return { ok: false, text: companionTone.understand(locale) };
     if (!decision.calls.length) return { ok: true,
@@ -150,6 +154,7 @@ export async function agentMessage(message: string, locale: Locale, recent: Rece
       pending: { calls: freezePlanDates(calls, snapshot.today), requestId }, memory: { ...session, lastCall: calls[0]!, lastIntent: calls[0]!.tool } };
     return perform(calls, locale, memory, requestId, initial, session);
   } catch (cause) {
+    if (isAiUnavailable(cause)) return { ok: false, text: AI_UNAVAILABLE_MESSAGE[locale] };
     return { ok: false, text: companionProviderBusy(cause) ? companionTone.busy(locale) : companionTone.understand(locale) };
   }
 }

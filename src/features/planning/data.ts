@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getStudent } from "@/features/auth/session";
 import { ownedRows, ownedTasks } from "./rows";
 import { dateAdd, dayInZone, monthStart, validDate, weekStart } from "./logic";
+import { aiAvailability } from "@/features/ai/switch";
 export const planningData = cache(async (view: "all" | "subjects" | "tasks" | "planner" | "calendar" | "focus" = "all", requestedDay?: string) => {
   const student = await getStudent();
   if (student.kind === "anonymous" || student.kind === "unconfigured")
@@ -33,6 +34,8 @@ export const planningData = cache(async (view: "all" | "subjects" | "tasks" | "p
     now,
     selectedDay,
     zone,
+    /** AI master switch, read on the server; the Planner page uses it to block the AI Weekly Planner entry point. */
+    aiAvailable: aiAvailability() === "ready",
   };
 });
 export type PlanningData = Awaited<ReturnType<typeof planningData>>;

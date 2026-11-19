@@ -6,16 +6,17 @@ import type { Subject } from "@/features/planning/logic";
 import styles from "./planner.module.css";
 
 const PlannerDialog = lazy(() => import("./planner-dialog"));
-export function AiPlannerLauncher({ subjects, weekStart, zone }: { subjects: Subject[] | null; weekStart: string; zone: string }) {
+/** `available` is computed on the server from the AI master switch (never a client-side env read). */
+export function AiPlannerLauncher({ subjects, weekStart, zone, available }: { subjects: Subject[] | null; weekStart: string; zone: string; available: boolean }) {
   const [open, setOpen] = useState(false);
   const { locale } = useLocale();
   const copy = aiPlannerCopy[locale];
   return <>
-    <button type="button" className={styles.launcher} onClick={() => setOpen(true)} aria-haspopup="dialog">
+    <button type="button" className={styles.launcher} onClick={() => available && setOpen(true)} aria-haspopup="dialog" aria-disabled={!available}>
       <span className={styles.sparkle} aria-hidden="true">✦</span>
-      <span><strong>{copy.cta}</strong><small>{copy.ctaHint}</small></span>
+      <span><strong>{copy.cta}</strong><small>{available ? copy.ctaHint : copy.ai_off}</small></span>
       <span className={styles.arrow} aria-hidden="true">{locale === "ar" ? "←" : "→"}</span>
     </button>
-    {open && <Suspense fallback={null}><PlannerDialog subjects={(subjects ?? []).filter(x => !x.archived_at)} weekStart={weekStart} zone={zone} onClose={() => setOpen(false)} /></Suspense>}
+    {available && open && <Suspense fallback={null}><PlannerDialog subjects={(subjects ?? []).filter(x => !x.archived_at)} weekStart={weekStart} zone={zone} onClose={() => setOpen(false)} /></Suspense>}
   </>;
 }

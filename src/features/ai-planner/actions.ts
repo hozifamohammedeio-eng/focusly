@@ -5,8 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { dateAdd, dayInZone, localParts, occurrences, toInstant, validZone, weekStart, type Block } from "@/features/planning/logic";
 import { hasWorkload, parsePlan, validateInput, validatePlan, type GeneratedPlan, type PlannerInput } from "./model";
 import { isProviderBusyError, requestPlan } from "./provider";
+import { aiAvailability, isAiUnavailable } from "@/features/ai/switch";
 
-type Result = { ok: true; plan: GeneratedPlan } | { ok: false; error: "invalid" | "unavailable" | "expired" | "conflict" | "provider" | "busy" };
+type Result = { ok: true; plan: GeneratedPlan } | { ok: false; error: "invalid" | "unavailable" | "expired" | "conflict" | "provider" | "busy" | "ai_off" };
 type SaveResult = { ok: true; tasks: number; sessions: number; alreadySaved: boolean } | { ok: false; error: "invalid" | "unavailable" | "expired" | "conflict" };
 
 function adjustmentItemsMatch(candidate: GeneratedPlan, current: GeneratedPlan) {
@@ -64,6 +65,8 @@ export async function generateAiPlan(input: PlannerInput, current?: GeneratedPla
     outcome = error;
     return { ok: false, error };
   };
+  // Master switch first: no database read and no provider request when AI is off or not configured.
+  if (aiAvailability() !== "ready") return fail("ai_off");
   try {
     const ctx = await context(input);
     contextComplete = elapsed();
@@ -103,6 +106,7 @@ export async function generateAiPlan(input: PlannerInput, current?: GeneratedPla
     }
     return fail("provider");
   } catch (error) {
+    if (isAiUnavailable(error)) return fail("ai_off");
     const busy = isProviderBusyError(error);
     console.error("ai_planner_generation_failed", { kind: busy ? "busy" : signal?.aborted ? "timeout" : "provider" });
     return fail(busy ? "busy" : "provider");

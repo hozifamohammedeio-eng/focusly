@@ -56,6 +56,7 @@
 .primary, .secondary { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:9px 16px; border-radius:12px; font-size:.84rem; font-weight:700; }
 .primary { background:var(--accent); color:var(--accent-contrast); }
 .secondary { border:1px solid var(--border); background:var(--surface); color:var(--foreground); }
+.launcher[aria-disabled="true"] { opacity: .65; cursor: not-allowed; }
 .primary:disabled, .secondary:disabled { opacity:.5; cursor:not-allowed; }
 .saved { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:28px; }
 .saved p { width:100%; }

@@ -481,7 +481,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
           <Button onClick={() => plan()}>+ {t.newSession}</Button>
         ) : null}
       </div>
-      {view === "planner" && <div className="mb-6"><AiPlannerLauncher subjects={data.subjects} weekStart={currentWeek} zone={zone} /></div>}
+      {view === "planner" && <div className="mb-6"><AiPlannerLauncher subjects={data.subjects} weekStart={currentWeek} zone={zone} available={data.aiAvailable === true} /></div>}
       <ChallengeRewardToast awards={challengeAwards} onDismiss={dismissChallengeAwards} />
       <AchievementRewardToast awards={achievementAwards} onDismiss={dismissAchievementAwards} />
       <CityGrowthToast growth={cityGrowth} onDismiss={dismissCityGrowth} />

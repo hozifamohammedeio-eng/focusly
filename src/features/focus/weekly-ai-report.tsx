@@ -772,8 +772,11 @@ function PdfMetric({
 
 export function WeeklyAiReport({
   locale,
+  aiEnabled,
 }: {
   locale: Locale;
+  /** AI master switch, computed on the server. When false, no request to the report function is ever made. */
+  aiEnabled: boolean;
 }) {
   const client = createClient();
 
@@ -796,7 +799,13 @@ export function WeeklyAiReport({
   ] = useState(false);
 
   const [error, setError] =
-    useState<string | null>(null);
+    useState<string | null>(
+      aiEnabled
+        ? null
+        : locale === "ar"
+          ? "مساعد الذكاء الاصطناعي مش متاح دلوقتي."
+          : "The AI assistant isn't available right now.",
+    );
 
   const [cached, setCached] =
     useState(false);
@@ -804,6 +813,10 @@ export function WeeklyAiReport({
   const ar = locale === "ar";
 
   async function generateReport() {
+    if (!aiEnabled) {
+      setError(ar ? "مساعد الذكاء الاصطناعي مش متاح دلوقتي." : "The AI assistant isn't available right now.");
+      return;
+    }
     setLoading(true);
     setError(null);
 
