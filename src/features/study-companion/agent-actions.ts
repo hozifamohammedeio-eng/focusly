@@ -5,6 +5,7 @@ import { UUID, dayInZone, localParts, toInstant } from "@/features/planning/logi
 import { companionStudent } from "./data";
 import { companionProviderBusy } from "./provider";
 import { aiAvailability, AI_UNAVAILABLE_MESSAGE, isAiUnavailable } from "@/features/ai/switch";
+import { COMPANION_MAX_HISTORY_CHARS, COMPANION_MAX_MESSAGE_CHARS } from "./limits";
 import { interpretAgentMessage } from "./agent-provider";
 import type { Locale } from "./model";
 import { executeTool } from "./tools/execute";
@@ -21,14 +22,14 @@ import { freezePlanDates, needsPlanReview } from "./tools/plan-review";
 type Recent = { role: "student" | "companion"; text: string };
 export type AgentOutcome = { ok: true; text: string; ref?: AgentRef; pending?: { calls: AgentCall[]; requestId: string };
   choice?: { call: AgentCall; requestId: string; options: AgentChoice[] }; memory?: AgentMemory;
-  card?: AgentCard; changed?: boolean; reminderCreated?: boolean; companionName?: string; companionSettingChanged?: boolean } |
+  card?: AgentCard; changed?: boolean; taskCompleted?: boolean; reminderCreated?: boolean; companionName?: string; companionSettingChanged?: boolean } |
   { ok: false; text: string; memory?: AgentMemory };
 const say = (locale: Locale, en: string, ar: string) => locale === "ar" ? ar : en;
 const fail = (locale: Locale, en: string, ar: string): AgentOutcome => ({ ok: false, text: say(locale, en, ar) });
 function validInput(message: string, locale: Locale, recent: Recent[], memory: AgentRef | null, requestId: string): boolean {
-  return (locale === "ar" || locale === "en") && typeof message === "string" && !!message.trim() && message.length <= 500 &&
+  return (locale === "ar" || locale === "en") && typeof message === "string" && !!message.trim() && message.length <= COMPANION_MAX_MESSAGE_CHARS &&
     UUID.test(requestId) && Array.isArray(recent) && recent.length <= 4 && recent.every(item => item &&
-      (item.role === "student" || item.role === "companion") && typeof item.text === "string" && item.text.length <= 500) &&
+      (item.role === "student" || item.role === "companion") && typeof item.text === "string" && item.text.length <= COMPANION_MAX_HISTORY_CHARS) &&
     (!memory || UUID.test(memory.id) && ["task", "subject", "block", "reminder"].includes(memory.kind) &&
       typeof memory.title === "string" && memory.title.length <= 200);
 }
@@ -74,6 +75,7 @@ async function perform(calls: AgentCall[], locale: Locale, memory: AgentRef | nu
   const messages: string[] = [];
   let ref: AgentRef | undefined;
   let card: AgentCard | undefined;
+  let taskCompleted = false;
   for (const [index, call] of calls.entries()) {
     const kind = call.tool.includes("task") ? "task" : call.tool.includes("subject") ? "subject"
       : call.tool.includes("block") ? "block" : call.tool.includes("reminder") ? "reminder" : null;
@@ -87,6 +89,7 @@ async function perform(calls: AgentCall[], locale: Locale, memory: AgentRef | nu
     }
     messages.push(result.message); ref = result.ref ?? ref; memory = result.ref ?? memory;
     card = result.card ?? card;
+    taskCompleted ||= result.taskCompleted === true;
     session = remember(session, call, result.ref, call.args.day ? resolveDay(call.args.day, snapshot.today) ?? undefined : undefined, result.undo);
     if (index < calls.length - 1) {
       try { snapshot = await loadAgentSnapshot(student); }
@@ -97,6 +100,7 @@ async function perform(calls: AgentCall[], locale: Locale, memory: AgentRef | nu
   if (calls.some(call => writeTools.has(call.tool))) revalidatePath("/app", "layout");
   return { ok: true, text: messages.join(" "), ...(ref ? { ref } : {}), ...(card ? { card } : {}), memory: session,
     changed: calls.some(call => writeTools.has(call.tool)),
+    ...(taskCompleted ? { taskCompleted: true } : {}),
     ...(calls.some(call => call.tool === "create_reminder") ? { reminderCreated: true } : {}),
     ...(calls.some(call => call.tool === "set_companion_enabled" || call.tool === "set_auto_greeting")
       ? { companionSettingChanged: true } : {}),
@@ -107,6 +111,9 @@ async function perform(calls: AgentCall[], locale: Locale, memory: AgentRef | nu
 /** Interpret one bounded turn; explicit simple commands may run without a modal. */
 export async function agentMessage(message: string, locale: Locale, recent: Recent[], memory: AgentRef | null,
   requestId: string, rawContext?: AgentContext): Promise<AgentOutcome> {
+  // Server-side size cap (the UI limit is only a convenience): a clear message instead of the generic "not clear" one.
+  if ((locale === "ar" || locale === "en") && typeof message === "string" && message.length > COMPANION_MAX_MESSAGE_CHARS)
+    return { ok: false, text: companionTone.tooLong(locale, COMPANION_MAX_MESSAGE_CHARS) };
   if (!validInput(message, locale, recent, memory, requestId))
     return fail(locale, "That request isn't clear yet.", "الطلب مش واضح كفاية.");
   try {

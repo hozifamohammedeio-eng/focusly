@@ -10,6 +10,9 @@ export const companionTone = {
     ? "مش ماسك قصدك قوي قولّهالي بطريقة أبسط؟" : "I didn't quite catch that. Can you say it another way?",
   busy: (locale: Locale) => locale === "ar"
     ? "الخدمة مشغولة دلوقتي. جرّب كمان شوية." : "The AI service is busy right now. Try again shortly.",
+  tooLong: (locale: Locale, max: number) => locale === "ar"
+    ? `الرسالة طويلة شوية. اكتبها في ${max} حرف أو أقل وجرّب تاني.`
+    : `That message is too long. Please keep it under ${max} characters and try again.`,
   working: (locale: Locale) => locale === "ar" ? "ثانية أظبطهالك…" : "One moment…",
   undoDone: (locale: Locale) => locale === "ar" ? "تمام، رجّعتها زي الأول" : "Done — it's back the way it was.",
   undoUnavailable: (locale: Locale) => locale === "ar"

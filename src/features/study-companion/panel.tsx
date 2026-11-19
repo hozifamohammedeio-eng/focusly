@@ -13,7 +13,7 @@ import { applyDayPlan, proposeDayPlan, saveCompanionName,
 import { CompanionAvatar } from "./avatar";
 import { companionCopy } from "./copy";
 import { validCompanionName, type DayPlan } from "./model";
-import type { CompanionState } from "./state";
+import { COMPANION_TASK_COMPLETED_EVENT, type CompanionState } from "./state";
 import type { AgentRef } from "./tools/resolve";
 import type { AgentCard, AgentChoice } from "./tools/execute";
 import type { AgentCall } from "./tools/registry";
@@ -149,6 +149,7 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
     if (result.companionName) { setDisplayName(result.companionName); onNamed(result.companionName); }
     if (result.reminderCreated && typeof Notification !== "undefined" && Notification.permission === "default") setOfferNotification(true);
     if (result.reminderCreated) void upcomingStudyReminders().then(next => { if (next.ok) setUpcoming(next.value); });
+    if (result.taskCompleted) window.dispatchEvent(new Event(COMPANION_TASK_COMPLETED_EVENT)); // same event the Tasks view sends: the avatar celebrates
     if (result.changed) { announceStudyChange(true); router.refresh(); }
   }
 

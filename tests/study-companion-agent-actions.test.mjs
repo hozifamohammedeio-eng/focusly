@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 
+process.env.GEMINI_API_KEY = "test-only-key"; process.env.FOCUSLY_AI_PLANNER_MODEL = "test-model";
 const moduleCode = {
   "@/features/study-continuity/preference-actions": `export const experiencePreferences=async()=>({response_length:"short"});`,
   "next/cache": `export const revalidatePath=()=>{};`,

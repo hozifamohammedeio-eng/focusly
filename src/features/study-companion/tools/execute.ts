@@ -20,7 +20,9 @@ import { taskDayPeriod } from "@/features/planning/task-context";
 export type AgentCard = { kind: "task" | "block" | "reminder"; title: string; detail: string };
 export type AgentChoice = { ref: AgentRef; label: string };
 export type ToolResult = { ok: boolean; message: string; ref?: AgentRef; ambiguous?: boolean;
-  choices?: AgentChoice[]; card?: AgentCard; undo?: AgentUndo };
+  choices?: AgentChoice[]; card?: AgentCard; undo?: AgentUndo;
+  /** True only when this call newly completed a task (never for "already complete" or putting a task back). */
+  taskCompleted?: boolean };
 const phrase = (locale: Locale, en: string, ar: string) => locale === "ar" ? ar : en;
 const error = (locale: Locale, en: string, ar: string): ToolResult => ({ ok: false, message: phrase(locale, en, ar) });
 const found = <T>(match: Match<T>, locale: Locale): match is { kind: "found"; value: T } => { void locale; return match.kind === "found"; };
@@ -220,8 +222,11 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
           if (completed && task.status === "completed" || !completed && task.status !== "completed")
             return okay(`That task is already ${completed ? "complete" : "open"}.`, `المهمة ${completed ? "مكتملة" : "لسه مفتوحة"} بالفعل.`, refFor("task", task));
           const result = await mutate(form({ entity: "tasks", action: "complete", id: task.id, completed: String(completed) }));
-            return confirmMutation(result, locale) ?? okay(completed ? `${task.title}: ${studyMessages.en.task_completed}` : `${task.title} is back on your list.`,
-              completed ? `«${task.title}»: ${studyMessages.ar.task_completed}` : `رجّعت «${task.title}» للمهام.`, refFor("task", task));
+          const failure = confirmMutation(result, locale);
+          if (failure) return failure;
+          return { ...okay(completed ? `${task.title}: ${studyMessages.en.task_completed}` : `${task.title} is back on your list.`,
+              completed ? `«${task.title}»: ${studyMessages.ar.task_completed}` : `رجّعت «${task.title}» للمهام.`, refFor("task", task)),
+            ...(completed ? { taskCompleted: true } : {}) };
         }
         const day = dayValue(a.day ?? task.day, snapshot, locale); if (isError(day)) return day;
         const time = a.time ? timeValue(a.time, locale) : task.dueAt ? localParts(task.dueAt, snapshot.zone).time : null;
