@@ -61,7 +61,7 @@ import { announceStudyChange } from "@/features/planning/live-context";
 import { ReflectionEditor, ResumeNote } from "@/features/study-continuity/reflections";
 import type { Reflection } from "@/features/study-continuity/model";
 import { studyMessageText, type StudyMessage } from "@/features/study-continuity/motivation";
-import { taskPeriod } from "@/features/planning/task-context";
+import { FocusTaskPicker } from "./task-picker";
 import { completionAlreadyShowsCityGrowth, isNewCompletion } from "./completion";
 
 import styles from "./timer.module.css";
@@ -1424,75 +1424,12 @@ export function FocusTimer({
                   </select>
                 </label>
 
-                <label
-                  className={
-                    styles.selectLabel
-                  }
-                >
-                  <span>
-                    {locale ===
-                    "ar"
-                      ? "المهمة المرتبطة"
-                      : "Linked task"}
-                  </span>
-
-                  <select
-                    className="field"
-                    value={
-                      task
-                    }
-                    onChange={(
-                      event,
-                    ) =>
-                      setTask(
-                        event
-                          .target
-                          .value,
-                      )
-                    }
-                  >
-                    <option value="">
-                      {t.noTask}
-                    </option>
-
-                    {availableTasks
-                      .filter(
-                        (
-                          item,
-                        ) =>
-                          !subject ||
-                          item.subject_id ===
-                            subject,
-                      )
-                      .map(
-                        (
-                          item,
-                        ) => (
-                          <option
-                            key={
-                              item.id
-                            }
-                            value={
-                              item.id
-                            }
-                          >
-                            {item.title} · {({ today: locale === "ar" ? "اليوم" : "Today", overdue: locale === "ar" ? "متأخرة" : "Overdue", upcoming: locale === "ar" ? "قادمة" : "Upcoming", completed: "" })[taskPeriod(item, progress.today, progress.zone)]}
-                          </option>
-                        ),
-                      )}
-                  </select>
-
-                  <small
-                    className={
-                      styles.fieldHint
-                    }
-                  >
-                    {locale ===
-                    "ar"
-                      ? "المهام غير المكتملة، مع توضيح اليوم والمتأخر والقادم. الجلسة لا تكمل المهمة تلقائيًا."
-                      : "Unfinished tasks labeled today, overdue or upcoming. A session does not complete the task automatically."}
-                  </small>
-                </label>
+                <FocusTaskPicker
+                  tasks={tasks} today={progress.today} zone={progress.zone} locale={locale}
+                  value={task} onChange={setTask} subject={subject}
+                  labels={{ linked: t.linkedTask, noTask: t.noTask, hint: t.taskHintToday, empty: t.noTasksToday }}
+                  labelClassName={styles.selectLabel} hintClassName={styles.fieldHint}
+                />
 
                 <Button
                   type="submit"
