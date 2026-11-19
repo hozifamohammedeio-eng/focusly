@@ -1,7 +1,7 @@
 import "server-only";
 import { dateAdd, dayInZone, occurrences, toInstant, validZone, weekday, type Block } from "@/features/planning/logic";
 import { companionStudent } from "../data";
-import { ownedRows } from "@/features/planning/rows";
+import { snapshotTasks } from "./task-window";
 
 export type Student = NonNullable<Awaited<ReturnType<typeof companionStudent>>>;
 export type AgentTask = { id: string; title: string; day: string; subjectId: string | null; priority: "low" | "medium" | "high";
@@ -26,7 +26,7 @@ export async function loadAgentSnapshot(student: Student): Promise<AgentSnapshot
   const today = dayInZone(now, zone);
   const from = dateAdd(today, -7), to = dateAdd(today, 14);
   const [tasks, subjects, oneOff, recurring, schedule, reminders] = await Promise.all([
-    ownedRows("tasks"),
+    snapshotTasks(student.client, owner, today),
     student.client.from("subjects").select("id,name,color,archived_at").eq("user_id", owner).limit(100),
     student.client.from("study_blocks").select("*").eq("user_id", owner).eq("repeat_weekly", false)
       .gte("ends_at", `${from}T00:00:00Z`).lte("starts_at", `${dateAdd(to, 2)}T00:00:00Z`).limit(150),

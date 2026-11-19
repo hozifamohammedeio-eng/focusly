@@ -3,7 +3,7 @@ import { getStudent } from "@/features/auth/session";
 import { dateAdd, dayInZone, occurrences, toInstant, validZone } from "@/features/planning/logic";
 import type { Progress } from "@/features/focus/logic";
 import type { CompanionContext, CompanionPreference, CompanionTask } from "./model";
-import { ownedRows } from "@/features/planning/rows";
+import { openTasksThrough } from "./tools/task-window";
 
 export async function companionStudent() {
   const student = await getStudent();
@@ -31,7 +31,7 @@ export async function ownedContext(): Promise<CompanionContext | null> {
   const tomorrow = dateAdd(today, 1);
   const start = toInstant(today, "00:00", zone) ?? new Date(Date.parse(now) - 86400000).toISOString();
   const [tasks, subjects, oneOff, repeat, schedule, progress, activeFocus] = await Promise.all([
-    ownedRows("tasks"),
+    openTasksThrough(student.client, owner, tomorrow),
     student.client.from("subjects").select("id,name").eq("user_id", owner).is("archived_at", null).limit(80),
     student.client.from("study_blocks").select("*").eq("user_id", owner).eq("repeat_weekly", false)
       .gte("ends_at", start).lte("starts_at", new Date(Date.parse(now) + 2 * 86400000).toISOString()).limit(100),
