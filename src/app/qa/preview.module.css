@@ -32,3 +32,6 @@
  .controls { min-width: 0; }
  .controls > button, .mobileNavigation > button { white-space: normal; text-align: center; }
 }
+
+.pickerDemo { display: grid; gap: 1.25rem; }
+.pickerDemo label { display: grid; gap: 0.4rem; }

@@ -7,18 +7,19 @@ type Props = {
   /** Subject filter of the form; a task that must stay visible is shown regardless. */
   subject?: string; keepIds?: readonly (string | null | undefined)[];
   labels: { linked: string; noTask: string; hint: string; empty: string };
+  /** Shows the options as an always-open list (QA preview only), so a screenshot can show them. */ listSize?: number | undefined;
   labelClassName?: string | undefined; hintClassName?: string | undefined; disabled?: boolean | undefined;
 };
 
 /** The "Linked task" control of a Focus session: today's open tasks plus "No task". Shared by the timer and the /qa preview. */
-export function FocusTaskPicker({ tasks, today, zone, value, onChange, subject, keepIds = [], labels, labelClassName, hintClassName, disabled }: Props) {
+export function FocusTaskPicker({ tasks, today, zone, value, onChange, subject, keepIds = [], labels, listSize, labelClassName, hintClassName, disabled }: Props) {
   const keep = [value, ...keepIds];
   const choices = focusTaskChoices(tasks, today, zone, keep).filter(task => !subject || task.subject_id === subject || keep.includes(task.id));
   const hasToday = choices.some(task => task.task_date === today && task.status !== "completed");
   return (
     <label className={labelClassName}>
       <span>{labels.linked}</span>
-      <select className="field" value={value} disabled={disabled} onChange={event => onChange(event.target.value)}>
+      <select className="field" value={value} disabled={disabled} {...(listSize ? { size: listSize } : {})} onChange={event => onChange(event.target.value)}>
         <option value="">{labels.noTask}</option>
         {choices.map(task => <option key={task.id} value={task.id}>{task.title}</option>)}
       </select>
