@@ -112,3 +112,16 @@ study-schedule-context.txt
 .env*
 !.env.example
 _backups/
+
+
+# =========================
+# Phase 0: local-only data and credentials
+# =========================
+# Hosted-only SQL kept for reference; never commit or deploy it
+supabase/reconciliation/hosted-only/
+# Supabase CLI link data (points at a real project)
+supabase/.temp/
+# Any local backup or secrets folder, wherever it is created
+backups/
+_secrets/
+*.secret.env
