@@ -31,6 +31,10 @@ npm run backup:prod                                  # real backup into D:\Focus
 npm run backup:verify -- D:\Focusly\_backups\prod-2026-11-18   # re-hash a backup against its manifest.json
 ```
 
+Scheduled run (Windows Task Scheduler, registered only after approval): every **Sunday and Wednesday at 20:00**,
+only while the laptop is on and you are logged in; a missed run starts as soon as possible afterwards.
+Files: `D:\Focusly\_tasks\run-backup.cmd` and `D:\Focusly\_tasks\register-backup-task.ps1`.
+
 ## What a run does
 
 1. Lists the tables from the Data API, with their primary keys.
@@ -40,7 +44,7 @@ npm run backup:verify -- D:\Focusly\_backups\prod-2026-11-18   # re-hash a backu
    name when everything matches. If anything fails, the partial folder is removed and **nothing old is deleted**.
 5. If `SECOND_COPY_DIR` is set, copies the backup there and verifies the copy. If not, it prints a warning that the
    backup exists in one place only.
-6. Retention: keeps the newest 8 backups. It only ever deletes folders named `prod-YYYY-MM-DD` (or
+6. Retention: keeps the newest 14 backups (two runs a week, so about 7 weeks of history). It only ever deletes folders named `prod-YYYY-MM-DD` (or
    `prod-YYYY-MM-DD-HHMM`) that contain a `manifest.json`, directly inside `D:\Focusly\_backups`. Other folders there
    (for example the pre-restructure copies) are never touched. The second copy is never pruned.
 
@@ -56,7 +60,7 @@ fails safely; run it again at a quiet time.
 | `SUPABASE_BACKUP_KEY` | none | the secret key (`sb_secret_...`) |
 | `SECOND_COPY_DIR` | empty | second location, e.g. an external drive or a cloud-synced folder |
 | `BACKUP_ROOT` | `D:/Focusly/_backups` | must be on drive D: |
-| `BACKUP_KEEP` | `8` | how many backups to keep |
+| `BACKUP_KEEP` | `14` | how many backups to keep |
 | `EXPECTED_PROJECT_REF` | `lxlpnynpatnsfvvvxwwx` | safety check: refuses any other project |
 
 To restore, see [RESTORE.md](RESTORE.md).

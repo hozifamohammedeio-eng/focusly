@@ -14,7 +14,7 @@ test("config: accepts the production ref with a secret key on D:", () => {
   const r = checkConfig(good);
   assert.equal(r.ok, true, r.errors.join("; "));
   assert.equal(r.config.ref, "lxlpnynpatnsfvvvxwwx");
-  assert.equal(r.config.keep, 8);
+  assert.equal(r.config.keep, 14, "default: keep the newest 14 (two runs a week, about 7 weeks)");
 });
 
 test("config: rejects the wrong project, a publishable key, a non-D: path, http, and never echoes the key", () => {

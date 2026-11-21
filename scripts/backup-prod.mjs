@@ -23,7 +23,7 @@ export const DEFAULTS = {
   envFile: "D:/Focusly/_secrets/backup.env",
   backupRoot: "D:/Focusly/_backups",
   expectedRef: "lxlpnynpatnsfvvvxwwx",
-  keep: 8,
+  keep: 14, // twice a week (Sunday and Wednesday) = about 7 weeks of history
   pageSize: 1000,
 };
 export const BACKUP_DIR = /^prod-\d{4}-\d{2}-\d{2}(-\d{4})?$/;
