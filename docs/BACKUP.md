@@ -42,7 +42,8 @@ Files: `D:\Focusly\_tasks\run-backup.cmd` and `D:\Focusly\_tasks\register-backup
 3. Writes `<table>.json` per table and `manifest.json` (counts, sizes, sha256 per file).
 4. Re-reads every file and checks it against the manifest. The folder is only renamed from `.partial` to its final
    name when everything matches. If anything fails, the partial folder is removed and **nothing old is deleted**.
-5. If `SECOND_COPY_DIR` is set, copies the backup there and verifies the copy. If not, it prints a warning that the
+5. If `SECOND_COPY_DIR` is set, copies the backup there and verifies the copy (an unplugged drive only prints a
+   warning; the main backup still counts). If it is not set, it prints a warning that the
    backup exists in one place only.
 6. Retention: keeps the newest 14 backups (two runs a week, so about 7 weeks of history). It only ever deletes folders named `prod-YYYY-MM-DD` (or
    `prod-YYYY-MM-DD-HHMM`) that contain a `manifest.json`, directly inside `D:\Focusly\_backups`. Other folders there

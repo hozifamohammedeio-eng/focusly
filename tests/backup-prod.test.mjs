@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { checkConfig, parseEnvFile, retentionPlan, tablesFromOpenApi, totalFromContentRange, verifyFolder, sha256 } from "../scripts/backup-prod.mjs";
+import { checkConfig, copyToSecondLocation, parseEnvFile, retentionPlan, tablesFromOpenApi, totalFromContentRange, verifyFolder, sha256 } from "../scripts/backup-prod.mjs";
 
 const good = { SUPABASE_URL: "https://lxlpnynpatnsfvvvxwwx.supabase.co", SUPABASE_BACKUP_KEY: "sb_secret_FAKE_FOR_TESTS_ONLY", BACKUP_ROOT: "D:/Focusly/_backups" };
 
@@ -83,6 +83,25 @@ test("verify passes on an intact folder and catches a changed byte, a missing fi
     fs.rmSync(path.join(dir, "t.json"));
     assert.match(verifyFolder(dir).problems.join(), /missing/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("second copy: verified when the place exists; a missing drive is only a warning, never a crash", () => {
+  const base = path.join("D:/Focusly/_tmp", "backup-second-copy-test");
+  fs.rmSync(base, { recursive: true, force: true });
+  const source = path.join(base, "prod-2026-01-01"); fs.mkdirSync(source, { recursive: true });
+  try {
+    const buf = Buffer.from("[]");
+    fs.writeFileSync(path.join(source, "t.json"), buf);
+    fs.writeFileSync(path.join(source, "manifest.json"), JSON.stringify({ tables: [{ table: "t", file: "t.json", rows_exported: 0, bytes: 2, sha256: sha256(buf), status: "ok" }] }));
+    const good = copyToSecondLocation(source, path.join(base, "usb"), "prod-2026-01-01");
+    assert.equal(good.ok, true, good.message);
+    const letter = "QRSTUVWXYZ".split("").find((l) => !fs.existsSync(l + ":/"));
+    assert.ok(letter, "an unused drive letter is needed for this case");
+    const missing = copyToSecondLocation(source, letter + ":/FocuslyBackups", "prod-2026-01-01");
+    assert.equal(missing.ok, false);
+    assert.match(missing.message, /^WARNING: second copy NOT made.*main backup is saved/);
+    assert.ok(fs.existsSync(path.join(source, "manifest.json")), "the main backup is untouched");
+  } finally { fs.rmSync(base, { recursive: true, force: true }); }
 });
 
 test("the script only ever sends GET or HEAD", () => {

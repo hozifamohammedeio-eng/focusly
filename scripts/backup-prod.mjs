@@ -124,6 +124,23 @@ export function verifyFolder(dir) {
   return { ok: problems.length === 0, problems, checked, rows, tables: manifest.tables?.length ?? 0 };
 }
 
+/**
+ * Copies a verified backup to a second place and re-verifies the copy. NEVER throws: a missing USB drive or a full disk
+ * must not turn a good backup into a "failed" one or stop retention. Returns { ok, message }.
+ */
+export function copyToSecondLocation(sourceDir, secondDir, name) {
+  const target = path.join(secondDir, name);
+  try {
+    fs.mkdirSync(secondDir, { recursive: true });
+    fs.cpSync(sourceDir, target, { recursive: true });
+    const copy = verifyFolder(target);
+    return copy.ok ? { ok: true, message: `Second copy verified: ${target}` }
+      : { ok: false, message: `WARNING: second copy did NOT verify: ${copy.problems.join("; ")}` };
+  } catch (error) {
+    return { ok: false, message: `WARNING: second copy NOT made to ${secondDir} (${error.code ?? error.message}). Is the drive plugged in? The main backup is saved.` };
+  }
+}
+
 // ---------- network (GET/HEAD only) ----------
 
 function headersFor(key, extra = {}) {
@@ -234,13 +251,7 @@ async function runBackup() {
       } catch { /* old manifest unreadable: verify mode reports it */ }
     }
     // Second copy, then retention (only inside BACKUP_ROOT, only after the new backup verified).
-    if (config.secondCopy) {
-      const target = path.join(config.secondCopy, name);
-      fs.mkdirSync(config.secondCopy, { recursive: true });
-      fs.cpSync(finalDir, target, { recursive: true });
-      const copy = verifyFolder(target);
-      log(copy.ok ? `Second copy verified: ${target}` : `WARNING: second copy did NOT verify: ${copy.problems.join("; ")}`);
-    }
+    if (config.secondCopy) log(copyToSecondLocation(finalDir, config.secondCopy, name).message);
     warnSecondCopy(config);
     const plan = retentionPlan(listEntries(config.backupRoot), config.keep, name);
     for (const old of plan.remove) {
