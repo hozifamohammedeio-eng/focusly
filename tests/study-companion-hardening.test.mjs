@@ -13,6 +13,7 @@ const stubs = {
   "./agent-provider": `export async function interpretAgentMessage(){globalThis.__interpreted=(globalThis.__interpreted??0)+1; return globalThis.__decision;}`,
   "./tools/snapshot": `export async function loadAgentSnapshot(){return {today:"2026-10-04",now:"2026-10-04T10:00:00Z",zone:"Africa/Cairo",goal:120,tasks:[],subjects:[],blocks:[],schedule:[],reminders:[]}}
     export function dayEvents(){return {tasks:[],blocks:[],lessons:[]}}`,
+  "./tools/preflight": `export const preflight=calls=>({ok:true,calls});`,
   "./tools/execute": `export async function executeTool(call){ globalThis.__executed=(globalThis.__executed??[]).concat(call.tool);
     return {ok:true,message:"Done: "+call.tool, ...(call.tool==="complete_task"&&globalThis.__newlyCompleted?{taskCompleted:true}:{})}; }`,
 };

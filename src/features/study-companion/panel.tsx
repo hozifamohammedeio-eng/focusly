@@ -12,7 +12,7 @@ import { agentMessage, chooseAgentCandidate, confirmAgentCalls, type AgentOutcom
 import { applyDayPlan, proposeDayPlan, saveCompanionName,
   suggestStudyNow, upcomingStudyReminders } from "./actions";
 import { CompanionAvatar } from "./avatar";
-import { companionCopy } from "./copy";
+import { changeLabels, companionCopy } from "./copy";
 import { validCompanionName, type DayPlan } from "./model";
 import { COMPANION_TASK_COMPLETED_EVENT, type CompanionState } from "./state";
 import type { AgentRef } from "./tools/resolve";
@@ -226,7 +226,7 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
           onChange={event => setAvailable(Number(event.target.value))} className="field mt-1 w-28" /></label>
         <Button type="button" onClick={generateDayPlan} disabled={pending || available < 25 || available > 240}>{t.planDay}</Button>
       </div>}
-      {plan && <div className="grid gap-2 border-t border-[var(--border)] px-4 py-3 text-sm">
+      {plan && <div className="grid min-h-0 gap-2 overflow-y-auto border-t border-[var(--border)] px-4 py-3 text-sm">
         {plan.blocks.map(block => <p key={block.startsAt}>
           <time dateTime={block.startsAt}>{new Intl.DateTimeFormat(latinDigits(locale) === "ar" ? "ar-EG-u-nu-latn" : "en-US", { hour: "numeric", minute: "2-digit", timeZone: plan.zone }).format(new Date(block.startsAt))}</time>
           {" · "}<span dir="auto">{block.title}</span>
@@ -238,11 +238,13 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
         <strong dir="auto">{agentPending.calls[0]?.args.title ?? agentPending.calls[0]?.args.query ??
           (locale === "ar" ? "مراجعة التغيير" : "Review this change")}</strong>
         <ul className="grid gap-2">{agentPending.calls.map((call, index) => <li key={index}>
+          {changeLabels[call.tool] && <span className={styles.changeKind}>{changeLabels[call.tool]![locale === "ar" ? 1 : 0]}: </span>}
           <span dir="auto">{call.args.title ?? (call.args.query === "it" ? memory?.title : call.args.query) ?? (locale === "ar" ? "التغيير المقترح" : "Proposed change")}</span>
+          {call.args.subject && call.args.subject !== "it" && <> · <bdi>{call.args.subject}</bdi></>}
           {call.args.day && <> · <bdi>{call.args.day}</bdi></>}{call.args.time && <> · <bdi>{call.args.time}</bdi></>}
           {call.args.duration && <> · <bdi>{call.args.duration}</bdi> {locale === "ar" ? "دقيقة" : "minutes"}</>}
         </li>)}</ul>
-        <div><Button type="button" onClick={confirmAgent} disabled={pending}>{t.confirm}</Button>
+        <div className={styles.choiceActions}><Button type="button" onClick={confirmAgent} disabled={pending}>{t.confirm}</Button>
           <Button type="button" variant="ghost" onClick={() => setAgentPending(undefined)}>{t.cancel}</Button></div>
       </div>}
       {agentChoice && <div className={styles.choiceCard} role="group" aria-label={companionTone.clarify(locale)}>
@@ -260,7 +262,7 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
         <summary>{locale === "ar" ? "التذكيرات القادمة" : "Upcoming reminders"}</summary>
         <ul className="mt-2 grid gap-1">{upcoming.map(item => <li key={item.id} dir="auto">{item.title} · {new Intl.DateTimeFormat(latinDigits(locale) === "ar" ? "ar-EG-u-nu-latn" : "en-US", { dateStyle: "short", timeStyle: "short", timeZone: zone }).format(new Date(item.remindAt))}</li>)}</ul>
       </details>}
-      <div className={styles.quick}>
+      {!agentPending && !agentChoice && !plan && <div className={styles.quick}>
         <button type="button" disabled={pending} onClick={() => { setMemory(null); setSessionMemory({}); setAgentPending(undefined); setAgentChoice(undefined); setMessages([{ role: "companion", text: locale === "ar" ? "مسحت سياق المحادثة المؤقت. المهام الحالية بنجيبها من التطبيق." : "Temporary conversation context cleared. Current tasks come from the app." }]); }}>
           {locale === "ar" ? "مسح سياق المحادثة" : "Clear conversation context"}</button>
         <button type="button" onClick={quickStudy} disabled={pending}>{t.studyNow}</button>
@@ -269,7 +271,7 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
           : locale === "ar" ? "إيه اللي عندي بكرة؟" : "What do I have tomorrow?")} disabled={pending}>
           {page === "tasks" ? locale === "ar" ? "مهام النهاردة" : "Today's tasks" : locale === "ar" ? "بكرة" : "Tomorrow"}</button>
         <button type="button" onClick={() => { say(t.reminderPrompt); inputRef.current?.focus(); }} disabled={pending}>{t.remind}</button>
-      </div>
+      </div>}
       <p className={styles.aiNotice}>{AI_NOTICE[locale]}</p>
       <form className={styles.inputRow} onSubmit={send}>
         <label className="sr-only" htmlFor="companion-message">{t.placeholder}</label>

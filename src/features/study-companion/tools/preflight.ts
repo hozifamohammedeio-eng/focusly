@@ -1,0 +1,125 @@
+import "server-only";
+import { dayInZone, localParts, validSubject } from "@/features/planning/logic";
+import { reminderFromLocal, type Locale } from "../model";
+import { companionTone } from "../tone";
+import { missing, missingSubject, type AgentChoice } from "./execute";
+import type { AgentMemory } from "./memory";
+import { resolveDay, resolveTime, type AgentCall } from "./registry";
+import { blockMatch, refFor, reminderMatch, subjectMatch, taskMatch, type AgentRef, type Match } from "./resolve";
+import type { AgentSnapshot } from "./snapshot";
+
+export type Preflight =
+  | { ok: true; calls: AgentCall[]; message?: string }
+  | { ok: false; message: string; call?: AgentCall; choices?: AgentChoice[] };
+
+type Checked = { calls: AgentCall[]; message?: string } | { fail: string; choices?: AgentChoice[]; call?: AgentCall };
+const say = (locale: Locale, en: string, ar: string) => locale === "ar" ? ar : en;
+
+/**
+ * Runs before a confirmation card, with no writes: the same lookups the executor will make, and the details it requires.
+ * Targets are rewritten to their exact names, so the confirmed action finds the row that was proposed.
+ */
+export function preflight(calls: AgentCall[], snapshot: AgentSnapshot, locale: Locale, memory: AgentRef | null,
+  session: AgentMemory): Preflight {
+  const ready: AgentCall[] = [];
+  let message: string | undefined;
+  for (const call of calls) {
+    const kind = (["task", "subject", "block", "reminder"] as const).find(name => call.tool.includes(name));
+    const reference = (kind ? session.refs?.[kind] : undefined) ?? memory;
+    const result = check(call, snapshot, locale, reference, calls.length);
+    if ("fail" in result) return { ok: false, message: result.fail,
+      ...(result.choices ? { choices: result.choices, call: result.call ?? call } : {}) };
+    ready.push(...result.calls);
+    message = result.message ?? message;
+  }
+  return { ok: true, calls: ready, ...(message ? { message } : {}) };
+}
+
+function check(call: AgentCall, snapshot: AgentSnapshot, locale: Locale, memory: AgentRef | null, total: number): Checked {
+  const a = call.args;
+  const fail = (en: string, ar: string): Checked => ({ fail: say(locale, en, ar) });
+  const lost = <T extends { id: string; title?: string; name?: string }>(match: Match<T>, kind: AgentRef["kind"]): Checked => {
+    const result = missing(match, locale, kind, snapshot.zone);
+    return { fail: result.message, ...(result.choices ? { choices: result.choices } : {}) };
+  };
+  const day = a.day ? resolveDay(a.day, snapshot.today) : null;
+  const time = a.time ? resolveTime(a.time) : null;
+  if (a.day && !day) return fail("I need a clear day for that.", "محتاج أعرف اليوم بالضبط.");
+  if (a.time && !time) return fail("What time should I use?", "تحب الساعة كام؟");
+  /** Use the exact name only when it leads back to the same row; otherwise keep what was asked. */
+  const pin = <T extends { id: string }>(found: T, name: string, again: Match<T>) =>
+    again.kind === "found" && again.value.id === found.id ? { query: name } : {};
+
+  /** A named subject must exist. When it does not, the card can add it together with the one change that needs it. */
+  const withSubject = (wanted: string): Checked => {
+    const match = subjectMatch(snapshot, wanted, memory);
+    if (match.kind === "found") return { calls: [{ tool: call.tool, args: { ...a, subject: match.value.name } }] };
+    if (match.kind === "ambiguous") return lost(match, "subject");
+    const name = wanted.trim();
+    // At most two changes per card, so a new subject can only accompany a single session or task.
+    if (total !== 1 || !validSubject(name, "#ee9627")) return { fail: missingSubject(locale, name) };
+    return { calls: [{ tool: "create_subject", args: { title: name } },
+      { tool: call.tool, args: { ...a, subject: name, title: a.title ?? name } }],
+      message: say(locale, `You don't have a subject called "${name}". Add it and the ${call.tool === "create_block" ? "session" : "task"}?`,
+        `مفيش عندك مادة اسمها «${name}». ${companionTone.confirm(locale, 2)}`) };
+  };
+
+  switch (call.tool) {
+    case "update_task": case "complete_task": case "delete_task": {
+      const match = taskMatch(snapshot, a.query, call.tool === "update_task" ? a.fromDay : a.fromDay ?? a.day, memory);
+      if (match.kind !== "found") return lost(match, "task");
+      const task = match.value, key = call.tool === "update_task" ? "fromDay" : "day";
+      if (a.subject && subjectMatch(snapshot, a.subject, memory).kind !== "found")
+        return { fail: missingSubject(locale, a.subject) };
+      return { calls: [{ tool: call.tool, args: { ...a, [key]: task.day,
+        ...pin(task, task.title, taskMatch(snapshot, task.title, task.day, null)) } }] };
+    }
+    case "move_block": case "delete_block": {
+      const from = call.tool === "move_block" ? a.fromDay : a.fromDay ?? a.day;
+      const match = blockMatch(snapshot, a.query, from, a.fromTime, memory);
+      if (match.kind !== "found") return lost(match, "block");
+      const block = match.value;
+      const on = (from ? resolveDay(from, snapshot.today) : null) ?? dayInZone(block.starts_at, snapshot.zone);
+      const at = a.fromTime ?? localParts(block.starts_at, snapshot.zone).time;
+      return { calls: [{ tool: call.tool, args: { ...a, fromTime: at,
+        ...(call.tool === "move_block" ? { fromDay: on } : { day: on }),
+        ...pin(block, block.title, blockMatch(snapshot, block.title, on, at, null)) } }] };
+    }
+    case "update_subject": case "delete_subject": {
+      const match = subjectMatch(snapshot, a.query, memory);
+      if (match.kind !== "found") return lost(match, "subject");
+      return { calls: [{ tool: call.tool, args: { ...a, query: match.value.name } }] };
+    }
+    case "edit_reminder": case "cancel_reminder": {
+      const match = reminderMatch(snapshot, a.query, memory);
+      if (match.kind !== "found") return lost(match, "reminder");
+      const item = match.value;
+      return { calls: [{ tool: call.tool, args: { ...a, ...pin(item, item.title, reminderMatch(snapshot, item.title, null)) } }] };
+    }
+    case "create_reminder": {
+      if (!day) return fail("Which day should I remind you?", "تحب أفكرك في أنهي يوم؟");
+      if (!time) return fail("What time should I use?", "تحب الساعة كام؟");
+      return reminderFromLocal(a.title ?? "", day, time, snapshot.zone, Date.parse(snapshot.now), snapshot.owner)
+        ? { calls: [call] } : fail("That reminder needs a title and a future time.", "التذكير محتاج عنوان ووقت جاي.");
+    }
+    case "create_task": {
+      if (!day) return fail("Which day should I put that task on?", "تحب أحط المهمة في أنهي يوم؟");
+      if (!a.title?.trim()) return fail("What should the task be called?", "المهمة اسمها إيه؟");
+      return a.subject ? withSubject(a.subject) : { calls: [call] };
+    }
+    case "create_block": {
+      if (!day) return fail("Which day should I add that session?", "تحب أضيف الجلسة في أنهي يوم؟");
+      if (!time) return fail("What time should I use?", "تحب الساعة كام؟");
+      if (a.subject) return withSubject(a.subject);
+      // A session needs a subject in Planner. Offer the student's own when none was named.
+      const rows = snapshot.subjects.filter(subject => !subject.archived);
+      const named = a.title ? subjectMatch(snapshot, a.title, null) : null;
+      if (named?.kind === "found") return { calls: [{ tool: call.tool, args: { ...a, subject: named.value.name } }] };
+      return rows.length ? { fail: say(locale, "Which subject is this study session for?", "جلسة المذاكرة دي لأي مادة؟"),
+        call: { tool: call.tool, args: { ...a, subject: "it" } },
+        choices: rows.slice(0, 8).map(row => ({ ref: refFor("subject", row), label: row.name })) }
+        : fail("Add a subject first, then I can schedule it.", "ضيف مادة الأول، وبعدين أحطها في المخطط.");
+    }
+    default: return { calls: [call] };
+  }
+}

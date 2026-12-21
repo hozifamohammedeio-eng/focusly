@@ -10,6 +10,7 @@ import { COMPANION_MAX_HISTORY_CHARS, COMPANION_MAX_MESSAGE_CHARS } from "./limi
 import { interpretAgentMessage } from "./agent-provider";
 import type { Locale } from "./model";
 import { executeTool } from "./tools/execute";
+import { preflight } from "./tools/preflight";
 import type { AgentCard, AgentChoice } from "./tools/execute";
 import { type AgentRef } from "./tools/resolve";
 import { destructiveTools, directToolCommand, explicitCommand, parseAgentDecision, resolveDay, writeTools, type AgentCall } from "./tools/registry";
@@ -67,6 +68,20 @@ function plannedSlot(snapshot: AgentSnapshot, day: string): AgentCall | null {
     return { tool: "create_block", args: { title: task.title, subject: subject.name, day, time, duration: 25 } };
   }
   return null;
+}
+
+/** A confirmation card is shown only for changes that can run: targets resolved, required details present. */
+function propose(calls: AgentCall[], text: string, locale: Locale, memory: AgentRef | null, requestId: string,
+  snapshot: AgentSnapshot, session: AgentMemory): Extract<AgentOutcome, { ok: true }> {
+  const checked = preflight(freezePlanDates(calls, snapshot.today), snapshot, locale, memory, session);
+  if (!checked.ok) {
+    const call = checked.call ?? calls[0]!;
+    return { ok: true, text: checked.message,
+      ...(checked.choices && calls.length === 1 ? { choice: { call, requestId, options: checked.choices } } : {}),
+      memory: { ...session, lastCall: call, lastIntent: call.tool } };
+  }
+  return { ok: true, text: checked.message ?? text, pending: { calls: checked.calls, requestId },
+    memory: { ...session, lastCall: checked.calls[0]!, lastIntent: checked.calls[0]!.tool } };
 }
 
 async function perform(calls: AgentCall[], locale: Locale, memory: AgentRef | null, requestId: string,
@@ -128,8 +143,8 @@ export async function agentMessage(message: string, locale: Locale, recent: Rece
       return undoAgentAction(session.undo, locale);
     const fast = fastDecision(message.trim(), snapshot, context);
     if (fast) {
-      if (fast.confirm || fast.calls.some(needsPlanReview)) return { ok: true, text: companionTone.confirm(locale, fast.calls.length),
-        pending: { calls: freezePlanDates(fast.calls, snapshot.today), requestId }, memory: { ...session, lastCall: fast.calls[0]!, lastIntent: fast.calls[0]!.tool } };
+      if (fast.confirm || fast.calls.some(needsPlanReview)) return propose(fast.calls,
+        companionTone.confirm(locale, fast.calls.length), locale, memory, requestId, snapshot, session);
       return perform(fast.calls, locale, memory, requestId, initial, session);
     }
     // A common read can be answered without an AI call or a write.
@@ -147,22 +162,20 @@ export async function agentMessage(message: string, locale: Locale, recent: Rece
     if (!decision.calls.length) return { ok: true,
       text: safeConversationReply(locale, decision.message, explicitCommand(message)),
       memory: session };
-    let calls = decision.calls;
+    const calls = decision.calls;
     if (calls.length === 1 && calls[0]!.tool === "plan_day") {
       const target = resolveDay(calls[0]!.args.day, snapshot.today);
       if (!target) return fail(locale, "Which day should we plan?", "تحب نخطط لأنهي يوم؟");
       const proposed = plannedSlot(snapshot, target);
       if (!proposed) return fail(locale, "I couldn't find a suitable free slot for a subject task. Let's check Planner together.",
         "ملقتش وقت مناسب لمهمة مرتبطة بمادة. خلينا نبص على المخطط سوا.");
-      calls = [proposed];
-      return { ok: true, text: say(locale, `How about ${proposed.args.title} at ${proposed.args.time} on ${target}? Apply it?`,
+      return propose([proposed], say(locale, `How about ${proposed.args.title} at ${proposed.args.time} on ${target}? Apply it?`,
         `إيه رأيك نحط ${proposed.args.title} الساعة ${proposed.args.time} يوم ${target}؟ أطبّقها؟`),
-        pending: { calls, requestId }, memory: { ...session, lastCall: calls[0]!, lastIntent: calls[0]!.tool } };
+        locale, memory, requestId, snapshot, session);
     }
     const confirm = calls.some(call => writeTools.has(call.tool)) &&
       (calls.length > 1 || calls.some(needsPlanReview) || calls.some(call => destructiveTools.has(call.tool)) || !decision.explicit || !directToolCommand(calls[0]!, message));
-    if (confirm) return { ok: true, text: companionTone.confirm(locale, calls.length),
-      pending: { calls: freezePlanDates(calls, snapshot.today), requestId }, memory: { ...session, lastCall: calls[0]!, lastIntent: calls[0]!.tool } };
+    if (confirm) return propose(calls, companionTone.confirm(locale, calls.length), locale, memory, requestId, snapshot, session);
     return perform(calls, locale, memory, requestId, initial, session);
   } catch (cause) {
     if (isAiUnavailable(cause)) return { ok: false, text: AI_UNAVAILABLE_MESSAGE[locale] };
@@ -215,12 +228,16 @@ export async function chooseAgentCandidate(rawCall: unknown, rawRef: unknown, lo
     if (!owned) return fail(locale, "I couldn't find that item anymore.", "مش لاقي الحاجة دي دلوقتي.");
     const day = ref.kind === "block" ? dayInZone((owned as { starts_at: string }).starts_at, initial.snapshot.zone)
       : ref.kind === "task" ? (owned as { day: string }).day : undefined;
+    // Where the chosen item is now goes in the key that tool accepts for it.
+    const dayKey = call.tool === "update_task" || call.tool === "move_block" ? "fromDay" : "day";
     const selected: AgentCall = { tool: call.tool, args: { ...call.args,
-      ...(subjectChoice ? { subject: "it" } : { query: "it" }),
-      ...(day ? { fromDay: day } : {}) } };
-    if (needsPlanReview(selected)) return { ok: true, text: companionTone.confirm(locale, 1), ref,
-      pending: { calls: freezePlanDates([selected], initial.snapshot.today), requestId },
-      memory: remember(context.memory, selected, ref, day) };
+      ...(subjectChoice ? { subject: ref.title } : { query: "it" }),
+      ...(day && !subjectChoice ? { [dayKey]: day } : {}) } };
+    // Picking from a list is not a confirmation: schedule changes and deletes still get their card.
+    if (needsPlanReview(selected) || destructiveTools.has(selected.tool)) {
+      const session = remember(context.memory, selected, ref, day);
+      return { ...propose([selected], companionTone.confirm(locale, 1), locale, ref, requestId, initial.snapshot, session), ref };
+    }
     return perform([selected], locale, ref, requestId, initial, context.memory, ref);
   } catch {
     return fail(locale, "I couldn't check that choice. Try again.", "معرفتش أتأكد من الاختيار. جرّب تاني.");

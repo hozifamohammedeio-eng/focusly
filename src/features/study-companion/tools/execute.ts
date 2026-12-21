@@ -26,7 +26,7 @@ export type ToolResult = { ok: boolean; message: string; ref?: AgentRef; ambiguo
 const phrase = (locale: Locale, en: string, ar: string) => locale === "ar" ? ar : en;
 const error = (locale: Locale, en: string, ar: string): ToolResult => ({ ok: false, message: phrase(locale, en, ar) });
 const found = <T>(match: Match<T>, locale: Locale): match is { kind: "found"; value: T } => { void locale; return match.kind === "found"; };
-function missing<T extends { id: string; title?: string; name?: string; day?: string; starts_at?: string; remindAt?: string }>(
+export function missing<T extends { id: string; title?: string; name?: string; day?: string; starts_at?: string; remindAt?: string }>(
   match: Match<T>, locale: Locale, kind: AgentRef["kind"], zone?: string): ToolResult {
   if (match.kind === "ambiguous") return { ok: false, ambiguous: true,
     message: phrase(locale, `I found several matches: ${match.choices.map(row => `${row.title ?? row.name}${row.day ? ` (${row.day})` : ""}`).join("; ")}. Which one?`,
@@ -36,6 +36,10 @@ function missing<T extends { id: string; title?: string; name?: string; day?: st
         ? `${localParts((row.starts_at ?? row.remindAt)!, zone).day} · ${localParts((row.starts_at ?? row.remindAt)!, zone).time}` : undefined)]
         .filter(Boolean).join(" · ") })) };
   return { ok: false, message: companionTone.notFound(locale) };
+}
+export function missingSubject(locale: Locale, name: string): string {
+  return phrase(locale, `You don't have a subject called "${name}". Add it in Subjects, or tell me which subject to use.`,
+    `مفيش عندك مادة اسمها «${name}». ضيفها من صفحة المواد، أو قولّي أنهي مادة.`);
 }
 function form(values: Record<string, string | number | null | undefined>): FormData {
   const result = new FormData();
@@ -185,7 +189,8 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         if (isError(day)) return day;
         const priority = a.priority ?? "medium";
         const subject = a.subject ? subjectMatch(snapshot, a.subject, memory) : null;
-        if (subject && !found(subject, locale)) return missing(subject, locale, "subject");
+        if (subject && !found(subject, locale)) return subject.kind === "missing"
+          ? { ok: false, message: missingSubject(locale, a.subject!) } : missing(subject, locale, "subject");
         const time = a.time ? timeValue(a.time, locale) : null; if (time && isError(time)) return time;
         const dueAt = time ? toInstant(day, time, snapshot.zone) : null;
         if (time && !dueAt || !validTask({ title, notes: a.notes ?? "", priority, due_on: time ? null : day, due_at: dueAt }))
@@ -208,7 +213,7 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
           card: { kind: "task", title, detail: day } };
       }
       case "update_task": case "complete_task": case "delete_task": {
-        const match = taskMatch(snapshot, a.query, a.fromDay ?? a.day, memory);
+        const match = taskMatch(snapshot, a.query, call.tool === "update_task" ? a.fromDay : a.fromDay ?? a.day, memory);
         if (!found(match, locale)) return missing(match, locale, "task");
         const task = match.value;
         if (call.tool === "delete_task") {
@@ -232,7 +237,8 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         const time = a.time ? timeValue(a.time, locale) : task.dueAt ? localParts(task.dueAt, snapshot.zone).time : null;
         if (time && isError(time)) return time;
         const subject = a.subject ? subjectMatch(snapshot, a.subject, memory) : null;
-        if (subject && !found(subject, locale)) return missing(subject, locale, "subject");
+        if (subject && !found(subject, locale)) return subject.kind === "missing"
+          ? { ok: false, message: missingSubject(locale, a.subject!) } : missing(subject, locale, "subject");
         const result = await mutate(form({ entity: "tasks", action: "save", id: task.id, title: a.title ?? task.title,
           date: day, time: time ?? "", priority: a.priority ?? task.priority, notes: a.notes ?? task.notes ?? "",
           subject_id: subject?.kind === "found" ? subject.value.id : task.subjectId }));
@@ -252,7 +258,7 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         return confirmMutation(result, locale) ?? okay(`Done — ${title} is in your subjects.`, `تمام، «${title}» بقت في موادك 👌`, subject ? refFor("subject", subject) : undefined);
       }
       case "create_block": case "move_block": case "delete_block": {
-        const match = call.tool === "create_block" ? null : blockMatch(snapshot, a.query, a.fromDay ?? a.day, a.fromTime, memory);
+        const match = call.tool === "create_block" ? null : blockMatch(snapshot, a.query, call.tool === "move_block" ? a.fromDay : a.fromDay ?? a.day, a.fromTime, memory);
         if (match && !found(match, locale)) return missing(match, locale, "block", snapshot.zone);
         const block = match?.kind === "found" ? match.value : null;
         if (call.tool === "delete_block") {
@@ -267,7 +273,8 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         const existingSubject = block?.subject_id ? snapshot.subjects.find(item => item.id === block.subject_id) : null;
         const subject = a.subject ? subjectMatch(snapshot, a.subject, memory) : existingSubject
           ? { kind: "found" as const, value: existingSubject } : null;
-        if (!subject || !found(subject, locale)) return subject ? missing(subject, locale, "subject") : error(locale,
+        if (!subject || !found(subject, locale)) return subject ? subject.kind === "missing"
+          ? { ok: false, message: missingSubject(locale, a.subject!) } : missing(subject, locale, "subject") : error(locale,
           "Which subject is this study session for?", "جلسة المذاكرة دي لأي مادة؟");
         const duration = a.duration ?? (block ? Math.round((Date.parse(block.ends_at) - Date.parse(block.starts_at)) / 60000) : 25);
         if (!Number.isInteger(duration) || duration < 5 || duration > 720 || !validText(a.title ?? block?.title ?? subject.value.name, 200))

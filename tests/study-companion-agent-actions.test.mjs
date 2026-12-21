@@ -11,6 +11,7 @@ const moduleCode = {
   "./agent-provider": `export async function interpretAgentMessage(){return globalThis.__decision;}`,
   "./tools/snapshot": `export async function loadAgentSnapshot(){return {today:"2026-10-04",now:"2026-10-04T10:00:00Z",zone:"Africa/Cairo",goal:globalThis.__snapshotGoal??120,tasks:[],subjects:[],blocks:globalThis.__blocks??[],schedule:[]}}
     export function dayEvents(){return {tasks:[],blocks:[],lessons:[]}}`,
+  "./tools/preflight": `export const preflight=calls=>({ok:true,calls});`,
   "./tools/execute": `export async function executeTool(call){
     globalThis.__executed=(globalThis.__executed??[]).concat(call.tool);
     if(globalThis.__failTool===call.tool)return {ok:false,message:"Could not complete the next step."};

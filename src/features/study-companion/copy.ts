@@ -1,4 +1,14 @@
+import type { ToolKey } from "./tools/registry";
 import type { Locale } from "./model";
+
+/** What each proposed change does, so a confirmation never hides whether it adds, edits or deletes. */
+export const changeLabels: Partial<Record<ToolKey, readonly [string, string]>> = {
+  create_task: ["Add task", "إضافة مهمة"], update_task: ["Edit task", "تعديل مهمة"], complete_task: ["Task status", "حالة مهمة"],
+  delete_task: ["Delete task", "حذف مهمة"], create_subject: ["Add subject", "إضافة مادة"], update_subject: ["Edit subject", "تعديل مادة"],
+  delete_subject: ["Remove subject", "حذف مادة"], create_block: ["Add study session", "إضافة جلسة مذاكرة"],
+  move_block: ["Move session", "نقل جلسة"], delete_block: ["Delete session", "حذف جلسة"],
+  create_reminder: ["Add reminder", "إضافة تذكير"], edit_reminder: ["Edit reminder", "تعديل تذكير"], cancel_reminder: ["Cancel reminder", "إلغاء تذكير"],
+};
 
 export const companionCopy: Record<Locale, {
   setup: string; nameLabel: string; namePlaceholder: string; saveName: string; named: (name: string) => string;

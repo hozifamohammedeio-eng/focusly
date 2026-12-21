@@ -1,4 +1,5 @@
 import { dayInZone, occurrences } from "@/features/planning/logic";
+import { LABELS } from "@/features/education/labels";
 import { resolveDay, resolveTime } from "./registry";
 import type { AgentSnapshot, AgentTask, AgentSubject, AgentReminder, AgentBlock } from "./snapshot";
 
@@ -35,7 +36,21 @@ export function taskMatch(snapshot: AgentSnapshot, query: string | undefined, da
   return choose(rows, query, reference, "task");
 }
 export function subjectMatch(snapshot: AgentSnapshot, query: string | undefined, memory: AgentRef | null): Match<AgentSubject> {
-  return choose(snapshot.subjects.filter(subject => !subject.archived), query, memory, "subject");
+  const rows = snapshot.subjects.filter(subject => !subject.archived);
+  const match = choose(rows, query, memory, "subject");
+  if (match.kind !== "missing" || !query) return match;
+  // Default subjects are stored in one language and shown in the student's; "الكيمياء" and "كيمياء" are the same subject.
+  const wanted = aliases(query);
+  const same = rows.filter(row => [...aliases(row.name)].some(name => wanted.has(name)));
+  return same.length === 1 ? { kind: "found", value: same[0]! } : same.length > 1
+    ? { kind: "ambiguous", choices: same.slice(0, 5) } : match;
+}
+const bare = (text: string) => norm(text).split(" ").map(word => word.replace(/^ال(?=..)/u, "")).join(" ");
+/** Every spelling of one subject name: as written, and both catalogue labels when it is a catalogue subject. */
+function aliases(name: string): Set<string> {
+  const term = bare(name);
+  const known = Object.values(LABELS).filter(labels => labels.some(label => bare(label) === term));
+  return new Set([term, ...known.flat().map(bare)]);
 }
 export function reminderMatch(snapshot: AgentSnapshot, query: string | undefined, memory: AgentRef | null): Match<AgentReminder> {
   return choose(snapshot.reminders, query, memory, "reminder");
