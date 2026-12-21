@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // Next 16.4+ writes upgrade instructions for AI agents into AGENTS.md by default; upgrades here are decided by a person.
+  experimental: { agentUpgrade: false },
   async redirects() {
     return [{
       // The old "More" page (a plain link list) was replaced by the dock, the section tabs and Me.
