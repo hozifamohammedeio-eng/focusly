@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
 
 type Locale = "ar" | "en";
@@ -57,6 +58,11 @@ type FunctionResponse = {
   report?: ReportRow;
   error?: string;
 };
+
+/** "Other" is what the report function stored for study time without a subject. */
+function subjectName(name: string, ar: boolean) {
+  return name === "Other" ? (ar ? "بدون مادة" : "No subject") : name;
+}
 
 function formatMinutes(
   minutes: number | undefined,
@@ -190,10 +196,10 @@ function SubjectDistribution({
 
       <div className="mt-5 space-y-4">
         {subjects.map((subject) => (
-          <div key={subject.name}>
+          <div key={subjectName(subject.name, ar)}>
             <div className="mb-2 flex items-center justify-between gap-4 text-sm">
               <span className="font-medium">
-                {subject.name}
+                {subjectName(subject.name, ar)}
               </span>
 
               <span className="text-[var(--text-secondary)]">
@@ -563,7 +569,7 @@ function PdfReport({
                 (subject) => (
                   <div
                     key={
-                      subject.name
+                      subjectName(subject.name, ar)
                     }
                     style={{
                       marginBottom:
@@ -585,7 +591,7 @@ function PdfReport({
                     >
                       <strong>
                         {
-                          subject.name
+                          subjectName(subject.name, ar)
                         }
                       </strong>
 
@@ -850,13 +856,9 @@ export function WeeklyAiReport({
         Boolean(data.cached),
       );
     } catch (caught) {
-      console.error(
-        "Weekly report error",
-        caught,
-      );
-
-      // The function answers 429 when the user's report limit is reached; say so instead of "try again shortly".
+      // The function answers 429 when the user's report limit is reached: an expected answer, not an error to log.
       const limited = (caught as { context?: { status?: number } } | null)?.context?.status === 429;
+      if (!limited) console.error("Weekly report error", caught);
       setError(
         limited
           ? (ar ? "وصلت للحد المسموح للتقارير. جرّب تاني بعدين." : "You've reached the report limit. Please try again later.")
@@ -1411,7 +1413,9 @@ export function WeeklyAiReport({
         )}
       </section>
 
-      {content ? (
+      {/* In <body>: inside the page wrapper (which is transformed) "fixed" is relative to the page, and in RTL the
+          off-screen offset became ~10000px of horizontal scroll. */}
+      {content ? createPortal(
         <div
           aria-hidden="true"
           style={{
@@ -1431,7 +1435,8 @@ export function WeeklyAiReport({
               }
             />
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </>
   );

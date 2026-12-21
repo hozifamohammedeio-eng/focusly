@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { UUID, dayInZone, localParts, toInstant } from "@/features/planning/logic";
 import { companionStudent } from "./data";
-import { companionProviderBusy } from "./provider";
+import { companionProviderBusy, providerFailureKind } from "./provider";
 import { aiAvailability, AI_UNAVAILABLE_MESSAGE, isAiUnavailable } from "@/features/ai/switch";
 import { AI_LIMIT_MESSAGE, consumeAiQuota } from "@/features/ai/quota";
 import { COMPANION_MAX_HISTORY_CHARS, COMPANION_MAX_MESSAGE_CHARS } from "./limits";
@@ -166,6 +166,7 @@ export async function agentMessage(message: string, locale: Locale, recent: Rece
     return perform(calls, locale, memory, requestId, initial, session);
   } catch (cause) {
     if (isAiUnavailable(cause)) return { ok: false, text: AI_UNAVAILABLE_MESSAGE[locale] };
+    console.error("companion_message_failed", providerFailureKind(cause));
     return { ok: false, text: companionProviderBusy(cause) ? companionTone.busy(locale) : companionTone.understand(locale) };
   }
 }

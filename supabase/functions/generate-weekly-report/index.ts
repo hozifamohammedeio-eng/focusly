@@ -51,6 +51,11 @@ function safeJson(text: string) {
   return JSON.parse(cleaned);
 }
 
+// "5 دقايق" style agreement: the plural form is used only for 3–10.
+function arCount(count: number, one: string, few: string) {
+  return new Intl.PluralRules("ar").select(count) === "few" ? few : one;
+}
+
 function percentChange(current: number, previous: number) {
   if (previous <= 0) return current > 0 ? null : 0;
   return Math.round(((current - previous) / previous) * 100);
@@ -98,7 +103,7 @@ function fallbackReport(summary: any, locale: string) {
 
     return {
       headline: "تحليل أسبوع الدراسة",
-      summary: `تم تسجيل ${total} دقيقة مذاكرة خلال آخر 7 أيام عبر ${sessions} جلسة تركيز، مع إنجاز ${tasks} مهمة والمذاكرة في ${activeDays} أيام من أصل 7. ${trend}`,
+      summary: `تم تسجيل ${total} ${arCount(total, "دقيقة", "دقايق")} مذاكرة خلال آخر 7 أيام عبر ${sessions} ${arCount(sessions, "جلسة", "جلسات")} تركيز، مع إنجاز ${tasks} ${arCount(tasks, "مهمة", "مهام")}. أيام المذاكرة: ${activeDays} من 7. ${trend}`,
       highlights: [
         `تم تحقيق ${goalAchievement}% من الهدف الأسبوعي المسجّل داخل Focusly.`,
         bestDay
@@ -281,7 +286,8 @@ Deno.serve(async (req: Request) => {
 
   for (const session of currentSessions) {
     const minutes = Math.round(Math.max(0, session.duration_seconds || 0) / 60);
-    const subject = session.subject_id ? subjects.get(session.subject_id) ?? "Other" : "Other";
+    const noSubject = locale === "ar" ? "بدون مادة" : "No subject";
+    const subject = session.subject_id ? subjects.get(session.subject_id) ?? noSubject : noSubject;
 
     subjectMinutes.set(subject, (subjectMinutes.get(subject) ?? 0) + minutes);
 

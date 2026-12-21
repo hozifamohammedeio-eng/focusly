@@ -9,7 +9,7 @@ const stubs = {
   "@/features/study-continuity/preference-actions": `export const experiencePreferences=async()=>({response_length:"short"});`,
   "next/cache": `export const revalidatePath=()=>{};`,
   "./data": `export async function companionStudent(){return {user:{id:"97000000-0000-4000-8000-000000000001"},client:{async rpc(){return {data:{allowed:true},error:null}},from(){return {select(){return this},eq(){return this},update(){return this},async single(){return {data:{id:"97000000-0000-4000-8000-000000000001"},error:null}},async maybeSingle(){return {data:{companion_name:"Buddy",enabled:true,auto_greeting_enabled:true},error:null}}}}}}}`,
-  "./provider": `export const companionProviderBusy=()=>false;`,
+  "./provider": `export const companionProviderBusy=()=>false; export const providerFailureKind=()=>({});`,
   "./agent-provider": `export async function interpretAgentMessage(){globalThis.__interpreted=(globalThis.__interpreted??0)+1; return globalThis.__decision;}`,
   "./tools/snapshot": `export async function loadAgentSnapshot(){return {today:"2026-10-04",now:"2026-10-04T10:00:00Z",zone:"Africa/Cairo",goal:120,tasks:[],subjects:[],blocks:[],schedule:[],reminders:[]}}
     export function dayEvents(){return {tasks:[],blocks:[],lessons:[]}}`,

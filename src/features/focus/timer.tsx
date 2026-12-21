@@ -1015,9 +1015,9 @@ export function FocusTimer({
 
                 {session.completed ? (
                   <>
-                    {completion?.id === session.id && <CompletionMoment key={session.id} locale={locale} message={completion.message} xp={completion.xp} growth={completion.growth} part={completion.part} studyMessage={completion.studyMessage} text={completion.text} />}
+                    {completion?.id === session.id && <CompletionMoment key={`moment-${session.id}`} locale={locale} message={completion.message} xp={completion.xp} growth={completion.growth} part={completion.part} studyMessage={completion.studyMessage} text={completion.text} />}
                     <LivingCityPreview initial={construction} session={session} elapsed={elapsed} />
-                    <ReflectionEditor key={session.id} sessionId={session.id} />
+                    <ReflectionEditor key={`reflection-${session.id}`} sessionId={session.id} />
                     <p
                       className={
                         styles.synced
@@ -1325,6 +1325,8 @@ export function FocusTimer({
                       max={180}
                       step={1}
                       required
+                      onInvalid={event => event.currentTarget.setCustomValidity(locale === "ar" ? "اكتب مدة من 5 لـ 180 دقيقة." : "Enter a duration from 5 to 180 minutes.")}
+                      onInput={event => event.currentTarget.setCustomValidity("")}
                       value={
                         minutes
                       }

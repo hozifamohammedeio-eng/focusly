@@ -11,9 +11,9 @@ import { saveProfileSettings } from "@/features/focus/actions";
 import { StudySettings } from "@/features/focus/settings";
 import { formatDuration, type Progress } from "@/features/focus/logic";
 import { useLocale } from "@/features/i18n/locale-provider";
+import { dayWord } from "@/features/i18n/plural";
 import { useCopy } from "@/features/i18n/use-copy";
 import { phase3 } from "@/features/i18n/phase3";
-import { phase4 } from "@/features/i18n/phase4";
 import { phase5 } from "@/features/i18n/phase5";
 import {
   educationFrom,
@@ -418,7 +418,7 @@ export function ProfileView({
             ],
             [
               t.currentStreak,
-              `${new Intl.NumberFormat(latinDigits(locale)).format(progress.streak)} ${phase4[locale].days}`,
+              `${new Intl.NumberFormat(latinDigits(locale)).format(progress.streak)} ${dayWord(progress.streak, locale)}`,
             ],
           ].map(([label, value]) => (
             <div key={label}>

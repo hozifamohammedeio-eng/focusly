@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLocale } from "@/features/i18n/locale-provider";
+import { dayWord } from "@/features/i18n/plural";
 import { useCopy } from "@/features/i18n/use-copy";
 import { subjectLabel } from "@/features/i18n/phase2";
 import { statisticsCopy } from "@/features/i18n/statistics";
@@ -47,7 +48,7 @@ export function StatisticsExperience({ progress, subjects }: { progress: Progres
 
       <section className={styles.weekCard} aria-labelledby="statistics-week">
         <div className={styles.sectionHead}><div><p className={styles.kicker}>{formatRange(progress.weekStart, dateAdd(progress.weekStart, 6), locale)}</p><h2 id="statistics-week">{t.week}</h2><p>{t.weekHint}</p></div>
-          <div className={styles.streak}><span>{t.streak}</span><strong>{number(week.streak)} {t.days}</strong><small>{t.streakHint}</small></div></div>
+          <div className={styles.streak}><span>{t.streak}</span><strong>{number(week.streak)} {dayWord(week.streak, locale)}</strong><small>{t.streakHint}</small></div></div>
         <div className={styles.chart} role="list" aria-label={t.week}>
           {week.days.map(day => <div key={day.day} className={`${styles.day} ${day.day === progress.today ? styles.currentDay : ""}`} role="listitem"
             aria-label={`${formatDay(day.day, locale, { weekday: "long" })}: ${duration(day.seconds)}${day.day === progress.today ? `, ${t.today}` : ""}`}>

@@ -3,6 +3,7 @@ import { studyMessages } from "@/features/study-continuity/motivation";
 import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/features/i18n/locale-provider";
+import { dayWord } from "@/features/i18n/plural";
 import { useCopy } from "@/features/i18n/use-copy";
 import { subjectLabel } from "@/features/i18n/phase2";
 import { phase4 } from "@/features/i18n/phase4";
@@ -146,7 +147,7 @@ export function StreakCard({ streak }: { streak: number }) {
       <h2 className="font-semibold">{t.streak}</h2>
       <p className="my-4 text-3xl font-semibold">
         {new Intl.NumberFormat(latinDigits(locale)).format(streak)}{" "}
-        <span className="text-base font-normal">{t.days}</span>
+        <span className="text-base font-normal">{dayWord(streak, locale)}</span>
       </p>
       <p className="muted text-sm">{t.streakHint}</p>
     </Card>
@@ -273,7 +274,7 @@ export function StatsSummary({ progress }: { progress: Progress }) {
             t.weekSessions,
             n(progress.days.reduce((v, d) => v + d.sessions, 0)),
           ],
-          [t.streak, n(progress.streak) + " " + t.days],
+          [t.streak, n(progress.streak) + " " + dayWord(progress.streak, locale)],
           [
             t.average,
             averageSeconds(progress)

@@ -15,7 +15,7 @@ const stubs = {
   "@/lib/supabase/server": `export async function createClient(){ globalThis.__plannerClients=(globalThis.__plannerClients??0)+1; return {auth:{getUser:async()=>({error:{message:"no session"},data:{user:null}})}}; }`,
 };
 const providerStubs = {
-  companion: `export const companionProviderBusy=()=>false;`,
+  companion: `export const companionProviderBusy=()=>false; export const providerFailureKind=()=>({});`,
   planner: `export const isProviderBusyError=()=>false; export async function requestPlan(){ globalThis.__planRequests=(globalThis.__planRequests??0)+1; throw new Error("must not be reached in these tests"); }`,
 };
 registerHooks({ resolve(specifier, context, nextResolve) {

@@ -6,7 +6,7 @@ import type { GeneratedPlan, PlannerInput } from "./model";
 type SubjectInfo = { id: string; name: string };
 type ProviderStage = "gemini_start" | "gemini_response" | "schema_parse_complete";
 type RequestOptions = { signal?: AbortSignal; onStage?: (stage: ProviderStage) => void };
-export const isProviderBusyError = (error: unknown) => error instanceof ApiError && (error.status === 429 || error.status === 503);
+export const isProviderBusyError = (error: unknown) => error instanceof ApiError && (error.status === 429 || error.status === 503 || error.status === 504);
 const string = { type: "string" };
 const schema = {
   type: "object", additionalProperties: false,
