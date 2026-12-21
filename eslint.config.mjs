@@ -10,6 +10,7 @@ export default defineConfig([
     ".next/**",
     "out/**",
     "coverage/**",
+    "supabase/functions/**",
     "next-env.d.ts",
 
     "**/*.cjs",

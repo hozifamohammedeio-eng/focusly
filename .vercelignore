@@ -33,5 +33,7 @@ Thumbs.db
 supabase/.temp/
 # SQL reconciliation notes and hosted-only migrations are not part of the app and must not be uploaded with deploys
 supabase/reconciliation/
+supabase/functions/
+AUDIT.md
 tsconfig.tsbuildinfo
 .vercel/

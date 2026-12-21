@@ -117,8 +117,8 @@ _backups/
 # =========================
 # Phase 0: local-only data and credentials
 # =========================
-# Hosted-only SQL kept for reference; never commit or deploy it
-supabase/reconciliation/hosted-only/
+# Local audit notes describe weaknesses: never commit them
+AUDIT.md
 # Supabase CLI link data (points at a real project)
 supabase/.temp/
 # Any local backup or secrets folder, wherever it is created

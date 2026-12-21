@@ -33,7 +33,9 @@ npm run backup:verify -- D:\Focusly\_backups\prod-2026-11-18   # re-hash a backu
 
 Scheduled run (Windows Task Scheduler, registered only after approval): every **Sunday and Wednesday at 20:00**,
 only while the laptop is on and you are logged in; a missed run starts as soon as possible afterwards.
-Files: `D:\Focusly\_tasks\run-backup.cmd` and `D:\Focusly\_tasks\register-backup-task.ps1`.
+Files: `D:\Focusly\_tasks\run-backup.cmd`, `D:\Focusly\_tasks\run-backup-hidden.vbs` (what the task actually starts: no
+console window, so nobody can close it by mistake and kill a run) and `D:\Focusly\_tasks\register-backup-task.ps1`.
+Output goes to `D:\Focusly\_tasks\logs\backup.log`.
 
 ## What a run does
 
