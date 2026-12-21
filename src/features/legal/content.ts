@@ -39,6 +39,7 @@ export const privacy: Record<LegalLocale, LegalDocument> = {
       { title: "نشاطك في المذاكرة", items: [
         "جلسات التركيز: وقت البداية والنهاية والمدة، والمادة أو المهمة المرتبطة.",
         "التقدم: نقاط XP والعملات والإنجازات والتحديات ومدينتك، وسلسلة الأيام.",
+        "عدد طلبات خصائص الذكاء الاصطناعي في اليوم (من غير محتواها)، علشان نمنع إساءة الاستخدام. بنحتفظ بالعدد لحد 30 يوم.",
       ] },
       { title: "الإشعارات", paragraphs: [
         "لو فعّلت الإشعارات، بنحفظ العنوان اللي متصفحك بيديه لنا علشان نبعت له الإشعار، ومفاتيح التشفير الخاصة بيه، ونوع المتصفح. الإشعار نفسه بيعدي على خدمة الإشعارات بتاعة متصفحك (زي خدمات Google أو Apple أو Mozilla). تقدر تقفل الإشعارات من إعدادات المتصفح في أي وقت.",
@@ -104,6 +105,7 @@ export const privacy: Record<LegalLocale, LegalDocument> = {
       { title: "Your study activity", items: [
         "Focus sessions: start, end and length, and the linked subject or task.",
         "Progress: XP, coins, achievements, challenges, your city and your streak.",
+        "How many AI requests you make each day (not their content), to prevent abuse. We keep these counts for up to 30 days.",
       ] },
       { title: "Notifications", paragraphs: [
         "If you turn notifications on, we store the address your browser gives us to deliver them, its encryption keys and your browser type. Notifications pass through your browser's push service (for example Google, Apple or Mozilla). You can turn them off in your browser settings at any time.",

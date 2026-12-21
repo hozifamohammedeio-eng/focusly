@@ -6,7 +6,7 @@ process.env.GEMINI_API_KEY = "test-only-key"; process.env.FOCUSLY_AI_PLANNER_MOD
 const moduleCode = {
   "@/features/study-continuity/preference-actions": `export const experiencePreferences=async()=>({response_length:"short"});`,
   "next/cache": `export const revalidatePath=()=>{};`,
-  "./data": `export async function companionStudent(){return {user:{id:"97000000-0000-4000-8000-000000000001"},client:{from(){return {select(){return this},eq(){return this},update(value){globalThis.__profileUpdate=value;return this},async single(){return {data:{id:"97000000-0000-4000-8000-000000000001"},error:null}},async maybeSingle(){return {data:{companion_name:"Buddy",enabled:true,auto_greeting_enabled:true},error:null}}}}}}}`,
+  "./data": `export async function companionStudent(){return {user:{id:"97000000-0000-4000-8000-000000000001"},client:{async rpc(){return {data:{allowed:true},error:null}},from(){return {select(){return this},eq(){return this},update(value){globalThis.__profileUpdate=value;return this},async single(){return {data:{id:"97000000-0000-4000-8000-000000000001"},error:null}},async maybeSingle(){return {data:{companion_name:"Buddy",enabled:true,auto_greeting_enabled:true},error:null}}}}}}}`,
   "./provider": `export const companionProviderBusy=()=>false;`,
   "./agent-provider": `export async function interpretAgentMessage(){return globalThis.__decision;}`,
   "./tools/snapshot": `export async function loadAgentSnapshot(){return {today:"2026-10-04",now:"2026-10-04T10:00:00Z",zone:"Africa/Cairo",goal:globalThis.__snapshotGoal??120,tasks:[],subjects:[],blocks:globalThis.__blocks??[],schedule:[]}}

@@ -6,8 +6,9 @@ import { dateAdd, dayInZone, localParts, occurrences, toInstant, validZone, week
 import { hasWorkload, parsePlan, validateInput, validatePlan, type GeneratedPlan, type PlannerInput } from "./model";
 import { isProviderBusyError, requestPlan } from "./provider";
 import { aiAvailability, isAiUnavailable } from "@/features/ai/switch";
+import { consumeAiQuota } from "@/features/ai/quota";
 
-type Result = { ok: true; plan: GeneratedPlan } | { ok: false; error: "invalid" | "unavailable" | "expired" | "conflict" | "provider" | "busy" | "ai_off" };
+type Result = { ok: true; plan: GeneratedPlan } | { ok: false; error: "invalid" | "unavailable" | "expired" | "conflict" | "provider" | "busy" | "ai_off" | "limit_day" | "limit_minute" };
 type SaveResult = { ok: true; tasks: number; sessions: number; alreadySaved: boolean } | { ok: false; error: "invalid" | "unavailable" | "expired" | "conflict" };
 
 function adjustmentItemsMatch(candidate: GeneratedPlan, current: GeneratedPlan) {
@@ -80,6 +81,9 @@ export async function generateAiPlan(input: PlannerInput, current?: GeneratedPla
     });
     // Both attempts share one deadline. A second call is reserved for a
     // malformed or invalid model response, never for a provider failure.
+    // One generation (including its single retry) counts as one request against the user's limit.
+    const quota = await consumeAiQuota(ctx.client, "planner");
+    if (!quota.allowed) return fail(quota.reason === "day" ? "limit_day" : quota.reason === "minute" ? "limit_minute" : "ai_off");
     signal = AbortSignal.timeout(28000);
     for (let attempt = 0; attempt < 2; attempt++) {
       if (signal.aborted) return fail("provider");

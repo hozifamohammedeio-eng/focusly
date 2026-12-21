@@ -855,10 +855,14 @@ export function WeeklyAiReport({
         caught,
       );
 
+      // The function answers 429 when the user's report limit is reached; say so instead of "try again shortly".
+      const limited = (caught as { context?: { status?: number } } | null)?.context?.status === 429;
       setError(
-        ar
-          ? "تعذر إنشاء التقرير الآن. حاول مرة أخرى بعد قليل."
-          : "The report could not be generated right now. Please try again shortly.",
+        limited
+          ? (ar ? "وصلت للحد المسموح للتقارير. جرّب تاني بعدين." : "You've reached the report limit. Please try again later.")
+          : ar
+            ? "تعذر إنشاء التقرير الآن. حاول مرة أخرى بعد قليل."
+            : "The report could not be generated right now. Please try again shortly.",
       );
     } finally {
       setLoading(false);

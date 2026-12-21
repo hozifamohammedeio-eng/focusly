@@ -199,6 +199,16 @@ Deno.serve(async (req: Request) => {
     if (cached) return jsonResponse({ cached: true, report: cached });
   }
 
+  // Per-user limit, counted in the database, for every report that is generated (force: true included). The call runs
+  // as the signed-in user, so the counter cannot be charged to anyone else. No counter, no report.
+  const asUser = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: authHeader } },
+  });
+  const { data: quota, error: quotaError } = await asUser.rpc("consume_ai_quota", { p_feature: "weekly_report" });
+  if (quotaError || !quota) return jsonResponse({ error: "Report limit unavailable" }, 503);
+  if (quota.allowed !== true) return jsonResponse({ error: "limit", reason: quota.reason }, 429);
+
   const [settingsResult, profileResult, subjectsResult] = await Promise.all([
     admin.from("user_settings").select("locale, time_zone").eq("user_id", user.id).single(),
     admin.from("profiles").select("daily_goal_minutes").eq("id", user.id).single(),

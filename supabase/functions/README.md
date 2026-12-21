@@ -10,4 +10,9 @@ These are Deno files; the Next.js app does not compile or bundle them.
 | `send-scheduled-push` | 3 | **false** | pg_cron, every minute; protected by the `x-focusly-cron-secret` header checked against Vault | same as above |
 
 Deploying any of these changes a live service; do it on the TEST project first and only with approval.
-Known issues are tracked outside git (audit): the weekly report accepts `force: true` without a limit.
+## AI limits (order matters)
+
+Per-user limits live in the database function `consume_ai_quota` (migration `20261221120000_ai_rate_limits.sql`):
+companion 50 a day / 8 a minute, planner 10 / 3, weekly report 5 / 2 (days are UTC). A cached report is free; every
+generated report counts, `force: true` included. The app and the report function refuse AI requests when the function
+is missing, so on each project: **1. apply the migration, 2. deploy `generate-weekly-report`, 3. deploy the app.**

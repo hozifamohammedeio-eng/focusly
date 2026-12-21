@@ -15,6 +15,7 @@ import { testStudyCompanion } from "./study-companion-database.mjs";
 import { testCityConstruction } from "./city-construction-database.mjs";
 import { testLivingCity } from "./living-city-database.mjs";
 import { testStudyContinuity } from "./study-continuity-database.mjs";
+import { testAiQuota } from "./ai-quota-database.mjs";
 
 const { PGlite } = await import(pathToFileURL(resolve(process.argv[2])).href);
 const db = new PGlite();
@@ -676,6 +677,7 @@ try {
   await testCityConstruction({ db, equal, rejects, asUser });
   await testStudyContinuity({ db, equal, rejects, asUser });
   await testLivingCity({ db, equal, rejects, asUser });
+  await testAiQuota({ db, equal, rejects, asUser, first, second });
   console.log(
     `PASS: ${checks} PostgreSQL migration, transaction, and ownership assertions.`,
   );

@@ -250,6 +250,10 @@ export type Database = {
         Args: { p_request_id: string; p_payload: Json };
         Returns: Json;
       };
+      consume_ai_quota: {
+        Args: { p_feature: string };
+        Returns: Json;
+      };
       get_achievement_progress: {
         Args: Record<string, never>;
         Returns: { achievement_key: string; progress: number; target: number }[];

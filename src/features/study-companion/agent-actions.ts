@@ -5,6 +5,7 @@ import { UUID, dayInZone, localParts, toInstant } from "@/features/planning/logi
 import { companionStudent } from "./data";
 import { companionProviderBusy } from "./provider";
 import { aiAvailability, AI_UNAVAILABLE_MESSAGE, isAiUnavailable } from "@/features/ai/switch";
+import { AI_LIMIT_MESSAGE, consumeAiQuota } from "@/features/ai/quota";
 import { COMPANION_MAX_HISTORY_CHARS, COMPANION_MAX_MESSAGE_CHARS } from "./limits";
 import { interpretAgentMessage } from "./agent-provider";
 import type { Locale } from "./model";
@@ -138,6 +139,9 @@ export async function agentMessage(message: string, locale: Locale, recent: Rece
     // Everything above is deterministic (grammar shortcuts, the undo command, the tomorrow read). Only free text reaches the model,
     // and only when the AI master switch is on and configured; otherwise no provider request is made.
     if (aiAvailability() !== "ready") return { ok: false, text: AI_UNAVAILABLE_MESSAGE[locale], memory: session };
+    // Per-user daily and per-minute limit, counted in the database, immediately before the provider request.
+    const quota = await consumeAiQuota((await companionStudent())?.client, "companion");
+    if (!quota.allowed) return { ok: false, text: AI_LIMIT_MESSAGE[quota.reason][locale], memory: session };
     const decision = await interpretAgentMessage(message.trim(), locale, snapshot, recent, context);
     if (!decision) return { ok: false, text: companionTone.understand(locale) };
     if (!decision.calls.length) return { ok: true,

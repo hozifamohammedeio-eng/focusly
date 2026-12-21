@@ -15,7 +15,7 @@ import styles from "./planner.module.css";
 const keys = ["subjects", "fixed", "backlog", "time", "priorities", "review"] as const;
 const prefs = ["morning", "afternoon", "evening", "flexible"] as const;
 const stylesList = ["balanced", "light", "productive", "catchup"] as const;
-type ErrorKey = "required" | "invalid" | "conflict" | "provider" | "busy" | "expired" | "unavailable" | "ai_off";
+type ErrorKey = "required" | "invalid" | "conflict" | "provider" | "busy" | "expired" | "unavailable" | "ai_off" | "limit_day" | "limit_minute";
 
 export default function PlannerDialog({ subjects, weekStart, zone, onClose }: {
   subjects: Subject[]; weekStart: string; zone: string; onClose: () => void;
