@@ -209,8 +209,8 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
             return error(locale, "That request changed; I didn't add a duplicate.", "الطلب اتغير، فمضفتش نسخة تانية.");
         }
         revalidatePath("/app", "layout");
-        return { ok: true, message: companionTone.taskCreated(locale, title, day), ref: { kind: "task", id, title } as AgentRef,
-          card: { kind: "task", title, detail: day } };
+        return { ok: true, message: companionTone.taskCreated(locale, title, day, time), ref: { kind: "task", id, title } as AgentRef,
+          card: { kind: "task", title, detail: time ? `${day} ${time}` : day } };
       }
       case "update_task": case "complete_task": case "delete_task": {
         const match = taskMatch(snapshot, a.query, call.tool === "update_task" ? a.fromDay : a.fromDay ?? a.day, memory);

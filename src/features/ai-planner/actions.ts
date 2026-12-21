@@ -9,8 +9,12 @@ import { isProviderBusyError, requestPlan } from "./provider";
 import { aiAvailability, isAiUnavailable } from "@/features/ai/switch";
 import { consumeAiQuota } from "@/features/ai/quota";
 
-type Result = { ok: true; plan: GeneratedPlan } | { ok: false; error: "invalid" | "unavailable" | "expired" | "conflict" | "provider" | "busy" | "ai_off" | "limit_day" | "limit_minute" | "nofit" };
+type Result = { ok: true; plan: GeneratedPlan } | { ok: false; error: "invalid" | "unavailable" | "expired" | "conflict" | "provider" | "busy" | "ai_off" | "limit_day" | "limit_minute" | "nofit" | RuleError };
 type SaveResult = { ok: true; tasks: number; sessions: number; alreadySaved: boolean } | { ok: false; error: "invalid" | "unavailable" | "expired" | "conflict" | "past" };
+
+/** A hard rule that stopped an adjustment: the student asked for something the plan may not do. Not a provider failure. */
+type RuleError = "rule_past" | "rule_length" | "rule_capacity" | "rule_overlap" | "rule_unscheduled";
+const RULE_ERROR: Record<string, RuleError> = { past: "rule_past", length: "rule_length", capacity: "rule_capacity", overlap: "rule_overlap", unscheduled: "rule_unscheduled" };
 
 /** Said to the model when its answer breaks a hard rule, so the one retry can fix it. */
 const REJECTION: Record<string, string> = {
@@ -98,6 +102,7 @@ export async function generateAiPlan(input: PlannerInput, current?: GeneratedPla
     signal = AbortSignal.timeout(28000);
     const now = Date.now();
     let feedback: string | undefined;
+    let broken: RuleError | undefined;
     for (let attempt = 0; attempt < 2; attempt++) {
       if (signal.aborted) return fail("provider");
       const timing: typeof attempts[number] = { attempt: attempt + 1 };
@@ -110,7 +115,7 @@ export async function generateAiPlan(input: PlannerInput, current?: GeneratedPla
       // honestly reported as not fitting. An adjustment must schedule every item it already had.
       const check = finalizePlan(plan, input, ctx.subjectIds, ctx.existing, { now, lead: PLAN_LEAD_MINUTES, allowShortfall: !current });
       timing.validation_complete = elapsed();
-      if (!check.ok) { timing.outcome = check.reason; feedback = REJECTION[check.reason] ?? `Rejected: ${check.reason}.`;
+      if (!check.ok) { timing.outcome = check.reason; broken = RULE_ERROR[check.reason]; feedback = REJECTION[check.reason] ?? `Rejected: ${check.reason}.`;
         console.error("ai_planner_output_invalid", { kind: check.reason }); continue; }
       if (!check.plan.sessions.length) return fail("nofit");
       if (current && !adjustmentItemsMatch(plan, current)) {
@@ -126,6 +131,9 @@ export async function generateAiPlan(input: PlannerInput, current?: GeneratedPla
       outcome = "success";
       return { ok: true, plan: { ...kept, ...explainPlan(kept, input) } };
     }
+    // An adjustment that still breaks a rule after the retry is a request the plan cannot honour (a day that already
+    // passed, a longer session, a clash): say which rule, and do not report it as a provider failure.
+    if (current && broken) return fail(broken);
     return fail("provider");
   } catch (error) {
     if (isAiUnavailable(error)) return fail("ai_off");

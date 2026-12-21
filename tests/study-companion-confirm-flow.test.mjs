@@ -232,3 +232,14 @@ test("existing subjects still match across languages and the Arabic article", as
     assert.equal(db.subjects.length, 2);
   }
 });
+
+test("a task with a time stores it as the task's due time and the reply says so, without calling it a Planner session", async () => {
+  const proposal = await say([{ tool: "create_task", args: { title: "حل واجب", day: "tomorrow", time: "17:00" } }], "ضيف مهمة حل واجب بكرة الساعة 5 العصر");
+  const done = await confirm(proposal);
+  assert.equal(done.ok, true, done.text);
+  assert.match(done.text, /17:00/);
+  assert.match(done.text, /مش جلسة في المخطط/);
+  assert.equal(db.tasks.length, 1);
+  assert.equal(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(db.tasks[0].due_at)), "17:00");
+  assert.equal(db.study_blocks.length, 0, "a task never becomes a session");
+});

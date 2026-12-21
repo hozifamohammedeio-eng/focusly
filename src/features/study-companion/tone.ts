@@ -21,8 +21,9 @@ export const companionTone = {
   confirm: (locale: Locale, count: number) => locale === "ar"
     ? count > 1 ? `في ${count} تغييرات. أطبّقهم؟` : "أقدر أعمل التغيير ده. أكمّل؟"
     : count > 1 ? `I found ${count} changes. Apply them?` : "I can make that change. Go ahead?",
-  taskCreated: (locale: Locale, title: string, day: string) => locale === "ar"
-    ? `تمام، ضفت «${title}» ليوم ${day}` : `Done — ${title} is on your list for ${day}`,
+  taskCreated: (locale: Locale, title: string, day: string, time?: string | null) => locale === "ar"
+    ? `تمام، ضفت «${title}» ليوم ${day}${time ? ` الساعة ${time} (ميعاد تسليم للمهمة، مش جلسة في المخطط)` : ""}`
+    : `Done — ${title} is on your list for ${day}${time ? ` at ${time} (a due time on the task, not a Planner session)` : ""}`,
   blockPlaced: (locale: Locale, title: string, day: string, time: string) => locale === "ar"
     ? `تمام ${title} بقت الساعة ${time} يوم ${day}.` : `Done — ${title} is at ${time} on ${day}.`,
   reminderSet: (locale: Locale, title: string, day: string, time: string) => locale === "ar"

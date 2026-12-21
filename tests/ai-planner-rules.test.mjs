@@ -197,3 +197,30 @@ test("the workload placeholder is neutral: it names no particular subject", () =
   for (const text of [aiPlannerCopy.ar.subjectPlaceholder, aiPlannerCopy.en.subjectPlaceholder])
     assert.doesNotMatch(text, /نحو|بلاغة|grammar|rhetoric|chemistry|كيمياء|math|رياضيات/i);
 });
+
+// ---- 7. a refused adjustment says why ------------------------------------------------------------------------------
+test("'Adjust plan' refused by a rule shows that rule in the student's language, not the generic provider error", async () => {
+  const current = goodPlan();
+  const cases = [
+    ["rule_past", badPlan().sessions],
+    ["rule_length", [session("s1", "a", "2026-12-22", "10:00", "11:30"), session("s3", "b", "2026-12-23", "10:00", "10:45"), session("s4", "b", "2026-12-23", "11:00", "11:45")]],
+  ];
+  for (const [error, sessions] of cases) {
+    replies({ ...current, sessions });
+    const result = await generateAiPlan(input, current, "Move it");
+    assert.deepEqual(result, { ok: false, error });
+    assert.ok(aiPlannerCopy.ar[error] && aiPlannerCopy.en[error]);
+    assert.notEqual(aiPlannerCopy.ar[error], aiPlannerCopy.ar.provider);
+  }
+  assert.match(aiPlannerCopy.ar.rule_past, /فات/);
+});
+
+test("a rule refusal is logged as a rule outcome, never as a provider failure", async () => {
+  const logged = [];
+  const info = console.info, error = console.error; console.info = (...a) => logged.push(a); console.error = () => {};
+  try { replies({ ...goodPlan(), sessions: badPlan().sessions }); await generateAiPlan(input, goodPlan(), "Move it"); }
+  finally { console.info = info; console.error = error; }
+  const timing = logged.find(entry => entry[0] === "ai_planner_timing")[1];
+  assert.notEqual(timing.outcome, "provider");
+  assert.equal(timing.outcome, "rule_past");
+});
