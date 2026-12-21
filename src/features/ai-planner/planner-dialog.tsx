@@ -15,7 +15,7 @@ import styles from "./planner.module.css";
 const keys = ["subjects", "fixed", "backlog", "time", "priorities", "review"] as const;
 const prefs = ["morning", "afternoon", "evening", "flexible"] as const;
 const stylesList = ["balanced", "light", "productive", "catchup"] as const;
-type ErrorKey = "required" | "invalid" | "conflict" | "provider" | "busy" | "expired" | "unavailable" | "ai_off" | "limit_day" | "limit_minute";
+type ErrorKey = "required" | "invalid" | "conflict" | "provider" | "busy" | "expired" | "unavailable" | "ai_off" | "limit_day" | "limit_minute" | "nofit" | "past";
 
 export default function PlannerDialog({ subjects, weekStart, zone, onClose }: {
   subjects: Subject[]; weekStart: string; zone: string; onClose: () => void;
@@ -135,7 +135,9 @@ export default function PlannerDialog({ subjects, weekStart, zone, onClose }: {
         {keys.slice(0, 5).map((key, i) => <button type="button" className={styles.reviewRow} key={key} onClick={() => setStep(i)}><span>{t[key]}</span><span>{t.edit} {locale === "ar" ? "←" : "→"}</span></button>)}
       </section>}
       {plan && <section className={styles.preview} aria-label={t.ready}>
-        <p className={styles.hint}>{plan.summary}</p><p className={styles.hint}>{plan.sessions.length} {locale === "ar" ? "جلسات مذاكرة" : "study sessions"}</p>
+        <p className={styles.hint}>{plan.summary}</p>
+        {plan.shortfall && <div className={styles.shortfall} role="note"><strong>{t.shortfall}</strong>
+          <ul>{plan.shortfall.items.map((row, i) => <li key={i} dir="auto">{row.title} · <bdi>{row.minutes}</bdi> {t.minutes}</li>)}</ul></div>}
         <div className={styles.days} role="group" aria-label={t.date}>{week.map(day => <button type="button" className={styles.chip} key={day} aria-pressed={selectedDay === day} onClick={() => setSelectedDay(day)}>{formatDay(day, locale, { weekday: "short", day: "numeric" })}</button>)}</div>
         <div className={styles.timeline}>{dayEntries.length === 0 ? <p className={styles.hint}>{t.emptyDay}</p> : dayEntries.map(entry => <article className={styles.timelineRow} key={entry.id}>
           <bdi dir="ltr" className={styles.timelineTime}>{entry.start}–{entry.end}</bdi><div><strong>{subjectLabel(subjectCopy, subjects.find(s => s.id === entry.subjectId)?.name ?? "")}</strong><p>{entry.title}</p>

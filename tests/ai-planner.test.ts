@@ -19,7 +19,8 @@ const plan: GeneratedPlan = {
 };
 const ids = new Set([subject]);
 const validate = (candidate: GeneratedPlan, changes: Partial<PlannerInput> = {}, existing: Block[] = []) =>
-  validatePlan(candidate, { ...input, ...changes }, ids, existing);
+  // The fixture week is in October 2026: pin "now" to its start so these tests cover the other rules, not the past rule.
+  validatePlan(candidate, { ...input, ...changes }, ids, existing, { now: Date.parse("2026-10-03T00:00:00Z") });
 
 test("bilingual copy contains every AI Planner label, with no English fallback in Arabic", () => {
   assert.deepEqual(Object.keys(aiPlannerCopy.en).sort(), Object.keys(aiPlannerCopy.ar).sort());

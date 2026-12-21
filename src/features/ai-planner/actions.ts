@@ -3,13 +3,23 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { dateAdd, dayInZone, localParts, occurrences, toInstant, validZone, weekStart, type Block } from "@/features/planning/logic";
-import { hasWorkload, parsePlan, validateInput, validatePlan, type GeneratedPlan, type PlannerInput } from "./model";
+import { explainPlan } from "./explain";
+import { finalizePlan, hasWorkload, parsePlan, PLAN_LEAD_MINUTES, validateInput, validatePlan, type GeneratedPlan, type PlannerInput } from "./model";
 import { isProviderBusyError, requestPlan } from "./provider";
 import { aiAvailability, isAiUnavailable } from "@/features/ai/switch";
 import { consumeAiQuota } from "@/features/ai/quota";
 
-type Result = { ok: true; plan: GeneratedPlan } | { ok: false; error: "invalid" | "unavailable" | "expired" | "conflict" | "provider" | "busy" | "ai_off" | "limit_day" | "limit_minute" };
-type SaveResult = { ok: true; tasks: number; sessions: number; alreadySaved: boolean } | { ok: false; error: "invalid" | "unavailable" | "expired" | "conflict" };
+type Result = { ok: true; plan: GeneratedPlan } | { ok: false; error: "invalid" | "unavailable" | "expired" | "conflict" | "provider" | "busy" | "ai_off" | "limit_day" | "limit_minute" | "nofit" };
+type SaveResult = { ok: true; tasks: number; sessions: number; alreadySaved: boolean } | { ok: false; error: "invalid" | "unavailable" | "expired" | "conflict" | "past" };
+
+/** Said to the model when its answer breaks a hard rule, so the one retry can fix it. */
+const REJECTION: Record<string, string> = {
+  past: "A session started before `earliest`. Every session must start at or after it; skip past days and past hours.",
+  length: "A session was longer than input.sessionMinutes. Split it into several sessions of at most that length.",
+  unscheduled: "Some work was left unscheduled although free time remains this week. Use the free time, within the daily limit.",
+  overlap: "Sessions overlap each other or an existing/fixed event. Keep them apart.",
+  capacity: "A day has more minutes than input.dailyMinutes.",
+};
 
 function adjustmentItemsMatch(candidate: GeneratedPlan, current: GeneratedPlan) {
   if (candidate.items.length !== current.items.length) return false;
@@ -74,7 +84,8 @@ export async function generateAiPlan(input: PlannerInput, current?: GeneratedPla
     if ("error" in ctx) return fail(ctx.error);
     if (!hasWorkload(input)) return fail("invalid");
     if (adjustment && (adjustment.length > 500 || !adjustment.trim())) return fail("invalid");
-    if (current && (!adjustment || !parsePlan(current) || !validatePlan(current, input, ctx.subjectIds, ctx.existing).ok)) return fail("invalid");
+    // The plan being adjusted was valid when it was made; some of its sessions may have passed since, and the new plan must move them.
+    if (current && (!adjustment || !parsePlan(current) || !validatePlan(current, input, ctx.subjectIds, ctx.existing, { now: 0 }).ok)) return fail("invalid");
     const occupied = ctx.existing.map(x => {
       const start = localParts(x.starts_at, input.zone), end = localParts(x.ends_at, input.zone);
       return { date: start.day, start: start.time, end: end.time };
@@ -85,17 +96,23 @@ export async function generateAiPlan(input: PlannerInput, current?: GeneratedPla
     const quota = await consumeAiQuota(ctx.client, "planner");
     if (!quota.allowed) return fail(quota.reason === "day" ? "limit_day" : quota.reason === "minute" ? "limit_minute" : "ai_off");
     signal = AbortSignal.timeout(28000);
+    const now = Date.now();
+    let feedback: string | undefined;
     for (let attempt = 0; attempt < 2; attempt++) {
       if (signal.aborted) return fail("provider");
       const timing: typeof attempts[number] = { attempt: attempt + 1 };
       attempts.push(timing);
       const raw = await requestPlan(input, ctx.subjects.map(x => ({ id: x.id, name: x.name })), occupied, current, adjustment,
-        { signal, onStage: stage => { timing[stage] = elapsed(); } });
+        { signal, now, earliest: now + PLAN_LEAD_MINUTES * 60000, ...(feedback ? { feedback } : {}), onStage: stage => { timing[stage] = elapsed(); } });
       const plan = parsePlan(raw);
       if (!plan) { timing.outcome = "shape"; console.error("ai_planner_output_invalid", { kind: "shape" }); continue; }
-      const check = validatePlan(plan, input, ctx.subjectIds, ctx.existing);
+      // Hard rules on the model's output: not before now, not longer than the chosen length, work either scheduled or
+      // honestly reported as not fitting. An adjustment must schedule every item it already had.
+      const check = finalizePlan(plan, input, ctx.subjectIds, ctx.existing, { now, lead: PLAN_LEAD_MINUTES, allowShortfall: !current });
       timing.validation_complete = elapsed();
-      if (!check.ok) { timing.outcome = check.reason; console.error("ai_planner_output_invalid", { kind: check.reason }); continue; }
+      if (!check.ok) { timing.outcome = check.reason; feedback = REJECTION[check.reason] ?? `Rejected: ${check.reason}.`;
+        console.error("ai_planner_output_invalid", { kind: check.reason }); continue; }
+      if (!check.plan.sessions.length) return fail("nofit");
       if (current && !adjustmentItemsMatch(plan, current)) {
         timing.outcome = "adjustment_changed_items";
         console.error("ai_planner_output_invalid", { kind: "adjustment_changed_items" }); continue;
@@ -103,10 +120,11 @@ export async function generateAiPlan(input: PlannerInput, current?: GeneratedPla
       // Adjustments may be localized by Gemini. Keep the original validated
       // work-item labels and metadata; only the schedule's flexible sessions
       // are allowed to change.
-      const resultPlan = current ? { ...plan, items: current.items } : plan;
+      const kept = current ? { ...check.plan, items: current.items, ...(current.shortfall ? { shortfall: current.shortfall } : {}) } : check.plan;
+      // The summary and the "why" are composed from what was verified, never taken from the model.
       timing.outcome = "valid";
       outcome = "success";
-      return { ok: true, plan: resultPlan };
+      return { ok: true, plan: { ...kept, ...explainPlan(kept, input) } };
     }
     return fail("provider");
   } catch (error) {
@@ -128,15 +146,18 @@ export async function saveAiPlan(input: PlannerInput, candidate: GeneratedPlan, 
     if (!plan || !/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(requestId)) return { ok: false, error: "invalid" };
     // The RPC checks live conflicts under a database lock and handles same-request
     // replays before its conflict check. Do not let our preflight defeat idempotency.
-    const check = validatePlan(plan, input, ctx.subjectIds, []);
-    if (!check.ok) return { ok: false, error: check.reason === "overlap" ? "conflict" : "invalid" };
+    // Saving is strict about "now": a plan reviewed past its first session must be generated again.
+    const check = validatePlan(plan, input, ctx.subjectIds, [], { now: Date.now() });
+    if (!check.ok) return { ok: false, error: check.reason === "overlap" ? "conflict" : check.reason === "past" ? "past" : "invalid" };
+    const { shortfall, ...savedPlan } = plan;
+    void shortfall; // reported to the student; the database stores tasks and sessions only
     const resolved = (entry: { date: string; start: string; end: string }) => ({
       ...entry,
       startInstant: toInstant(entry.date, entry.start, input.zone),
       endInstant: toInstant(entry.date, entry.end, input.zone),
     });
     const payload = { input: { ...input, fixed: input.fixed.map(resolved) },
-      plan: { ...plan, sessions: plan.sessions.map(resolved) } };
+      plan: { ...savedPlan, sessions: plan.sessions.map(resolved) } };
     const result = await ctx.client.rpc("save_ai_weekly_plan", { p_request_id: requestId, p_payload: payload });
     if (result.error) {
       console.error("ai_planner_save_failed", { code: result.error.code });
