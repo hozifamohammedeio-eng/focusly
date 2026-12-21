@@ -4,8 +4,10 @@ import { confirmedDestination } from "@/features/auth/confirmed-destination";
 import { siteUrl } from "@/lib/env/server";
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  let path = "/login?status=invalidLink";
-  if (code && code.length <= 2048) {
+  // A provider sends ?error=... instead of a code when the person cancels or the sign-in fails.
+  const providerError = request.nextUrl.searchParams.get("error");
+  let path = providerError === "access_denied" ? "/login?status=cancelled" : providerError ? "/login?status=oauthError" : "/login?status=invalidLink";
+  if (!providerError && code && code.length <= 2048) {
     try {
       const client = await createClient();
       const { error } = await client.auth.exchangeCodeForSession(code);

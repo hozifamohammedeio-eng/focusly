@@ -18,6 +18,7 @@ type Table<Row, RequiredInsert extends object> = {
 export type Database = {
   public: {
     Tables: {
+      user_consents: Table<{ user_id: string; age_confirmed_at: string }, never>;
       study_reflections: Table<{ user_id: string; session_id: string; note: string; assessment: "understood" | "practice" | "revisit" | null; updated_at: string }, { user_id: string; session_id: string }>;
       study_experience_preferences: Table<{ user_id: string; glass_opacity: number; background: "plain" | "gradient"; density: "compact" | "detailed"; response_length: "short" | "detailed"; motivation: "off" | "gentle"; proactive: boolean; city_preview: boolean; city_preview_motion: boolean; city_life: boolean; updated_at: string }, { user_id: string }>;
       city_building_contributions: Table<{ user_id: string; session_id: string; reward_event_id: string; building_key: string; part: number; duration_seconds: number; session_started_at: string; session_ended_at: string; task_id: string | null; task_title: string | null; subject_id: string | null; subject_name: string | null; awarded_at: string }, { user_id: string; session_id: string; reward_event_id: string; building_key: string; part: number; duration_seconds: number; session_started_at: string; session_ended_at: string; awarded_at: string }>;
@@ -249,6 +250,10 @@ export type Database = {
       save_ai_weekly_plan: {
         Args: { p_request_id: string; p_payload: Json };
         Returns: Json;
+      };
+      accept_age_consent: {
+        Args: never;
+        Returns: string;
       };
       consume_ai_quota: {
         Args: { p_feature: string };

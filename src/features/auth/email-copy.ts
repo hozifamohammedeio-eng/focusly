@@ -17,6 +17,8 @@ export const emailCopy = {
     invalidLink:
       "This link is invalid or expired. Request a new email and try again.",
     unconfirmed: "Confirm your email before logging in.",
+    cancelled: "Google sign-in was cancelled. You can try again or use your email.",
+    oauthError: "We couldn't sign you in with Google. Please try again or use your email.",
   },
   ar: {
     forgot: "نسيت كلمة المرور؟",
@@ -37,5 +39,7 @@ export const emailCopy = {
     invalidLink:
       "الرابط غير صالح أو انتهت صلاحيته. اطلب رسالة جديدة وحاول مرة أخرى.",
     unconfirmed: "أكّد بريدك الإلكتروني قبل تسجيل الدخول.",
+    cancelled: "اتلغى الدخول بـ Google. تقدر تجرّب تاني أو تدخل بالإيميل.",
+    oauthError: "معرفناش ندخلك بـ Google. جرّب تاني أو استخدم الإيميل.",
   },
 } as const;

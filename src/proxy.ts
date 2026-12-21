@@ -42,6 +42,7 @@ export const config = {
     "/reset-password",
     "/auth/:path*",
     "/onboarding/:path*",
+    "/consent",
     "/app/:path*",
   ],
 };

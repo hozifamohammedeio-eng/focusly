@@ -17,3 +17,9 @@ second deletes counters 30 days old every night through pg_cron):
 companion 50 a day / 8 a minute, planner 10 / 3, weekly report 5 / 2 (days are UTC). A cached report is free; every
 generated report counts, `force: true` included. The app and the report function refuse AI requests when the function
 is missing, so on each project: **1. apply the two migrations, 2. deploy `generate-weekly-report`, 3. deploy the app.**
+
+## Age confirmation (order matters)
+
+1. apply `20261221140000_age_consent.sql`, 2. deploy the app (it has the `/consent` page), 3. apply
+`20261221150000_age_consent_required.sql`. Applying step 3 first blocks existing users with no way to accept.
+Accounts that existed before have no record and are asked once.

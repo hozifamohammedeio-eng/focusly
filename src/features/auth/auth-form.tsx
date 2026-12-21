@@ -4,6 +4,7 @@ import Link from "next/link";
 import { emailCopy } from "./email-copy";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { AGE_CONSENT } from "@/features/legal/content";
+import { GoogleButton } from "./google-button";
 import { login, signup, forgot, reset } from "./actions";
 import type { FormState } from "./state";
 import { useCopy } from "@/features/i18n/use-copy";
@@ -65,12 +66,13 @@ export function AuthForm({
                   : locale === "ar" ? "يلا نكمّل من حيث وقفنا." : "Let’s get you back to your study plan."}
           </p>
           {status &&
-            ["confirmed", "changed", "invalidLink"].includes(status) && (
+            ["confirmed", "changed", "invalidLink", "cancelled", "oauthError"].includes(status) && (
               <p role="status" className="mt-4">
-                {e[status as "confirmed" | "changed" | "invalidLink"]}
+                {e[status as "confirmed" | "changed" | "invalidLink" | "cancelled" | "oauthError"]}
               </p>
             )}
           {qaUnavailable && <div className="auth-info mt-5 grid gap-3" role="status"><p lang="ar" dir="rtl">تسجيل الدخول واستعادة كلمة المرور غير متاحين حتى تجهيز بيئة الاختبار. دي مش مشكلة في بريدك أو كلمة المرور.</p>{locale === "en" && <p>The test backend is not configured. Sign-in and password recovery are unavailable.</p>}<Link href="/qa" className="underline">{locale === "ar" ? "راجع الواجهات ببيانات تجريبية" : "Review interfaces with demo data"}</Link></div>}
+          {(mode === "login" || signingUp) && !qaUnavailable && <GoogleButton locale={locale} />}
           {state.success ? (
             <div role="status" className="mt-6">
               <h2>{e.check}</h2>

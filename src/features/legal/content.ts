@@ -26,6 +26,8 @@ export const privacy: Record<LegalLocale, LegalDocument> = {
     sections: [
       { title: "بيانات حسابك", items: [
         "الاسم والإيميل اللي بتسجل بيهم.",
+        "لو دخلت بـ Google: بنستلم من Google اسمك وإيميلك ورابط صورتك.",
+        "وقت ما أكدت سنك وموافقة ولي أمرك.",
         "كلمة السر: بيتعامل معاها نظام الدخول في Supabase وبتتخزن متشفرة، وإحنا ما بنشوفهاش.",
         "بيانات دراستك اللي بتدخلها: المرحلة والسنة ونظام التعليم والشعبة والتخصص.",
         "إعداداتك: اللغة، والشكل، واللون، ومدد التركيز والراحة، وهدفك اليومي، والمنطقة الزمنية.",
@@ -64,6 +66,7 @@ export const privacy: Record<LegalLocale, LegalDocument> = {
         "Vercel: استضافة الموقع (كود السيرفر بيشتغل في فرانكفورت)، وبيسجل بيانات تقنية للطلبات زي عنوان IP ونوع المتصفح.",
         "Google (Gmail SMTP): إرسال إيميلات تأكيد الحساب واستعادة كلمة السر.",
         "Google (Gemini): خصائص الذكاء الاصطناعي اللي فوق.",
+        "Google (تسجيل الدخول): لو اخترت الدخول بـ Google.",
       ] },
       { title: "مين يقدر يشوف بياناتك", paragraphs: [
         "كل مستخدم يشوف بياناته بس. صاحب الموقع عنده وصول لقاعدة البيانات علشان تشغيلها وإصلاح المشاكل. ما بنبيعش بياناتك لحد.",
@@ -78,7 +81,7 @@ export const privacy: Record<LegalLocale, LegalDocument> = {
       ] },
       { title: "لو عندك أقل من 18 سنة", paragraphs: [
         "لو عندك أقل من 13 سنة، ما تعملش حساب. لو عندك من 13 لـ 17 سنة، لازم ولي أمرك يقرا الصفحة دي ويوافق قبل ما تستخدم الموقع. ولو ولي أمر عايز يمسح حساب ابنه أو بنته، يبعت لنا على الإيميل اللي فوق.",
-        "وقت التسجيل بنطلب منك تأكد سنك وموافقة ولي أمرك لو أقل من 18. ما بنتحققش من ده بنفسنا.",
+        "وقت التسجيل (أو أول دخول بـ Google) بنطلب منك تأكد سنك وموافقة ولي أمرك لو أقل من 18. ما بنتحققش من ده بنفسنا.",
       ] },
       { title: "التغييرات والتواصل", paragraphs: [
         `لو غيرنا في الصفحة دي هنحدّث التاريخ اللي فوق. لأي سؤال: ${CONTACT_EMAIL}.`,
@@ -92,6 +95,8 @@ export const privacy: Record<LegalLocale, LegalDocument> = {
     sections: [
       { title: "Your account", items: [
         "The name and email you sign up with.",
+        "If you sign in with Google: Google gives us your name, email and a link to your picture.",
+        "The time you confirmed your age and your guardian's consent.",
         "Your password: handled by Supabase's sign-in system and stored hashed. We never see it.",
         "Study details you enter: stage, year, education system, branch, track and specialisation.",
         "Your settings: language, theme, accent colour, focus and break lengths, daily goal and time zone.",
@@ -130,6 +135,7 @@ export const privacy: Record<LegalLocale, LegalDocument> = {
         "Vercel: website hosting (server code runs in Frankfurt). It logs technical request data such as IP address and browser type.",
         "Google (Gmail SMTP): sends account confirmation and password reset emails.",
         "Google (Gemini): the AI features above.",
+        "Google (sign-in): if you choose to sign in with Google.",
       ] },
       { title: "Who can see your data", paragraphs: [
         "Each user sees only their own data. The website owner can access the database to run it and fix problems. We do not sell your data.",
@@ -144,7 +150,7 @@ export const privacy: Record<LegalLocale, LegalDocument> = {
       ] },
       { title: "If you are under 18", paragraphs: [
         "If you are under 13, do not create an account. If you are 13 to 17, a parent or guardian must read this page and agree before you use the site. A parent or guardian can ask us to delete a child's account at the email above.",
-        "When you sign up we ask you to confirm your age, and your guardian's consent if you are under 18. We do not verify this ourselves.",
+        "When you sign up (or first sign in with Google) we ask you to confirm your age, and your guardian's consent if you are under 18. We do not verify this ourselves.",
       ] },
       { title: "Changes and contact", paragraphs: [
         `If we change this page we will update the date above. Questions: ${CONTACT_EMAIL}.`,

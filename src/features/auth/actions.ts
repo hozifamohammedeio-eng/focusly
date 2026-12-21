@@ -59,7 +59,8 @@ export async function signup(
       email,
       password,
       options: {
-        data: { display_name: name },
+        // The database records the confirmation time from age_consent (checked above).
+        data: { display_name: name, age_consent: true },
         emailRedirectTo: `${siteUrl()}/auth/confirm`,
       },
     });
