@@ -182,3 +182,53 @@ test("reminders: create, edit and cancel reach the stored row", async () => {
   assert.equal((await confirm(await propose([{ tool: "cancel_reminder", args: { query: "مراجعة" } }]))).ok, true);
   assert.equal(db.study_reminders[0].status, "cancelled");
 });
+
+/** A student turn with the words they typed; the model's own choice of tool and subject name is what the server must correct. */
+const say = (calls, text, recent = []) => {
+  globalThis.__decision = { message: "", explicit: false, calls };
+  return agentMessage(text, "ar", recent, null, randomUUID(), session);
+};
+
+test("a request with a time becomes a Planner session even when the model picked the task tool", async () => {
+  const proposal = await say([{ tool: "create_task", args: { title: "مذاكرة الكيمياء", subject: "الكيمياء", day: "tomorrow", time: "17:00" } }],
+    "بكرة الساعة 5 العصر", [{ role: "student", text: "ساعدني أنظم مذاكرة الكيمياء" }]);
+  assert.deepEqual(proposal.pending.calls.map(call => call.tool), ["create_subject", "create_block"]);
+  assert.equal(proposal.pending.calls[1].args.time, "17:00");
+  assert.equal((await confirm(proposal)).ok, true);
+  assert.equal(db.tasks.length, 0, "no task is created");
+  assert.equal(db.study_blocks.length, 1);
+  const start = db.study_blocks[0].starts_at;
+  assert.equal(dayInZone(start, "Africa/Cairo"), tomorrow);
+  assert.equal(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(start)), "17:00");
+});
+
+test("asking for a task keeps it a task, with its time", async () => {
+  for (const text of ["ضيف مهمة حل واجب الكيمياء بكرة الساعة 5 العصر", "add a homework task tomorrow 5pm"]) {
+    const proposal = await say([{ tool: "create_task", args: { title: "حل واجب", day: "tomorrow", time: "17:00" } }], text);
+    assert.deepEqual(proposal.pending.calls.map(call => call.tool), ["create_task"], text);
+  }
+});
+
+test("a new subject keeps the student's own word, not the model's translation", async () => {
+  const proposal = await say([{ tool: "create_block", args: { title: "Chemistry study", subject: "Chemistry", day: "tomorrow", time: "17:00" } }],
+    "بكرة الساعة 5 العصر", [{ role: "student", text: "ساعدني أنظم مذاكرة الكيمياء" }]);
+  assert.equal(proposal.pending.calls[0].args.title, "الكيمياء");
+  assert.equal((await confirm(proposal)).ok, true);
+  assert.deepEqual(db.subjects.map(row => row.name).sort(), ["Arabic", "History", "الكيمياء"].sort());
+  assert.equal(db.study_blocks[0].subject_id, db.subjects.find(row => row.name === "الكيمياء").id);
+});
+
+test("without the word in the conversation, an Arabic student still gets the Arabic name; unknown names stay as written", async () => {
+  const known = await say([{ tool: "create_block", args: { subject: "Biology", day: "tomorrow", time: "17:00" } }], "ذاكرلي بكرة 5");
+  assert.equal(known.pending.calls[0].args.title, "الأحياء");
+  const own = await say([{ tool: "create_block", args: { subject: "علم الفلك", day: "tomorrow", time: "17:00" } }], "ذاكرلي بكرة 5");
+  assert.equal(own.pending.calls[0].args.title, "علم الفلك");
+});
+
+test("existing subjects still match across languages and the Arabic article", async () => {
+  for (const [wanted, said] of [["التاريخ", "ذاكر التاريخ"], ["history", "history"], ["Arabic", "ذاكر اللغة العربية"]]) {
+    const proposal = await say(session5pm(wanted), said);
+    assert.deepEqual(proposal.pending.calls.map(call => call.tool), ["create_block"], wanted);
+    assert.equal(db.subjects.length, 2);
+  }
+});

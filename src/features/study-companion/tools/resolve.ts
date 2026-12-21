@@ -46,8 +46,18 @@ export function subjectMatch(snapshot: AgentSnapshot, query: string | undefined,
     ? { kind: "ambiguous", choices: same.slice(0, 5) } : match;
 }
 const bare = (text: string) => norm(text).split(" ").map(word => word.replace(/^ال(?=..)/u, "")).join(" ");
+/** The name as the student wrote it: the word in what they said that is a spelling of this subject, else the Arabic label for an Arabic student. */
+export function writtenSubjectName(wanted: string, said: string[], locale: "ar" | "en"): string {
+  const spellings = aliases(wanted);
+  for (const text of said.slice().reverse()) {
+    const word = text.split(/[\s،,.؟?!:؛;"«»()]+/u).find(part => part && spellings.has(bare(part)));
+    if (word) return word;
+  }
+  const label = Object.values(LABELS).find(labels => labels.some(item => bare(item) === bare(wanted)));
+  return locale === "ar" && label ? label[1] : wanted.trim();
+}
 /** Every spelling of one subject name: as written, and both catalogue labels when it is a catalogue subject. */
-function aliases(name: string): Set<string> {
+export function aliases(name: string): Set<string> {
   const term = bare(name);
   const known = Object.values(LABELS).filter(labels => labels.some(label => bare(label) === term));
   return new Set([term, ...known.flat().map(bare)]);

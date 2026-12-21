@@ -72,8 +72,8 @@ function plannedSlot(snapshot: AgentSnapshot, day: string): AgentCall | null {
 
 /** A confirmation card is shown only for changes that can run: targets resolved, required details present. */
 function propose(calls: AgentCall[], text: string, locale: Locale, memory: AgentRef | null, requestId: string,
-  snapshot: AgentSnapshot, session: AgentMemory): Extract<AgentOutcome, { ok: true }> {
-  const checked = preflight(freezePlanDates(calls, snapshot.today), snapshot, locale, memory, session);
+  snapshot: AgentSnapshot, session: AgentMemory, said: string[] = []): Extract<AgentOutcome, { ok: true }> {
+  const checked = preflight(freezePlanDates(calls, snapshot.today), snapshot, locale, memory, session, said);
   if (!checked.ok) {
     const call = checked.call ?? calls[0]!;
     return { ok: true, text: checked.message,
@@ -141,10 +141,11 @@ export async function agentMessage(message: string, locale: Locale, recent: Rece
     const session = context.memory;
     if (/^(?:undo|undo that|رجعها|رجعه|رجعها زي (?:الاول|الأول)|لا رجع المعاد)$/iu.test(message.trim()))
       return undoAgentAction(session.undo, locale);
+    const said = [message, ...recent.filter(item => item.role === "student").map(item => item.text)];
     const fast = fastDecision(message.trim(), snapshot, context);
     if (fast) {
       if (fast.confirm || fast.calls.some(needsPlanReview)) return propose(fast.calls,
-        companionTone.confirm(locale, fast.calls.length), locale, memory, requestId, snapshot, session);
+        companionTone.confirm(locale, fast.calls.length), locale, memory, requestId, snapshot, session, said);
       return perform(fast.calls, locale, memory, requestId, initial, session);
     }
     // A common read can be answered without an AI call or a write.
@@ -175,7 +176,7 @@ export async function agentMessage(message: string, locale: Locale, recent: Rece
     }
     const confirm = calls.some(call => writeTools.has(call.tool)) &&
       (calls.length > 1 || calls.some(needsPlanReview) || calls.some(call => destructiveTools.has(call.tool)) || !decision.explicit || !directToolCommand(calls[0]!, message));
-    if (confirm) return propose(calls, companionTone.confirm(locale, calls.length), locale, memory, requestId, snapshot, session);
+    if (confirm) return propose(calls, companionTone.confirm(locale, calls.length), locale, memory, requestId, snapshot, session, said);
     return perform(calls, locale, memory, requestId, initial, session);
   } catch (cause) {
     if (isAiUnavailable(cause)) return { ok: false, text: AI_UNAVAILABLE_MESSAGE[locale] };
