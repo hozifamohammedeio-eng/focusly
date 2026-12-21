@@ -27,6 +27,15 @@ export async function testAiQuota({ db, equal, rejects, asUser, first, second })
   await rejects("select public.consume_ai_quota('unknown')", "22023", "unknown feature refused");
   await rejects("select * from private.ai_rate_usage", "42501", "a user cannot read the counters");
   await rejects("update private.ai_rate_usage set day_count = 0", "42501", "a user cannot reset the counters");
+  // Retention: rows 30 days old or older are removed for every user, including users who never come back.
+  await db.exec("reset role");
+  for (const [age, user] of [[29, first], [30, first], [31, second], [400, second]])
+    await db.query("insert into private.ai_rate_usage(user_id, feature, day, day_count) values ($1,'companion',(now() at time zone 'utc')::date - $2::int,1)", [user, age]);
+  equal((await db.query("select private.purge_ai_rate_usage() n")).rows[0].n, 3, "30, 31 and 400 day old counters removed");
+  equal((await db.query("select count(*)::int n from private.ai_rate_usage where day <= (now() at time zone 'utc')::date - 30")).rows[0].n, 0, "nothing 30 days or older remains");
+  equal((await db.query("select count(*)::int n from private.ai_rate_usage where day = (now() at time zone 'utc')::date - 29")).rows[0].n, 1, "a 29 day old counter is kept");
+  await asUser(first);
+  await rejects("select private.purge_ai_rate_usage()", "42501", "users cannot run the purge");
   await db.exec("reset role; set role anon;");
   await rejects("select public.consume_ai_quota('planner')", "42501", "anonymous callers cannot use it");
   await db.exec("reset role");
