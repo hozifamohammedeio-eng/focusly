@@ -48,7 +48,9 @@ export async function signup(
     !validName(name) ||
     !validEmail(email) ||
     !validPassword(password) ||
-    password !== textField(form, "confirm")
+    password !== textField(form, "confirm") ||
+    // Age 13+ and, under 18, guardian consent: required by the form and checked here so it cannot be skipped.
+    textField(form, "age_consent") !== "on"
   )
     return { error: "invalid" };
   try {

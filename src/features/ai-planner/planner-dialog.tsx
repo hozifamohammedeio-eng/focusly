@@ -6,6 +6,7 @@ import { PlannerRequestTimeout, runGenerationOnce } from "./generation-control";
 import { hasWorkload, type FixedEvent, type GeneratedPlan, type PlannerInput } from "./model";
 import { aiPlannerCopy } from "@/features/i18n/ai-planner";
 import { useLocale } from "@/features/i18n/locale-provider";
+import { AI_NOTICE } from "@/features/legal/content";
 import { subjectLabel } from "@/features/i18n/phase2";
 import { useCopy } from "@/features/i18n/use-copy";
 import { dateAdd, formatDay, toInstant, type Subject } from "@/features/planning/logic";
@@ -93,6 +94,7 @@ export default function PlannerDialog({ subjects, weekStart, zone, onClose }: {
     {saved ? <div className={styles.saved}><p>{t.saved}</p><Link className={styles.primary} href="/app/planner" onClick={onClose}>{t.viewPlanner}</Link>
       <button className={styles.secondary} type="button" onClick={onClose}>{t.close}</button></div> :
     <form ref={form} onSubmit={e => e.preventDefault()} className={styles.content}>
+      <p className={styles.aiNotice}>{AI_NOTICE[locale]}</p>
       {!plan && step === 0 && <section className={styles.stack} aria-label={t.subjects}>
         {subjects.length === 0 ? <p>{t.noSubjects}</p> : subjects.map(subject => <div className={styles.subject} key={subject.id}>
           <strong>{subjectLabel(subjectCopy, subject.name)}</strong>

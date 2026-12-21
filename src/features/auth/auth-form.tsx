@@ -3,6 +3,7 @@ import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import { emailCopy } from "./email-copy";
 import { useLocale } from "@/features/i18n/locale-provider";
+import { AGE_CONSENT } from "@/features/legal/content";
 import { login, signup, forgot, reset } from "./actions";
 import type { FormState } from "./state";
 import { useCopy } from "@/features/i18n/use-copy";
@@ -28,6 +29,8 @@ export function AuthForm({
   const t = useCopy();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  // Controlled so a server error does not silently untick it.
+  const [consent, setConsent] = useState(false);
   const submitting = useRef(false);
   const [state, action, pending] = useActionState<FormState, FormData>(
     async (previous, form) => {
@@ -123,6 +126,13 @@ export function AuthForm({
                 {(signingUp || mode === "reset") && (
                   <PasswordField label={t.confirm} name="confirm" fresh />
                 )}
+                {signingUp && (
+                  <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-6">
+                    <input type="checkbox" name="age_consent" required checked={consent} onChange={(e) => setConsent(e.target.checked)}
+                      className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]" />
+                    <span>{AGE_CONSENT[locale]}</span>
+                  </label>
+                )}
               </fieldset>
               {state.error && !qaUnavailable && (
                 <p className="form-error" role="alert">
@@ -134,6 +144,14 @@ export function AuthForm({
                 <Link className="underline" href="/confirm-email">{locale === "ar" ? "إعادة إرسال الرسالة" : "Resend confirmation email"}</Link>
                 <button type="button" className="text-start underline" onClick={() => { setEmail(""); document.getElementById("email")?.focus(); }}>{locale === "ar" ? "تغيير الإيميل" : "Change email"}</button>
               </div>}
+              {signingUp && (
+                <p className="auth-consent muted text-sm leading-6">
+                  {locale === "ar" ? "بإنشاء الحساب إنت موافق على " : "By creating an account you agree to the "}
+                  <Link className="underline" href="/terms">{locale === "ar" ? "شروط الاستخدام" : "Terms of use"}</Link>
+                  {locale === "ar" ? " و" : " and "}
+                  <Link className="underline" href="/privacy">{locale === "ar" ? "سياسة الخصوصية" : "Privacy policy"}</Link>.
+                </p>
+              )}
               <Button type="submit" disabled={pending} className="!h-12 w-full">
                 {pending
                   ? t.working

@@ -44,3 +44,5 @@
 @keyframes reveal { from { visibility: hidden; } to { visibility: visible; } }
 @media (max-width: 768px) { .host { inset-inline-start: 16px; inset-inline-end: auto; inset-block-end: calc(var(--fx-bottom-bar, 92px) + env(safe-area-inset-bottom, 0px) + 16px); max-width: calc(100vw - 32px); } .panel { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - var(--fx-bottom-bar, 92px) - 3rem); border-radius: 1.5rem; } .bubble { width: 3.5rem; height: 3.5rem; } .messages { min-height: 8rem; } }
 @media (prefers-reduced-motion: reduce) { .panel, .welcome, .speech, .workingDot { animation: none; } .bubble, .quick button { transition: none; } .messages { scroll-behavior: auto; } }
+
+.aiNotice { margin: 0; padding: .25rem .9rem 0; color: var(--fx-muted, var(--muted)); font-size: .75rem; line-height: 1.5; }

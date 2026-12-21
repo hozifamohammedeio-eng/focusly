@@ -95,7 +95,7 @@ export async function Landing() {
         </section>
         <section className={styles.final}><h2>{ar ? "جاهز تنظم مذاكرتك؟" : "Ready to make studying feel easier?"}</h2><p>{ar ? "ابدأ بخطوة بسيطة، وخلي كل يوم أقرب لهدفك." : "Build better study habits, one focused day at a time."}</p><ButtonLink href="/signup">{ar ? "ابدأ مع Focusly" : "Start Using Focusly"}</ButtonLink></section>
       </Reveal></main>
-      <footer className={styles.footer}><div><span className={styles.brand} dir="ltr">focusly.</span><p>{ar ? "تخطيط وتركيز وتقدّم. في مكان واحد." : "Study planning, focus, and progress. Together."}</p></div><nav aria-label={ar ? "روابط إضافية" : "Footer"}><Link href="/login">{ar ? "تسجيل الدخول" : "Log in"}</Link><Link href="/signup">{ar ? "إنشاء حساب" : "Create account"}</Link></nav></footer>
+      <footer className={styles.footer}><div><span className={styles.brand} dir="ltr">focusly.</span><p>{ar ? "تخطيط وتركيز وتقدّم. في مكان واحد." : "Study planning, focus, and progress. Together."}</p></div><nav aria-label={ar ? "روابط إضافية" : "Footer"}><Link href="/login">{ar ? "تسجيل الدخول" : "Log in"}</Link><Link href="/signup">{ar ? "إنشاء حساب" : "Create account"}</Link><Link href="/privacy">{ar ? "سياسة الخصوصية" : "Privacy"}</Link><Link href="/terms">{ar ? "شروط الاستخدام" : "Terms"}</Link></nav></footer>
     </div>
   );
 }

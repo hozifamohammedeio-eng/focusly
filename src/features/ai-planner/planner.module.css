@@ -87,3 +87,5 @@
 :global(html[data-motion="reduce"]) .launcher:hover { transform: none; }
 @media (max-width: 600px) { .footer { background: var(--fx-surface); border-block-start: 1px solid var(--fx-edge);} .dialog { border-radius: 0; } }
 .eyebrow { color: var(--fx-accent-text); }
+
+.aiNotice { margin: 0 0 14px; color: var(--muted); font-size: .8rem; line-height: 1.6; }

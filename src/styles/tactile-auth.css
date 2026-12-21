@@ -64,6 +64,8 @@ html body .auth-page {
 }
 .auth-page .auth-form a:not(.focusly-button):active { box-shadow: var(--fx-shadow-in); background: var(--fx-inset-bg); }
 .auth-page .auth-form p.muted a:not(.focusly-button) { margin-inline-start: var(--fx-space-2); }
+/* Links inside the consent sentence stay part of the sentence, not pills. */
+.auth-page .auth-form p.auth-consent a:not(.focusly-button) { display: inline; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-decoration: underline; }
 
 /* The show / hide control inside the password field. */
 .auth-page .auth-password .field { padding-inline-end: 5.5rem; }

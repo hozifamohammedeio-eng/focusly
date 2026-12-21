@@ -6,6 +6,7 @@ import { announceStudyChange } from "@/features/planning/live-context";
 import { useRouter } from "next/navigation";
 import { usePathname } from "next/navigation";
 import { useLocale } from "@/features/i18n/locale-provider";
+import { AI_NOTICE } from "@/features/legal/content";
 import { Button } from "@/components/ui/button";
 import { agentMessage, chooseAgentCandidate, confirmAgentCalls, type AgentOutcome } from "./agent-actions";
 import { applyDayPlan, proposeDayPlan, saveCompanionName,
@@ -269,6 +270,7 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
           {page === "tasks" ? locale === "ar" ? "مهام النهاردة" : "Today's tasks" : locale === "ar" ? "بكرة" : "Tomorrow"}</button>
         <button type="button" onClick={() => { say(t.reminderPrompt); inputRef.current?.focus(); }} disabled={pending}>{t.remind}</button>
       </div>
+      <p className={styles.aiNotice}>{AI_NOTICE[locale]}</p>
       <form className={styles.inputRow} onSubmit={send}>
         <label className="sr-only" htmlFor="companion-message">{t.placeholder}</label>
         <textarea ref={inputRef} id="companion-message" value={draft} onChange={event => {

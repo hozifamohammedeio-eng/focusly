@@ -73,12 +73,21 @@ test("signup opens confirmation screen and uses trusted token-hash destination",
         email: "student@example.com",
         password: "test-password",
         confirm: "test-password",
+        age_consent: "on",
       }),
     ),
     (error) => error.path === "/confirm-email?notice=sent",
   );
   assert.equal(app.jar.get(PENDING_EMAIL_COOKIE)?.value, "student@example.com");
   assert.ok(Number(app.jar.get(RESEND_AFTER_COOKIE)?.value) > Date.now());
+});
+test("signup without the age and guardian confirmation is refused before reaching Auth", async () => {
+  let called = false;
+  const app = harness({ signUp: async () => { called = true; return { data: { session: null }, error: null }; } });
+  const fields = { name: "Student", email: "student@example.com", password: "test-password", confirm: "test-password" };
+  assert.deepEqual(await app.signup({}, form(fields)), { error: "invalid" });
+  assert.deepEqual(await app.signup({}, form({ ...fields, age_consent: "no" })), { error: "invalid" });
+  assert.equal(called, false);
 });
 test("auth UI includes the acknowledged Spam/Junk notice and password controls", () => {
   const formSource = fs.readFileSync(new URL("../src/features/auth/auth-form.tsx", import.meta.url), "utf8");
@@ -144,6 +153,7 @@ test("misconfigured immediate signup never falsely reports email delivery", asyn
       {},
       form({
         name: "Student",
+        age_consent: "on",
         email: "student@example.com",
         password: "test-password",
         confirm: "test-password",
