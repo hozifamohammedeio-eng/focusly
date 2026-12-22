@@ -1,0 +1,77 @@
+/* The 2D city: the same night palette, amber accent and card as the 3D one, drawn as three streets above the sea. */
+.city {
+  --sky-1: #2b2352; --sky-2: #7d4a7e; --sky-3: #ee9a63; --land-1: #4b3a45; --land-2: #35303a; --land-3: #262831; --sea: #1c2546; --glow: #ffcf85; --plan: #ffe7c0;
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 24px; color: var(--ink); color-scheme: dark; font-size: 16px; line-height: 1.5;
+  background: linear-gradient(180deg, var(--sky-1), var(--sky-2) 160px, var(--sky-3) 330px);
+}
+.city[data-light="day"] { --sky-1: #1f5f9e; --sky-2: #4d94c8; --sky-3: #a9d3ea; --land-1: #4d6a55; --land-2: #3a5547; --land-3: #2b433c; --sea: #14506f; --glow: #fff1cf; --plan: #fffaf0; }
+.city[data-light="night"] { --sky-1: #060a1c; --sky-2: #121c42; --sky-3: #313a68; --land-1: #262c43; --land-2: #1d2236; --land-3: #161a2b; --sea: #0a1128; }
+.city *, .city *::before, .city *::after { box-sizing: border-box; min-width: 0; }
+.city button { font: inherit; color: inherit; cursor: pointer; }
+.city :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.header { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 18px 20px 0; }
+.header h1 { margin: 0; font-size: 32px; line-height: 1.1; font-weight: 700; text-shadow: 0 2px 14px #0009; }
+.header p { margin: 6px 0 0; font-size: 14px; color: #fff; text-shadow: 0 1px 8px #000c; }
+.header .clock { flex: none; display: flex; gap: 9px; margin: 0; padding: 9px 15px; border-radius: 14px; background: var(--well); text-shadow: none; font-variant-numeric: tabular-nums; }
+.clock b { color: #ffd58a; }
+.sky { position: absolute; inset: 0 0 auto; height: 300px; z-index: -1; }
+.sky i { position: absolute; border-radius: 50%; }
+.sky i:first-child { width: 74px; height: 74px; top: 96px; inset-inline-end: 47%; background: var(--glow); box-shadow: 0 0 60px 24px color-mix(in srgb, var(--glow) 45%, transparent); }
+[data-light="night"] .sky i:first-child { width: 44px; height: 44px; top: 80px; background: #e8ecff; }
+[data-light="night"] .sky i:last-child { width: 2px; height: 2px; top: 30px; left: 12%; background: #fff; box-shadow: 60px 34px #fffc, 130px 8px #fff9, 210px 60px #fffb, 300px 22px #fff8, 390px 76px #fff9, 470px 14px #fffc, 560px 50px #fff8, 650px 26px #fffa, 740px 70px #fff7; }
+
+.streets { display: grid; grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto auto auto; margin-top: 4px; --beside: -372px; }
+.street { grid-column: 1; position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 4px; padding: 14px 16px 16px; }
+/* The ground of each street: a hill behind it and a road with lamps under the buildings. */
+.street::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; inset-inline-end: var(--beside); height: 104px; background: var(--land-1); border-start-start-radius: 60% 22px; border-start-end-radius: 40% 14px; }
+.street[data-row="1"]::before { inset-block: 0; height: auto; background: linear-gradient(var(--land-1), var(--land-2)); border-radius: 0; }
+.street[data-row="2"]::before { inset-block: 0; height: auto; background: linear-gradient(var(--land-2), var(--land-3)); border-radius: 0; }
+.street::after { content: ""; position: absolute; z-index: -1; inset: auto 0 4px; inset-inline-end: var(--beside); height: 4px; opacity: .8; background: radial-gradient(circle, #ffc46b 1.6px, transparent 2.4px) 0 0 / 26px 4px; }
+
+.building { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-height: 44px; padding: 6px 2px 8px; border: 0; border-radius: 18px; background: none; }
+.building:hover { background: #fff1; }
+.building[aria-pressed="true"] { background: #ffd58a24; box-shadow: inset 0 0 0 2px var(--amber); }
+.art { display: block; width: 100%; height: 118px; overflow: visible; transition: transform .35s cubic-bezier(.2, 1.2, .3, 1); transform-origin: 50% 100%; }
+.building[data-hero="true"] .art { height: 236px; }
+.building:hover .art, .building[aria-pressed="true"] .art { transform: scale(1.05); }
+.label { display: grid; justify-items: center; align-content: start; gap: 2px; width: 100%; min-height: 58px; text-align: center; }
+.label b { display: grid; align-items: center; min-height: 34px; font-size: 13.5px; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; text-shadow: 0 1px 4px #0009; }
+.label small { display: inline-flex; align-items: center; white-space: pre; padding: 1px 9px; border-radius: 9px; background: var(--well); color: var(--soft); font-size: 12px; font-variant-numeric: tabular-nums; }
+.lock { width: 10px; height: 12px; margin-inline-end: 5px; flex: none; fill: #ffd58a; } .lock path { fill: none; stroke: #ffd58a; stroke-width: 1.6; }
+.building[data-hero="true"] .label b { color: #ffd58a; font-weight: 700; }
+.building[data-full="true"] .label small { background: var(--amber); color: #1b120b; font-weight: 700; }
+
+.plot { fill: #0004; }
+.plan { fill: color-mix(in srgb, var(--plan) 12%, transparent); stroke: color-mix(in srgb, var(--plan) 72%, transparent); stroke-width: 1.1; vector-effect: non-scaling-stroke; stroke-dasharray: 3 2.5; }
+.level { stroke: color-mix(in srgb, var(--plan) 26%, transparent); stroke-width: .6; }
+.shade { fill: #1b0f2a; opacity: .24; }
+.window { fill: #ffe2a0; opacity: .92; }
+[data-light="day"] .window { fill: #35576f; opacity: .55; }
+.detail { fill: none; stroke: #2a1a12; stroke-opacity: .42; stroke-width: 1.3; }
+.edge { stroke: #ffc561; stroke-width: 2.4; }
+.lights { fill: none; stroke: #ffc561; stroke-width: 1.8; filter: drop-shadow(0 0 3px #ffb03a); }
+.garden { fill: #58b06c; }
+.crown { fill: #ffd15c; stroke: #a56513; stroke-width: 1; filter: drop-shadow(0 0 4px #ffc561); }
+
+.streets .card { grid-column: 2; grid-row: 1 / span 3; align-self: start; width: auto; max-height: none; margin: 34px 16px 16px; }
+.hint { grid-column: 2; grid-row: 1 / span 3; align-self: start; margin: 60px 16px 16px; padding: 18px; border-radius: 22px; background: var(--panel); box-shadow: inset 0 1px 0 var(--edge), 0 6px 0 #0d0906; color: var(--soft); }
+.shore { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; min-height: 76px; padding: 14px 20px; padding-inline-start: calc(20px + var(--dock-clear, 60px)); background: linear-gradient(var(--sea), color-mix(in srgb, var(--sea) 70%, #000)); }
+.shore p { flex: 1 1 240px; margin: 0; font-size: 14px; color: var(--ink); }
+.shore button { min-height: 44px; margin-inline-start: auto; padding: 0 18px; border: 0; border-radius: 13px; background: var(--well); color: #ffd58a; font-size: 14px; font-weight: 600; }
+
+@media (max-width: 1060px) { .streets { grid-template-columns: minmax(0, 1fr) 310px; --beside: -310px; } }
+/* Phones and tablets: one column, and the card opens under the street that was pressed. */
+@media (max-width: 860px) {
+  .streets { display: block; margin-top: -10px; --beside: 0px; } .sky i:first-child { inset-inline-end: 16%; }
+  .streets .card { margin: 12px; scroll-margin-block: 12px 116px; } .hint { margin: 0; border-radius: 0; background: var(--land-3); box-shadow: none; font-size: 14px; text-align: center; padding: 10px 16px; }
+}
+@media (max-width: 768px) { .shore { --dock-clear: 0px; } }
+@media (max-width: 620px) {
+  .header { padding: 14px 14px 0; } .header h1 { font-size: 26px; } .header p { font-size: 13px; } .header .clock { padding: 7px 12px; }
+  .street { gap: 2px; padding: 10px 6px 14px; }
+  .art { height: 84px; } .building[data-hero="true"] .art { height: 178px; }
+  .label b { font-size: 12px; } .label small { padding: 1px 3px; font-size: 11px; } .lockWord { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .city *, .city *::before, .city *::after { animation: none !important; transition: none !important; } }
+:global(html[data-motion="reduce"]) .city *, :global(html[data-motion="reduce"]) .city *::before, :global(html[data-motion="reduce"]) .city *::after { animation: none !important; transition: none !important; }

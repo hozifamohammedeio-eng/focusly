@@ -36,6 +36,9 @@ export type City3DStrings = {
     waiting: string; built: (name: string, n: number, need: number) => string; outcome: Record<FloorOutcome, string>;
   };
   buildingLine: (name: string, floors: number, need: number, upgrades: number) => string;
+  /** The 2D city and the switch between the two views. */
+  view2D: string; view3D: string; pickHint: string; districts: [string, string, string]; lockedShort: string;
+  why2D: Record<"no_webgl" | "software" | "weak" | "failed" | "slow" | "forced", string>;
 };
 
 const arSessions = (n: number) => n === 1 ? "جلسة واحدة" : n === 2 ? "جلستين" : n < 11 ? `${n} جلسات` : `${n} جلسة`;
@@ -90,6 +93,16 @@ export const city3dCopy: Record<Locale, City3DStrings> = {
       built: (name, n, need) => `اتبنى الدور ${n} من ${need} في ${name}.`,
       outcome: { floor: "اتبنى دور جديد.", too_short: "الجلسة كانت أقصر من المطلوب، فما اتبناش دور.", daily_cap: "وصلت لحد أدوار النهارده، فما اتبناش دور.", no_building: "الجلسة دي كانت من غير بناء.", building_complete: "المبنى ده كان خلص، فما اتبناش دور.", building_locked: "المبنى ده كان مقفول، فما اتبناش دور.", started_before_v2: "الجلسة دي بدأت قبل المدينة الجديدة، فمش بتبني دور.", error: "حصلت مشكلة في المدينة وما اتبناش دور. الـ XP والعملات اتحفظوا." },
     },
+    view2D: "العرض الخفيف 2D", view3D: "العرض 3D", pickHint: "اختار مبنى عشان تشوف تفاصيله وتبدأ فيه.",
+    districts: ["وسط المدينة", "مباني متوسطة", "مباني صعبة"], lockedShort: "مقفول",
+    why2D: {
+      no_webgl: "المتصفح ده مش بيدعم الـ 3D، فدي مدينتك في العرض الخفيف. كل حاجة شغالة فيه.",
+      software: "الـ 3D هيبقى بطيء على الجهاز ده، فدي مدينتك في العرض الخفيف. كل حاجة شغالة فيه.",
+      weak: "اخترنا لك العرض الخفيف عشان يبقى سريع على جهازك. كل حاجة شغالة فيه.",
+      failed: "الـ 3D وقف، فحوّلناك للعرض الخفيف. تقدمك محفوظ زي ما هو.",
+      slow: "الـ 3D كان بطيء على جهازك، فحوّلناك للعرض الخفيف. تقدمك محفوظ زي ما هو.",
+      forced: "وضع التجربة: بنعرض العرض الخفيف كأن الجهاز مش بيشغّل 3D.",
+    },
     buildingLine: (name, floors, need, up) => `${name}: ${floors} من ${need} دور${up ? `، ${up} من 3 تطويرات` : ""}`,
   },
   en: {
@@ -138,6 +151,16 @@ export const city3dCopy: Record<Locale, City3DStrings> = {
       waiting: "Your session is saved, but the reward hasn't arrived yet. We'll try again automatically.",
       built: (name, n, need) => `Floor ${n} of ${need} built in ${name}.`,
       outcome: { floor: "A new floor was built.", too_short: "The session was shorter than needed, so no floor was built.", daily_cap: "You'd reached today's floor limit, so no floor was built.", no_building: "This session was without building.", building_complete: "That building was already complete, so no floor was built.", building_locked: "That building was locked, so no floor was built.", started_before_v2: "This session started before the new city, so it doesn't build a floor.", error: "Something went wrong in the city and no floor was built. Your XP and coins are saved." },
+    },
+    view2D: "Light 2D view", view3D: "3D view", pickHint: "Pick a building to see its details and start on it.",
+    districts: ["City centre", "Medium buildings", "Hard buildings"], lockedShort: "Locked",
+    why2D: {
+      no_webgl: "This browser doesn't support 3D, so here is your city in the light view. Everything works here.",
+      software: "3D would be slow on this device, so here is your city in the light view. Everything works here.",
+      weak: "We picked the light view so your city stays fast on this device. Everything works here.",
+      failed: "3D stopped, so we switched to the light view. Your progress is exactly as it was.",
+      slow: "3D was slow on this device, so we switched to the light view. Your progress is exactly as it was.",
+      forced: "Test mode: showing the light view as if this device couldn't run 3D.",
     },
     buildingLine: (name, floors, need, up) => `${name}: ${floors} of ${need} floors${up ? `, ${up} of 3 upgrades` : ""}`,
   },

@@ -240,12 +240,12 @@ test("the message for existing users: only when the server says so, saved when i
   const live = read("../src/features/city3d/city3d-live.tsx");
   assert.match(live, /const noticeOpen = introOver && notice && !noticeClosed;/);
   assert.match(live, /if \(!noticeOpen \|\| noticeSaved\.current\) return;/);
-  assert.match(read("../src/features/city3d/city3d-experience.tsx"), /if \(status === "failed"\) onIntroOver\?\.\(\);/, "still shown when 3D cannot start");
+  assert.match(read("../src/features/city3d/city3d-experience.tsx"), /if \(status === "failed"\) \{ onIntroOver\?\.\(\);/, "still shown when 3D cannot start");
   for (const l of ["ar", "en"] as const) assert.ok(city3dCopy[l].legacyNotice.length < 200, "one short message");
 });
 
 test("card: every number comes from the account, and upgrades stay visible on short screens", () => {
-  const ui = read("../src/features/city3d/city3d-experience.tsx"), css = read("../src/features/city3d/city3d.module.css");
+  const ui = read("../src/features/city3d/building-card.tsx"), css = read("../src/features/city3d/city3d.module.css");
   assert.match(read("../src/features/city3d/city3d-live.tsx"), /focusSeconds=\{state\.focusSeconds\}/);
   assert.match(ui, /minutes = focusSeconds \? Math\.round\(\(focusSeconds\[sel\] \?\? 0\) \/ 60\)/, "measured time, not 25 x floors");
   assert.match(ui, /t\.upgradesDone\(ups, UPGRADE_COUNT\)/);

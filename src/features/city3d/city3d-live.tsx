@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { city3dCopy } from "@/features/i18n/city3d";
 import { markCitySeen, recoverCityRewards, upgradeCityBuilding } from "./actions";
-import { City3DExperience } from "./city3d-experience";
+import { CityView } from "./city-view";
 import { BUILDINGS } from "./model";
 import type { CityV2State } from "./state";
 import styles from "./city3d-live.module.css";
@@ -76,7 +76,7 @@ export function City3DLive({ initial }: { initial: CityV2State }) {
       {noticeOpen && <div className={styles.note} role="note"><p>{t.legacyNotice}</p>
         <button type="button" onClick={closeNotice}>{t.gotIt}</button></div>}
       <div role="status" className={styles.live}>{message && <p className={styles.note}>{message}</p>}</div>
-      <City3DExperience
+      <CityView
         className={styles.city ?? ""} locale={locale} progress={state.progress} introSeen={state.introSeen} onIntroShown={saveIntro} onIntroOver={onIntroOver}
         focusHref={id => `/app/focus?building=${id}`} focusSeconds={state.focusSeconds}
         coins={state.coins} upgradeCosts={state.upgradeCosts} busy={busy} onUpgrade={k => void upgrade(k)}

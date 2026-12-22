@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { City3DExperience } from "./city3d-experience";
+import { CityView } from "./city-view";
 import { DEMO, UPGRADE_COUNT, type CityProgress, type TimeOfDay } from "./model";
 
 /**
@@ -12,7 +12,7 @@ export function City3DPreview({ locale, demo, tod, intro }: { locale: "ar" | "en
   const [progress, setProgress] = useState<CityProgress>(initial);
   const [seen, setSeen] = useState(!intro);
   return (
-    <City3DExperience
+    <CityView
       locale={locale} progress={progress} introSeen={seen} onIntroOver={() => setSeen(true)} todOverride={tod}
       focusHref={id => `/app/focus?building=${id}`}
       onUpgrade={k => setProgress(p => ({ ...p, upgrades: p.upgrades.map((u, i) => i === k ? Math.min(UPGRADE_COUNT, u + 1) : u) }))}

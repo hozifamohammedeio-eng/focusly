@@ -21,7 +21,7 @@
     "test:ai-planner": "tsx --test tests/ai-quota.test.mjs tests/ai-planner.test.ts tests/ai-planner-rules.test.mjs tests/ai-planner-provider.test.mjs tests/ai-switch.test.mjs tests/ai-switch-actions.test.mjs",
     "test:pwa": "tsx --test tests/pwa.test.ts tests/brand-logo.test.ts",
     "test:companion": "tsx --test tests/study-companion.test.ts tests/study-companion-provider.test.mjs tests/study-companion-agent.test.ts tests/study-companion-agent-v3.test.ts tests/study-companion-agent-provider.test.mjs tests/companion-avatar.test.tsx tests/study-companion-hardening.test.mjs tests/study-companion-task-window.test.mjs tests/companion-completion-signal.test.mjs tests/study-companion-agent-execute.test.mjs tests/study-companion-agent-actions.test.mjs tests/study-companion-confirm-flow.test.mjs",
-    "test:city3d": "tsx --test tests/city3d.test.tsx tests/city3d-data.test.tsx",
+    "test:city3d": "tsx --test tests/city3d.test.tsx tests/city3d-data.test.tsx tests/city2d.test.tsx",
     "test:living-city": "tsx --test tests/living-city.test.tsx tests/living-city-actions.test.mjs",
     "backup:prod": "node scripts/backup-prod.mjs",
     "backup:dry": "node scripts/backup-prod.mjs --dry-run",

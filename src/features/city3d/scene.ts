@@ -7,6 +7,7 @@
  * Everything it creates is released by dispose(). It never reads or writes progress anywhere.
  */
 import * as T from "three";
+import { createSlowWatch } from "./capability";
 import { BUILDINGS, TOTAL_FLOORS, UPGRADE_COUNT, type CityProgress, type TimeOfDay } from "./model";
 
 export type SceneQuality = { shadows: boolean; groundSize: number; bloom: boolean; maxDpr: number };
@@ -22,7 +23,7 @@ export type SceneOverlay = {
 export type SceneOptions = {
   progress: CityProgress; tod: TimeOfDay; dir: "rtl" | "ltr"; quality?: SceneQuality;
   calm: () => boolean; overlay: SceneOverlay;
-  onPick: (k: number) => void; onFailure: () => void;
+  onPick: (k: number) => void; onFailure: () => void; onSlow?: () => void;
 };
 
 export type CityScene = {
@@ -562,6 +563,7 @@ export function createCityScene(canvas: HTMLCanvasElement, options: SceneOptions
 
   /* ---------- loop: paused when the tab is hidden; still frames only when calm ---------- */
   let last = 0, slow = 0, cnt = 0, raf = 0;
+  const watch = createSlowWatch(() => options.onSlow?.());
   const tv = new T.Vector3(), lastCam = new T.Vector3(), lastView = [0, 0];
   const scr = (k: number, y: number) => { tv.set(L[k]!.x, y, L[k]!.z).project(cam); return [(tv.x + 1) / 2 * W, (1 - tv.y) / 2 * H] as const; };
   function step(dt: number) {
@@ -605,10 +607,10 @@ export function createCityScene(canvas: HTMLCanvasElement, options: SceneOptions
   }
   function loop(t: number) {
     raf = requestAnimationFrame(loop);
-    const raw = (t - last) / 1000; last = t; step(Math.min(raw, 0.08));
+    const raw = (t - last) / 1000; last = t; step(Math.min(raw, 0.08)); watch.frame(raw, dpr <= 0.7);
     if (raw < 0.5) { slow += raw; if (++cnt === 50) { if (slow / 50 > 0.036 && dpr > 0.7) { dpr = Math.max(0.7, dpr * 0.8); size(); } cnt = slow = 0; } }
   }
-  function start() { if (raf || !alive) return; raf = requestAnimationFrame(t => { last = t; loop(t); }); }
+  function start() { if (raf || !alive) return; watch.reset(); raf = requestAnimationFrame(t => { last = t; loop(t); }); }
   function stop() { cancelAnimationFrame(raf); raf = 0; }
   const onVisible = () => { if (document.hidden) stop(); else { dirty = true; start(); } };
   document.addEventListener("visibilitychange", onVisible);
