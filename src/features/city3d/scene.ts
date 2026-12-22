@@ -589,7 +589,7 @@ export function createCityScene(canvas: HTMLCanvasElement, options: SceneOptions
       const P = S.p[show]!, [x, y] = scr(show, L[show]!.height + 4);
       if (tip.dataset.k !== show + "." + P.s) { tip.dataset.k = show + "." + P.s; const [name, count] = overlay.tipText(show, P.s); tip.textContent = name + " · "; const b = document.createElement("b"); b.textContent = count; tip.append(b); }
       const tw = tip.offsetWidth, hi = y < 130;
-      tip.style.transform = `translate(${clamp(hi ? x - tw - 34 : x - tw / 2, 8, W - tw - 8)}px,${clamp(y - 34, W > 620 ? 84 : 96, H - 120)}px)`;
+      tip.style.transform = `translate(${clamp(hi ? (side > 0 ? x - tw - 34 : x + 34) : x - tw / 2, 8, W - tw - 8)}px,${clamp(y - 34, W > 620 ? 84 : 96, H - 120)}px)`;
     }
     const ld = overlay.lead, card = overlay.card(), on = S.sel >= 0 && W > 620 && !!card; ld.toggleAttribute("hidden", !on);
     if (on && card) {
@@ -613,6 +613,7 @@ export function createCityScene(canvas: HTMLCanvasElement, options: SceneOptions
   const onVisible = () => { if (document.hidden) stop(); else { dirty = true; start(); } };
   document.addEventListener("visibilitychange", onVisible);
 
+  delete overlay.tip.dataset.k; // The label outlives a scene: rewrite it, the language may have changed.
   applyTod(); size(); step(-1); if (!document.hidden) start();
 
   return {

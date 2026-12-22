@@ -217,3 +217,40 @@ test("pages: the new city is behind the flag, the old page follows unchanged, an
   assert.equal(flagModule.cityV2Live({ FOCUSLY_CITY_V2: "true" }), false);
   assert.equal(flagModule.cityV2Live({ FOCUSLY_CITY_V2: "true", FOCUSLY2_REWARDS_ENABLED: "true" }), true);
 });
+
+// ---------- C4: intro, message for existing users, building card ----------
+const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+test("intro: the only thing it can save is \"intro\", once per visit, and a replay saves nothing", () => env("true", "true", async () => {
+  const d = db();
+  assert.deepEqual(await actions(d).markCitySeen!("intro" as never), { ok: true });
+  assert.deepEqual(d.calls, [["mark_city_v2_seen", { p_what: "intro" }]], "one call, nothing else");
+  assert.deepEqual(await actions(d).markCitySeen!("floors" as never), { ok: false });
+  assert.equal(d.calls.length, 1);
+  const ui = read("../src/features/city3d/city3d-experience.tsx"), live = read("../src/features/city3d/city3d-live.tsx"), scene = read("../src/features/city3d/scene.ts");
+  assert.equal(ui.split("onIntroShown?.()").length, 2, "called from the automatic intro only");
+  assert.match(ui, /if \(!introSeen && !autoShown\.current\) \{ autoShown\.current = true; beginTour\(\); onIntroShown\?\.\(\); \}/);
+  assert.match(ui, /onClick=\{beginTour\}[^>]*>\{t\.seeFinished\}/);
+  assert.doesNotMatch(ui, /from "\.\/actions"/, "the intro has no access to any server action");
+  assert.match(live, /if \(introSaved\.current\) return;/);
+  assert.match(scene, /if \(i === 3\) light\(clockTod, \(\) => \{ restore\(\);/, "the last step shows the real progress again");
+  assert.match(scene, /endTour\(clockTod\) \{\n\s+clearInterval\(grow\); grow = undefined; restore\(\);/, "skipping shows it too");
+}));
+
+test("the message for existing users: only when the server says so, saved when it appears, never over the intro", () => {
+  const live = read("../src/features/city3d/city3d-live.tsx");
+  assert.match(live, /const noticeOpen = introOver && notice && !noticeClosed;/);
+  assert.match(live, /if \(!noticeOpen \|\| noticeSaved\.current\) return;/);
+  assert.match(read("../src/features/city3d/city3d-experience.tsx"), /if \(status === "failed"\) onIntroOver\?\.\(\);/, "still shown when 3D cannot start");
+  for (const l of ["ar", "en"] as const) assert.ok(city3dCopy[l].legacyNotice.length < 200, "one short message");
+});
+
+test("card: every number comes from the account, and upgrades stay visible on short screens", () => {
+  const ui = read("../src/features/city3d/city3d-experience.tsx"), css = read("../src/features/city3d/city3d.module.css");
+  assert.match(read("../src/features/city3d/city3d-live.tsx"), /focusSeconds=\{state\.focusSeconds\}/);
+  assert.match(ui, /minutes = focusSeconds \? Math\.round\(\(focusSeconds\[sel\] \?\? 0\) \/ 60\)/, "measured time, not 25 x floors");
+  assert.match(ui, /t\.upgradesDone\(ups, UPGRADE_COUNT\)/);
+  assert.doesNotMatch(css, /@(media|container)[^{]*max-height[^{]*\{[^}]*\.upgrades[^}]*display: none/);
+  assert.equal(city3dCopy.ar.upgradesDone(1, 3), "التطويرات: 1 من 3");
+  assert.equal(city3dCopy.en.upgradesDone(0, 3), "Upgrades: 0 of 3");
+  assert.equal(state({ lib: 2 }).focusSeconds[1], 3000);
+});

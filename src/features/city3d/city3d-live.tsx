@@ -21,9 +21,11 @@ export function City3DLive({ initial }: { initial: CityV2State }) {
   const [state, setState] = useState(initial), [from, setFrom] = useState(initial);
   if (from !== initial) { setFrom(initial); setState(initial); }
   const [busy, setBusy] = useState(false), [message, setMessage] = useState(""), [noticeClosed, setNoticeClosed] = useState(false);
+  // Shown once: saved as seen when it appears, and kept on screen for this visit until it is closed.
+  const [notice] = useState(initial.showLegacyNotice);
   // The message for existing users waits for the intro to end, so the two never compete.
   const [introOver, setIntroOver] = useState(initial.introSeen);
-  const lock = useRef(false), introDone = useRef(initial.introSeen);
+  const lock = useRef(false), introSaved = useRef(initial.introSeen), noticeSaved = useRef(false);
   // One request id per building and tier, kept until the server answers: a lost reply and a retry can never charge twice.
   const requests = useRef(new Map<string, string>());
 
@@ -52,20 +54,30 @@ export function City3DLive({ initial }: { initial: CityV2State }) {
     finally { lock.current = false; setBusy(false); }
   }, [state, router, t]);
 
-  const onIntroSeen = useCallback(() => {
-    setIntroOver(true);
-    if (introDone.current) return;
-    introDone.current = true;
-    void markCitySeen("intro").catch(() => { introDone.current = false; });
+  // The only thing the intro ever saves. It is saved when it appears, so leaving halfway does not bring it back.
+  const introShown = useRef(false);
+  const saveIntro = useCallback(() => {
+    introShown.current = true;
+    if (introSaved.current) return;
+    introSaved.current = true;
+    void markCitySeen("intro").then(r => { introSaved.current = r.ok; }, () => { introSaved.current = false; });
   }, []);
+  const onIntroOver = useCallback(() => { setIntroOver(true); if (introShown.current) saveIntro(); }, [saveIntro]);
+  const noticeOpen = introOver && notice && !noticeClosed;
+  useEffect(() => {
+    if (!noticeOpen || noticeSaved.current) return;
+    noticeSaved.current = true;
+    void markCitySeen("legacy_notice").then(r => { noticeSaved.current = r.ok; }, () => { noticeSaved.current = false; });
+  }, [noticeOpen]);
+  const closeNotice = () => { setNoticeClosed(true); if (!noticeSaved.current) { noticeSaved.current = true; void markCitySeen("legacy_notice").catch(() => {}); } };
 
   return (
     <main id="main" className={styles.page}>
-      {introOver && state.showLegacyNotice && !noticeClosed && <div className={styles.note} role="note"><p>{t.legacyNotice}</p>
-        <button type="button" onClick={() => { setNoticeClosed(true); void markCitySeen("legacy_notice").catch(() => {}); }}>{t.gotIt}</button></div>}
+      {noticeOpen && <div className={styles.note} role="note"><p>{t.legacyNotice}</p>
+        <button type="button" onClick={closeNotice}>{t.gotIt}</button></div>}
       <div role="status" className={styles.live}>{message && <p className={styles.note}>{message}</p>}</div>
       <City3DExperience
-        className={styles.city ?? ""} locale={locale} progress={state.progress} introSeen={state.introSeen} onIntroSeen={onIntroSeen}
+        className={styles.city ?? ""} locale={locale} progress={state.progress} introSeen={state.introSeen} onIntroShown={saveIntro} onIntroOver={onIntroOver}
         focusHref={id => `/app/focus?building=${id}`} focusSeconds={state.focusSeconds}
         coins={state.coins} upgradeCosts={state.upgradeCosts} busy={busy} onUpgrade={k => void upgrade(k)}
       />

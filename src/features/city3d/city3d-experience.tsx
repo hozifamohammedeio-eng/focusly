@@ -15,7 +15,10 @@ export type City3DProps = {
   progress: CityProgress;
   /** Whether this account has already seen the intro. The intro never writes progress. */
   introSeen: boolean;
-  onIntroSeen?: () => void;
+  /** The first, automatic intro is on screen. A replay never calls this. */
+  onIntroShown?: () => void;
+  /** Nothing covers the city any more: the intro or a replay ended, or the 3D view could not start. */
+  onIntroOver?: () => void;
   /** Where the focus button goes for a building. Opening the timer never adds a floor by itself. */
   focusHref: (buildingId: string) => string;
   onUpgrade?: (k: number) => void;
@@ -37,7 +40,7 @@ export function reducedMotion() {
 
 const IN = styles.in ?? "in";
 
-export function City3DExperience({ locale, progress, introSeen, onIntroSeen, focusHref, onUpgrade, coins, upgradeCosts, focusSeconds, busy = false, todOverride = null, className }: City3DProps) {
+export function City3DExperience({ locale, progress, introSeen, onIntroShown, onIntroOver, focusHref, onUpgrade, coins, upgradeCosts, focusSeconds, busy = false, todOverride = null, className }: City3DProps) {
   const t = city3dCopy[locale], dir = locale === "ar" ? "rtl" : "ltr";
   const canvas = useRef<HTMLCanvasElement>(null), tip = useRef<HTMLDivElement>(null), lead = useRef<SVGSVGElement>(null);
   const fade = useRef<HTMLDivElement>(null), card = useRef<HTMLElement>(null), intro = useRef<HTMLElement>(null);
@@ -48,7 +51,7 @@ export function City3DExperience({ locale, progress, introSeen, onIntroSeen, foc
   const latest = useRef({ progress, sel, tour, locale });
   useEffect(() => { latest.current = { progress, sel, tour, locale }; }, [progress, sel, tour, locale]);
   const [firstTour, setFirstTour] = useState(false);
-  const firstRef = useRef(false);
+  const firstRef = useRef(false), autoShown = useRef(false);
 
   const clockTod = useCallback((): TimeOfDay => todOverride ?? phase(new Date()).index, [todOverride]);
 
@@ -88,11 +91,11 @@ export function City3DExperience({ locale, progress, introSeen, onIntroSeen, foc
             tipText: (k, floors) => { const c = city3dCopy[latest.current.locale], m = BUILDINGS[k]!; return [c.names[m.id], c.of(floors, m.need)]; },
           },
           onPick: k => select(k),
-          onFailure: () => { instance?.dispose(); scene.current = null; if (alive) setStatus("failed"); },
+          onFailure: () => { instance?.dispose(); scene.current = null; if (alive) { setTour(-1); setStatus("failed"); } },
         });
       } catch { if (alive) setStatus("failed"); return; }
       scene.current = instance; setStatus("ready");
-      if (!introSeen) beginTour();
+      if (!introSeen && !autoShown.current) { autoShown.current = true; beginTour(); onIntroShown?.(); }
     }).catch(() => { if (alive) setStatus("failed"); });
     return () => { alive = false; instance?.dispose(); scene.current = null; };
     // The scene is created once per retry; later prop changes are pushed through the effects below.
@@ -100,13 +103,14 @@ export function City3DExperience({ locale, progress, introSeen, onIntroSeen, foc
   }, [retry, dir]);
 
   useEffect(() => { scene.current?.setProgress(progress); }, [progress, status]);
+  useEffect(() => { if (status === "failed") onIntroOver?.(); }, [status, onIntroOver]);
   useEffect(() => { if (tour >= 0) { scene.current?.tour(tour, clockTod()); intro.current?.classList.remove(IN); void intro.current?.offsetWidth; intro.current?.classList.add(IN); (tour ? next.current : intro.current)?.focus({ preventScroll: true }); } }, [tour, clockTod]);
   useEffect(() => { scene.current?.refit(); }, [sel, tour]);
 
   const finishTour = useCallback(() => {
-    scene.current?.endTour(clockTod()); setTour(-1); onIntroSeen?.();
+    scene.current?.endTour(clockTod()); setTour(-1); onIntroOver?.();
     if (firstRef.current) select(1);
-  }, [clockTod, onIntroSeen, select]);
+  }, [clockTod, onIntroOver, select]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -167,7 +171,8 @@ export function City3DExperience({ locale, progress, introSeen, onIntroSeen, foc
               <div><dt>{t.focusTime}</dt><dd>{t.minutes(minutes)}</dd></div>
               <div><dt>{t.remaining}</dt><dd>{full ? t.complete : t.sessionsLeft(b.need - floors)}</dd></div>
             </dl>
-            <ul className={styles.ups}>{t.upgrades.map((u, i) => <li key={u} className={i < ups ? styles.on : ""}>{u}</li>)}</ul>
+            <div className={styles.upgrades}><p>{t.upgradesDone(ups, UPGRADE_COUNT)}</p>
+              <ul className={styles.ups}>{t.upgrades.map((u, i) => <li key={u} className={i < ups ? styles.on : ""}>{u}</li>)}</ul></div>
             {cost !== null && coins !== undefined && <p className={styles.price}>{t.price(cost, coins)}{missing > 0 && <> {t.missing(missing)}</>}</p>}
             {st.kind === "build"
               ? <Link className={styles.go} href={focusHref(b.id)}>{t.startFocus}</Link>

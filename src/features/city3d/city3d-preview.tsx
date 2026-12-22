@@ -13,7 +13,7 @@ export function City3DPreview({ locale, demo, tod, intro }: { locale: "ar" | "en
   const [seen, setSeen] = useState(!intro);
   return (
     <City3DExperience
-      locale={locale} progress={progress} introSeen={seen} onIntroSeen={() => setSeen(true)} todOverride={tod}
+      locale={locale} progress={progress} introSeen={seen} onIntroOver={() => setSeen(true)} todOverride={tod}
       focusHref={id => `/app/focus?building=${id}`}
       onUpgrade={k => setProgress(p => ({ ...p, upgrades: p.upgrades.map((u, i) => i === k ? Math.min(UPGRADE_COUNT, u + 1) : u) }))}
     />

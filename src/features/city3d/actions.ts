@@ -37,6 +37,8 @@ export async function markCitySeen(what: "intro" | "legacy_notice"): Promise<{ o
     const client = await student();
     if (!client) return { ok: false };
     const { error } = await client.rpc("mark_city_v2_seen", { p_what: what });
+    // Without this, the browser's Back button could reopen a cached page that still says "not seen".
+    if (!error) revalidatePath("/app/city");
     return { ok: !error };
   } catch { return { ok: false }; }
 }
