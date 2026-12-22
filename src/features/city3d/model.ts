@@ -89,6 +89,17 @@ export function phase(d: Date = new Date()): Phase {
   return { index: 2, key: "night" };
 }
 
+const SKY_KEYS = ["day", "sunset", "night"] as const;
+/** The sky and its label, always decided together. A forced light (preview, intro) is not the clock: live = false. */
+export type Sky = { index: TimeOfDay; key: Phase["key"]; live: boolean };
+export function skyAt(now: Date, forced: TimeOfDay | null = null): Sky {
+  return forced === null ? { ...phase(now), live: true } : { index: forced, key: SKY_KEYS[forced], live: false };
+}
+/** The light of each intro step; null = the clock. The upgrades step is shown at night. */
+export const TOUR_SKY: readonly (TimeOfDay | null)[] = [null, null, 2, null];
+
+/** The server's default prices, for the preview only. */
+export const DEMO_COSTS: Record<Difficulty, number[]> = { easy: [10, 20, 30], medium: [20, 35, 50], hard: [30, 50, 70], goal: [50, 100, 150] };
 /** Demo states for the C1 preview only. Real progress comes from the server in C3. */
 export const DEMO: Record<"empty" | "mid" | "full", CityProgress> = {
   empty: { floors: BUILDINGS.map(() => 0), upgrades: BUILDINGS.map(() => 0) },

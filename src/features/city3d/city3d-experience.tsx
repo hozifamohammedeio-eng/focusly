@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { city3dCopy } from "@/features/i18n/city3d";
 import { latinDigits } from "@/lib/format/latin";
 import { BuildingCard, reducedMotion, type CityActions } from "./building-card";
-import { BUILDINGS, UPGRADE_COUNT, completedBuildings, phase, type TimeOfDay } from "./model";
+import { BUILDINGS, UPGRADE_COUNT, TOUR_SKY, completedBuildings, skyAt, type TimeOfDay } from "./model";
 import type { CityScene } from "./scene";
 import styles from "./city3d.module.css";
 
@@ -40,7 +40,7 @@ export function City3DExperience({ introSeen, onIntroShown, onIntroOver, initial
   const [firstTour, setFirstTour] = useState(false);
   const firstRef = useRef(false), autoShown = useRef(false);
 
-  const clockTod = useCallback((): TimeOfDay => todOverride ?? phase(new Date()).index, [todOverride]);
+  const clockTod = useCallback((): TimeOfDay => skyAt(new Date(), todOverride).index, [todOverride]);
 
   // Device clock: refresh every 15 s and when the tab becomes visible again.
   useEffect(() => {
@@ -50,7 +50,7 @@ export function City3DExperience({ introSeen, onIntroShown, onIntroOver, initial
     document.addEventListener("visibilitychange", vis);
     return () => { clearInterval(id); document.removeEventListener("visibilitychange", vis); };
   }, []);
-  useEffect(() => { if (now && tour < 0) scene.current?.setTod(clockTod()); }, [now, tour, clockTod]);
+  useEffect(() => { if (now && tour < 0 && status === "ready") scene.current?.setTod(skyAt(now, todOverride).index); }, [now, tour, todOverride, status]);
 
   const select = useCallback((k: number) => {
     setSel(k); onSelect?.(k); scene.current?.select(k);
@@ -72,7 +72,7 @@ export function City3DExperience({ introSeen, onIntroShown, onIntroOver, initial
       if (!alive || !tip.current || !lead.current || !fade.current) return;
       try {
         instance = createCityScene(el, {
-          progress: latest.current.progress, tod: todOverride ?? phase(new Date()).index, dir, calm: reducedMotion,
+          progress: latest.current.progress, tod: clockTod(), dir, calm: reducedMotion,
           overlay: {
             tip: tip.current, lead: lead.current, fade: fade.current, card: () => card.current, intro: () => intro.current,
             tipText: (k, floors) => { const c = city3dCopy[latest.current.locale], m = BUILDINGS[k]!; return [c.names[m.id], c.of(floors, m.need)]; },
@@ -116,7 +116,7 @@ export function City3DExperience({ introSeen, onIntroShown, onIntroOver, initial
   }, [fresh, sel]);
 
   const hero = progress.floors[0] ?? 0, others = BUILDINGS.length - 1, done = completedBuildings(progress);
-  const ph = now ? (todOverride !== null ? ({ 0: "day", 1: "sunset", 2: "night" } as const)[todOverride] : phase(now).key) : null;
+  const sky = now ? skyAt(now, TOUR_SKY[tour] ?? todOverride) : null;
   const time = now ? new Intl.DateTimeFormat(latinDigits(locale), { hour: "2-digit", minute: "2-digit", hour12: false }).format(now) : "";
   const tourStep = tour >= 0 ? t.tour[tour] ?? null : null, back = tour === 3 && !firstTour;
 
@@ -133,7 +133,7 @@ export function City3DExperience({ introSeen, onIntroShown, onIntroOver, initial
       )}
       <header className={styles.header}>
         <div><h1 className={styles.title}>{t.title}</h1><p className={styles.sum}>{t.summary(hero, BUILDINGS[0]!.need, done, others)}</p></div>
-        {ph && <div className={styles.tod}><b>{t.phases[ph]}</b><span dir="ltr">{time}</span></div>}
+        {sky && <div className={styles.tod}><b>{t.phases[sky.key]}</b>{sky.live && <span dir="ltr">{time}</span>}</div>}
       </header>
       <div className={styles.dock}>
         {sel >= 0 && <BuildingCard {...city} sel={sel} fresh={fresh} cardRef={card} onClose={() => { const k = sel; select(-1); (marks.current?.children[k] as HTMLElement | undefined)?.focus(); }} />}

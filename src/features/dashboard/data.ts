@@ -7,6 +7,8 @@ import { challengeViews, type ChallengeView } from "@/features/challenges/overvi
 import { getAchievements } from "@/features/progression/data";
 import { achievementViews, almostThere, type AchievementView } from "@/features/progression/achievement-view";
 import { getCityDashboardProgress } from "@/features/city/data";
+import { readCityV2 } from "@/features/city3d/server";
+import { cityV2Summary, type CityV2Summary } from "@/features/city3d/summary";
 import { ownedRows } from "@/features/planning/rows";
 import { dayInZone, weekStart, type Subject, type Task } from "@/features/planning/logic";
 
@@ -23,7 +25,16 @@ export type DashboardData = {
   challenges: ChallengeView[] | null;
   achievements: { unlocked: number; total: number; next: AchievementView | null } | null;
   city: Awaited<ReturnType<typeof getCityDashboardProgress>>;
+  /** The new city. Left out while the old one is in use; null = it could not be read. */
+  cityV2?: CityV2Summary | null;
 };
+
+/** One city only: with the new one on, the old levels are not even read, so the two can never be mixed. */
+async function homeCity(client: Parameters<typeof readCityV2>[0]): Promise<Pick<DashboardData, "city" | "cityV2">> {
+  const read = await readCityV2(client);
+  if (read.kind === "legacy") return { city: await getCityDashboardProgress() };
+  return { city: null, cityV2: read.kind === "v2" ? cityV2Summary(read.state) : null };
+}
 
 /** Independent owner-scoped reads: one unavailable widget never hides the others. */
 export async function dashboardData(): Promise<DashboardData> {
@@ -38,7 +49,7 @@ export async function dashboardData(): Promise<DashboardData> {
     ownedRows("subjects"),
     getChallenges(),
     getAchievements(),
-    getCityDashboardProgress(),
+    homeCity(student.client),
     student.client.from("focus_sessions").select("timer_state,updated_at")
       .eq("user_id", student.user.id).in("timer_state", ["running", "paused"]).limit(1),
   ] as const);
@@ -75,6 +86,6 @@ export async function dashboardData(): Promise<DashboardData> {
     challenges: challenges.status === "fulfilled" && challenges.value.kind === "authenticated"
       ? challengeViews(challenges.value.challenges) : null,
     achievements: achievementSummary,
-    city: city.status === "fulfilled" ? city.value : null,
+    ...(city.status === "fulfilled" ? city.value : { city: null }),
   };
 }

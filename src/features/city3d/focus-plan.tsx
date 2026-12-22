@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { city3dCopy } from "@/features/i18n/city3d";
 import { BUILDINGS, type BuildingId } from "./model";
 import { buildingIndex, floorForecast, openBuildings, suggestedBuilding, type CityV2Read, type CityV2State } from "./state";
@@ -60,6 +61,7 @@ export function FocusOutcome({ locale, read, sessionId, pending, onRetry }: { lo
   const last = s.lastSession;
   if (last?.sessionId !== sessionId) return null;
   const built = s.recent.find(r => r.sessionId === sessionId);
-  return <p className={styles.line} role="status">{last.outcome === "floor" && built
-    ? p.built(t.names[built.key], built.floor, BUILDINGS[buildingIndex(built.key)]!.need) : p.outcome[last.outcome]}</p>;
+  if (last.outcome !== "floor" || !built) return <p className={styles.line} role="status">{p.outcome[last.outcome]}</p>;
+  return <div className={styles.line} role="status"><strong>{p.grew}</strong>
+    <p>{p.built(t.names[built.key], built.floor, BUILDINGS[buildingIndex(built.key)]!.need)}</p><Link className={styles.see} href="/app/city">{p.see}</Link></div>;
 }

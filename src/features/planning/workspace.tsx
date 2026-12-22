@@ -24,6 +24,7 @@ import type { PlanningData } from "./data";
 import { mutate } from "./actions";
 import { ChallengeRewardToast } from "@/features/challenges/reward-toast";
 import { CityGrowthToast } from "@/features/city/growth-toast";
+import { CityCoinsToast } from "@/features/city3d/coins-toast";
 import { AiPlannerLauncher } from "@/features/ai-planner/launcher";
 import type { CityGrowth } from "@/features/city/receipt";
 import type { ChallengeAward } from "@/features/challenges/receipt";
@@ -148,6 +149,8 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
   const dismissChallengeAwards = useCallback(() => setChallengeAwards([]), []);
   const dismissAchievementAwards = useCallback(() => setAchievementAwards([]), []);
   const dismissCityGrowth = useCallback(() => setCityGrowth(null), []);
+  const [cityCoins, setCityCoins] = useState<{ earned: number; balance: number } | null>(null);
+  const dismissCityCoins = useCallback(() => { setCityCoins(null); setMessage(""); }, []);
   useEffect(() => {
     if (!message) return;
     const timer = setTimeout(() => setMessage(""), 4500);
@@ -210,6 +213,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
           if (r.challengeAwards?.length) setChallengeAwards(r.challengeAwards);
           if (r.achievementAwards?.length) setAchievementAwards(r.achievementAwards);
           if (r.cityGrowth) setCityGrowth(r.cityGrowth);
+          if (r.cityCoins) setCityCoins(r.cityCoins);
           setError("");
           announceStudyChange(true); router.refresh();
         }
@@ -485,7 +489,8 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
       <ChallengeRewardToast awards={challengeAwards} onDismiss={dismissChallengeAwards} />
       <AchievementRewardToast awards={achievementAwards} onDismiss={dismissAchievementAwards} />
       <CityGrowthToast growth={cityGrowth} onDismiss={dismissCityGrowth} />
-      {message && (
+      <CityCoinsToast coins={cityCoins} message={message} onDismiss={dismissCityCoins} />
+      {message && !cityCoins && (
         <div className="study-toast" role="status">
           <span>{message}</span>
           <Button

@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { challengeAwardsFromClaim, type ChallengeAward } from "@/features/challenges/receipt";
 import { cityGrowthFromClaim, type CityGrowth } from "@/features/city/receipt";
+import { coinsFromClaim } from "@/features/city3d/receipt";
 import { achievementAwardsFromEvaluation, type AchievementAward } from "@/features/progression/achievement-receipt";
 import {
   UUID,
@@ -19,6 +20,8 @@ import {
 export type MutationResult = {
   challengeAwards?: ChallengeAward[];
   cityGrowth?: CityGrowth | null;
+  /** New city only: what this task earned for it. Tasks give coins, never floors. */
+  cityCoins?: { earned: number; balance: number };
   achievementAwards?: AchievementAward[];
   error?:
     | "invalid"
@@ -48,6 +51,7 @@ export async function mutate(form: FormData): Promise<MutationResult> {
     const owner = auth.user.id;
     let challengeAwards: ChallengeAward[] = [];
     let cityGrowth: CityGrowth | null = null;
+    let cityCoins: { earned: number; balance: number } | undefined;
     let achievementAwards: AchievementAward[] = [];
     const profile = await client
       .from("profiles")
@@ -162,6 +166,15 @@ export async function mutate(form: FormData): Promise<MutationResult> {
             cityGrowth = cityGrowthFromClaim(reward.data);
             if (reward.data && typeof reward.data === "object" && !Array.isArray(reward.data) && reward.data.awarded === true)
               achievementAwards = achievementAwardsFromEvaluation(reward.data, reward.data.achievements);
+            // As in focus/actions.ts, the new city's code is not even loaded while its flag is off.
+            if (process.env.FOCUSLY_CITY_V2 === "true") {
+              const read = await (await import("@/features/city3d/server")).readCityV2(client);
+              if (read.kind !== "legacy") {
+                cityGrowth = null; challengeAwards = challengeAwards.map(award => ({ ...award, cityGrew: false }));
+                const earned = coinsFromClaim(reward.data);
+                if (read.kind === "v2" && earned) cityCoins = { earned, balance: read.state.coins };
+              }
+            }
           }
         } catch {
           console.error("task_reward_request_failed");
@@ -303,7 +316,7 @@ export async function mutate(form: FormData): Promise<MutationResult> {
     if (entity === "tasks" && action === "complete") revalidatePath("/app/challenges");
     if (entity === "tasks" && action === "complete") revalidatePath("/app/city");
     if (entity === "tasks" && action === "complete") revalidatePath("/app/achievements");
-    return { success: action === "delete" ? "deleted" : "saved", challengeAwards, cityGrowth, achievementAwards };
+    return { success: action === "delete" ? "deleted" : "saved", challengeAwards, cityGrowth, achievementAwards, ...(cityCoins ? { cityCoins } : {}) };
   } catch {
     console.error("planning_request_failed", { entity, action });
     return { error: "saveError" };

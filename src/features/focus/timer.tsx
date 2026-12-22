@@ -1033,8 +1033,10 @@ export function FocusTimer({
 
                 {session.completed ? (
                   <>
-                    {completion?.id === session.id && <CompletionMoment key={`moment-${session.id}`} locale={locale} message={completion.message} xp={completion.xp} growth={completion.growth} part={completion.part} studyMessage={completion.studyMessage} text={completion.text} />}
-                    {city && <FocusOutcome locale={locale} read={city} sessionId={session.id} pending={pending} onRetry={() => void sync("recover")} />}
+                    {completion?.id === session.id && <CompletionMoment key={`moment-${session.id}`} locale={locale} message={completion.message} xp={completion.xp} growth={completion.growth} part={completion.part} studyMessage={completion.studyMessage} text={completion.text}>
+                      {city && <FocusOutcome locale={locale} read={city} sessionId={session.id} pending={pending} onRetry={() => void sync("recover")} />}
+                    </CompletionMoment>}
+                    {city && completion?.id !== session.id && <FocusOutcome locale={locale} read={city} sessionId={session.id} pending={pending} onRetry={() => void sync("recover")} />}
                     <LivingCityPreview initial={construction} session={session} elapsed={elapsed} />
                     <ReflectionEditor key={`reflection-${session.id}`} sessionId={session.id} />
                     <p

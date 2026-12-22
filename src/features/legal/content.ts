@@ -21,7 +21,7 @@ export type LegalDocument = { title: string; updated: string; intro: string; sec
 export const privacy: Record<LegalLocale, LegalDocument> = {
   ar: {
     title: "سياسة الخصوصية",
-    updated: "آخر تحديث: 21 ديسمبر 2026",
+    updated: "آخر تحديث: 22 ديسمبر 2026",
     intro: "Focusly موقع لتنظيم المذاكرة. الصفحة دي بتشرح بكلام بسيط إيه البيانات اللي بنحفظها عنك، وبنستخدمها في إيه، ومين بيشوفها.",
     sections: [
       { title: "بيانات حسابك", items: [
@@ -59,7 +59,7 @@ export const privacy: Record<LegalLocale, LegalDocument> = {
         "التقرير بيتعمل من أرقام مذاكرتك (الدقايق والجلسات والمهام وتوزيعها على المواد) وبيتحفظ في حسابك.",
       ] },
       { title: "الكوكيز والتخزين في المتصفح", paragraphs: [
-        "بنستخدم كوكيز ضرورية علشان تفضل داخل حسابك، وكوكيز لحفظ اللغة والشكل واللون وتقليل الحركة (لمدة سنة). وبنخزن حاجات بسيطة مؤقتة في المتصفح علشان رسايل الاحتفال بالإنجازات. ما بنستخدمش إعلانات ولا أدوات تتبع.",
+        "بنستخدم كوكيز ضرورية علشان تفضل داخل حسابك، وكوكيز لحفظ اللغة والشكل واللون وتقليل الحركة (لمدة سنة). وبنخزن حاجات بسيطة مؤقتة في المتصفح علشان رسايل الاحتفال بالإنجازات. واختيارك لعرض المدينة (2D أو 3D) بيتحفظ في المتصفح على جهازك. ما بنستخدمش إعلانات ولا أدوات تتبع.",
       ] },
       { title: "مين بيعالج البيانات معانا", items: [
         "Supabase: قاعدة البيانات ونظام الدخول (السيرفرات في فرانكفورت، ألمانيا).",
@@ -90,7 +90,7 @@ export const privacy: Record<LegalLocale, LegalDocument> = {
   },
   en: {
     title: "Privacy policy",
-    updated: "Last updated: 21 December 2026",
+    updated: "Last updated: 22 December 2026",
     intro: "Focusly is a study planning website. This page explains in plain words what we store about you, why, and who processes it.",
     sections: [
       { title: "Your account", items: [
@@ -128,7 +128,7 @@ export const privacy: Record<LegalLocale, LegalDocument> = {
         "The report is built from your study numbers (minutes, sessions, tasks and their split by subject) and saved in your account.",
       ] },
       { title: "Cookies and browser storage", paragraphs: [
-        "We use essential cookies to keep you signed in, and cookies that remember language, theme, accent and reduced motion (for one year). Small temporary items are kept in the browser for celebration messages. We use no advertising or tracking tools.",
+        "We use essential cookies to keep you signed in, and cookies that remember language, theme, accent and reduced motion (for one year). Small temporary items are kept in the browser for celebration messages. Your choice of the 2D or 3D city view is saved in the browser on your device. We use no advertising or tracking tools.",
       ] },
       { title: "Who processes data for us", items: [
         "Supabase: database and sign-in (servers in Frankfurt, Germany).",

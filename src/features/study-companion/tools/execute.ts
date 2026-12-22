@@ -5,6 +5,9 @@ import { mutate } from "@/features/planning/actions";
 import { getAchievements } from "@/features/progression/data";
 import { getChallenges } from "@/features/challenges/data";
 import { getCityOverview } from "@/features/city/data";
+import { readCityV2 } from "@/features/city3d/server";
+import { cityV2Summary } from "@/features/city3d/summary";
+import { city3dCopy } from "@/features/i18n/city3d";
 import { dateAdd, dayInZone, localParts, overlaps, toInstant, validSubject, validTask, validText, validZone, weekday,
   type Block } from "@/features/planning/logic";
 import { saveCompanionName, saveCompanionPreferences, createStudyReminder } from "../actions";
@@ -154,13 +157,20 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
             : `ذاكرت ${minutes} دقيقة النهارده. آخر جلسات: ${recentAr || "مفيش"}.`);
       }
       case "read_progress": {
+        const newCity = await readCityV2(student.client);
         const [profile, achievements, city] = await Promise.all([
           student.client.from("progression_profiles").select("total_xp,coins,construction_points").eq("user_id", owner).maybeSingle(),
           student.client.from("user_achievements").select("id", { count: "exact", head: true }).eq("user_id", owner),
-          student.client.from("user_city_buildings").select("level").eq("user_id", owner),
+          newCity.kind === "legacy" ? student.client.from("user_city_buildings").select("level").eq("user_id", owner) : { data: [], error: null },
         ]);
         if (profile.error || !profile.data || achievements.error || city.error) return error(locale,
           "Your progress is unavailable right now.", "بيانات تقدمك مش متاحة دلوقتي.");
+        if (newCity.kind !== "legacy") {
+          const base = (l: Locale) => l === "ar" ? `عندك ${profile.data!.total_xp} نقطة خبرة، و${profile.data!.coins} عملة، و${achievements.count ?? "؟"} إنجازات.`
+            : `You have ${profile.data!.total_xp} XP, ${profile.data!.coins} coins and ${achievements.count ?? "?"} achievements.`;
+          const floors = (l: Locale) => newCity.kind === "v2" ? city3dCopy[l].assistant.floors(cityV2Summary(newCity.state)) : city3dCopy[l].assistant.unavailable;
+          return okay(`${base("en")} ${floors("en")}`, `${base("ar")} ${floors("ar")}`);
+        }
         const levels = city.data.reduce((sum, item) => sum + item.level, 0);
         return okay(`You have ${profile.data.total_xp} XP, ${profile.data.coins} coins, ${achievements.count ?? "?"} achievements and ${levels} City levels.`,
           `عندك ${profile.data.total_xp} نقطة خبرة، و${profile.data.coins} عملة، و${achievements.count ?? "؟"} إنجازات، و${levels} مستويات مدينة.`);
@@ -178,6 +188,13 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
           : error(locale, "Challenges aren't available right now.", "التحديات مش متاحة دلوقتي.");
       }
       case "read_city": {
+        // Read only: the assistant has no tool that buys an upgrade, chooses a building or adds a floor.
+        const newCity = await readCityV2(student.client);
+        if (newCity.kind === "error") return error(locale, city3dCopy.en.assistant.unavailable, city3dCopy.ar.assistant.unavailable);
+        if (newCity.kind === "v2") {
+          const sum = cityV2Summary(newCity.state);
+          return okay(city3dCopy.en.assistant.city(sum), city3dCopy.ar.assistant.city(sum));
+        }
         const result = await getCityOverview();
         return result ? okay(`Your City has ${result.buildings.reduce((sum, item) => sum + item.level, 0)} building levels. You have ${result.balances.coins} coins and ${result.balances.constructionPoints} construction points.`,
           `مدينتك فيها ${result.buildings.reduce((sum, item) => sum + item.level, 0)} مستويات مباني. عندك ${result.balances.coins} عملة و${result.balances.constructionPoints} نقطة بناء.`)

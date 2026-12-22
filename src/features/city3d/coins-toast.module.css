@@ -1,0 +1,2 @@
+/* On phones the companion's button sits in the same corner: stay just above it (same sums as companion.module.css). */
+@media (max-width: 768px) { .notice.notice { bottom: calc(var(--fx-bottom-bar, 92px) + env(safe-area-inset-bottom, 0px) + 16px + 3.5rem); } }

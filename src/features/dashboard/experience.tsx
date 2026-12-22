@@ -11,6 +11,7 @@ import { useLocale } from "@/features/i18n/locale-provider";
 import { useCopy } from "@/features/i18n/use-copy";
 import { subjectLabel } from "@/features/i18n/phase2";
 import { dashboardCopy } from "@/features/i18n/dashboard";
+import { city3dCopy } from "@/features/i18n/city3d";
 import { achievementCopy } from "@/features/i18n/achievements";
 import type { DashboardData } from "./data";
 import styles from "./dashboard.module.css";
@@ -44,6 +45,7 @@ export function DashboardExperience({ data }: { data: DashboardData }) {
   const { locale } = useLocale();
   const t = dashboardCopy[locale];
   const achievementText = achievementCopy[locale];
+  const cityText = city3dCopy[locale];
   const subjectText = useCopy();
   const number = (value: number) => new Intl.NumberFormat(latinDigits(locale)).format(value);
   const duration = (seconds: number) => seconds === 0 ? `${number(0)} ${t.minutes}` : formatDuration(seconds, locale);
@@ -131,7 +133,12 @@ export function DashboardExperience({ data }: { data: DashboardData }) {
 
       <section className={`${styles.card} ${styles.tile}`} aria-labelledby="dashboard-city">
         <div className={styles.sectionHead}><h2 id="dashboard-city">{t.city}</h2><Link href="/app/city">{t.openCity}<span aria-hidden="true"> ↗</span></Link></div>
-        {!data.city ? <p role="status" className={styles.empty}>{t.cityUnavailable}</p> : <>
+        {data.cityV2 ? <>
+          <p className={styles.bigNumber}><bdi dir="ltr">{number(data.cityV2.floors)} / {number(data.cityV2.totalFloors)}</bdi> <span>{cityText.home.floors}</span></p>
+          <Track value={data.cityV2.floors} max={data.cityV2.totalFloors} label={t.city} />
+          <p className={styles.softNote}>{cityText.home.buildings(data.cityV2.completed, data.cityV2.others)}</p>
+          <p className={styles.softNote}>{data.cityV2.next ? cityText.home.next(cityText.names[data.cityV2.next.id], data.cityV2.next.floors, data.cityV2.next.need) : cityText.plan.allComplete}</p>
+        </> : !data.city ? <p role="status" className={styles.empty}>{t.cityUnavailable}</p> : <>
           <p className={styles.bigNumber}><bdi dir="ltr">{number(data.city.completedLevels)} / {number(data.city.totalLevels)}</bdi> <span>{t.levels}</span></p>
           <Track value={data.city.completedLevels} max={data.city.totalLevels} label={t.city} />
           <p className={styles.softNote}>{data.city.completedLevels === data.city.totalLevels ? t.cityDone

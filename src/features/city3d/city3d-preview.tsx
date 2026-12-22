@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { CityView } from "./city-view";
-import { DEMO, UPGRADE_COUNT, type CityProgress, type TimeOfDay } from "./model";
+import { BUILDINGS, DEMO, DEMO_COSTS, UPGRADE_COUNT, type CityProgress, type TimeOfDay } from "./model";
 
 /**
  * C1 preview: the 3D city on demo data only. Nothing is read from or written to the server;
@@ -10,12 +10,18 @@ import { DEMO, UPGRADE_COUNT, type CityProgress, type TimeOfDay } from "./model"
 export function City3DPreview({ locale, demo, tod, intro }: { locale: "ar" | "en"; demo: keyof typeof DEMO; tod: TimeOfDay | null; intro: boolean }) {
   const initial = useMemo(() => structuredClone(DEMO[demo]), [demo]);
   const [progress, setProgress] = useState<CityProgress>(initial);
-  const [seen, setSeen] = useState(!intro);
+  const [seen, setSeen] = useState(!intro), [coins, setCoins] = useState(100);
+  const upgrade = (k: number) => {
+    const cost = DEMO_COSTS[BUILDINGS[k]!.difficulty][progress.upgrades[k] ?? 0];
+    if (cost === undefined || cost > coins) return;
+    setCoins(coins - cost);
+    setProgress(p => ({ ...p, upgrades: p.upgrades.map((u, i) => i === k ? Math.min(UPGRADE_COUNT, u + 1) : u) }));
+  };
   return (
     <CityView
       locale={locale} progress={progress} introSeen={seen} onIntroOver={() => setSeen(true)} todOverride={tod}
       focusHref={id => `/app/focus?building=${id}`}
-      onUpgrade={k => setProgress(p => ({ ...p, upgrades: p.upgrades.map((u, i) => i === k ? Math.min(UPGRADE_COUNT, u + 1) : u) }))}
+      coins={coins} upgradeCosts={DEMO_COSTS} onUpgrade={upgrade}
     />
   );
 }

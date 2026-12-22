@@ -100,7 +100,11 @@ export async function focusAction(
     let recoveredRewards = 0;
     if (city && (action === "start" || action === "recover" || reply.session?.completed)) {
       const claimed = await city.claimMissedRewards(client, await city.readCityV2(client));
-      if (claimed.read.kind !== "legacy") cityV2 = claimed.read;
+      if (claimed.read.kind !== "legacy") {
+        cityV2 = claimed.read;
+        // The new city is what grew (or did not): never also announce levels of the old one.
+        cityGrowth = null; challengeAwards = challengeAwards.map(award => ({ ...award, cityGrew: false }));
+      }
       recoveredRewards = claimed.recovered.filter(session => session !== reply.session?.id).length;
       if (claimed.recovered.length) revalidatePath("/app", "layout");
     }

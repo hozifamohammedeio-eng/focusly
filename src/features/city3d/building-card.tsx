@@ -12,9 +12,10 @@ export type CityActions = {
   /** Where the focus button goes for a building. Opening the timer never adds a floor by itself. */
   focusHref: (buildingId: string) => string;
   onUpgrade?: (k: number) => void;
-  /** Real data only: balance, prices, measured focus time, and a purchase in progress. The preview leaves them out. */
-  coins?: number;
-  upgradeCosts?: Record<Difficulty, number[]>;
+  /** Required: an upgrade is never offered without its price and the balance. */
+  coins: number;
+  upgradeCosts: Record<Difficulty, number[]>;
+  /** Measured focus time, and a purchase in progress. */
   focusSeconds?: number[];
   busy?: boolean;
 };
@@ -31,8 +32,8 @@ export function BuildingCard({ sel, fresh, cardRef, onClose, className = "", loc
   const t = city3dCopy[locale], b = BUILDINGS[sel]!, st = buildingStatus(progress, sel);
   const floors = progress.floors[sel] ?? 0, ups = progress.upgrades[sel] ?? 0, full = floors >= b.need;
   const minutes = focusSeconds ? Math.round((focusSeconds[sel] ?? 0) / 60) : floors * MINUTES_PER_FLOOR;
-  const cost = st.kind === "upgrade" ? upgradeCosts?.[b.difficulty][st.next] ?? null : null;
-  const missing = cost !== null && coins !== undefined ? Math.max(0, cost - coins) : 0;
+  const cost = st.kind === "upgrade" ? upgradeCosts[b.difficulty][st.next] ?? null : null;
+  const missing = cost !== null ? Math.max(0, cost - coins) : 0;
 
   // The number counts up when a building is opened, unless motion is reduced.
   const [shown, setShown] = useState(0);
@@ -56,10 +57,10 @@ export function BuildingCard({ sel, fresh, cardRef, onClose, className = "", loc
       </dl>
       <div className={styles.upgrades}><p>{t.upgradesDone(ups, UPGRADE_COUNT)}</p>
         <ul className={styles.ups}>{t.upgrades.map((u, i) => <li key={u} className={i < ups ? styles.on : ""}>{u}</li>)}</ul></div>
-      {cost !== null && coins !== undefined && <p className={styles.price}>{t.price(cost, coins)}{missing > 0 && <> {t.missing(missing)}</>}</p>}
+      {cost !== null && <p className={styles.price}>{t.price(cost, coins)}{missing > 0 && <> {t.missing(missing)}</>}</p>}
       {st.kind === "build"
         ? <Link className={styles.go} href={focusHref(b.id)}>{t.startFocus}</Link>
-        : <button type="button" className={styles.go} disabled={st.kind !== "upgrade" || !onUpgrade || busy || missing > 0} onClick={() => onUpgrade?.(sel)}>
+        : <button type="button" className={styles.go} disabled={st.kind !== "upgrade" || cost === null || !onUpgrade || busy || missing > 0} onClick={() => onUpgrade?.(sel)}>
           {busy ? t.saving : st.kind === "upgrade" ? t.upgrade(t.upgrades[st.next] ?? "") : st.kind === "maxed" ? t.maxed : t.locked(st.buildingsLeft, st.started)}
         </button>}
     </section>

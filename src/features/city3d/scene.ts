@@ -8,7 +8,7 @@
  */
 import * as T from "three";
 import { createSlowWatch } from "./capability";
-import { BUILDINGS, TOTAL_FLOORS, UPGRADE_COUNT, type CityProgress, type TimeOfDay } from "./model";
+import { BUILDINGS, TOUR_SKY, TOTAL_FLOORS, UPGRADE_COUNT, type CityProgress, type TimeOfDay } from "./model";
 
 export type SceneQuality = { shadows: boolean; groundSize: number; bloom: boolean; maxDpr: number };
 export const HIGH_QUALITY: SceneQuality = { shadows: true, groundSize: 3072, bloom: true, maxDpr: 1.5 };
@@ -632,7 +632,7 @@ export function createCityScene(canvas: HTMLCanvasElement, options: SceneOptions
       if (!touring) { touring = true; if (S.sel >= 0) { S.sel = -1; } }
       if (i === 0) { home(); G2.a = C.a + 0.9; startGrow(); }
       if (i === 1) { all(true, 0); pulse = { k: 0, t: 0 }; G2.a = C.a + 1; G2.d = 235; G2.y = 60; G2.e = 0.1; }
-      if (i === 2) light(2, () => { all(true, UPGRADE_COUNT); home(); G2.a = C.a + 0.8; G2.d = 290; });
+      if (i === 2) light(TOUR_SKY[2]!, () => { all(true, UPGRADE_COUNT); home(); G2.a = C.a + 0.8; G2.d = 290; });
       if (i === 3) light(clockTod, () => { restore(); home(); G2.a = C.a + 0.5; });
       frame(); dirty = true;
     },

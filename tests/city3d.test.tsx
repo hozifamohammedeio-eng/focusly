@@ -16,7 +16,7 @@ const model = await import("../src/features/city3d/model");
 const { city3dCopy } = await import("../src/features/i18n/city3d");
 const { cityV2Enabled, cityPreviewEnabled } = await import("../src/features/city3d/flag");
 const { City3DExperience } = await import("../src/features/city3d/city3d-experience");
-const { BUILDINGS, DEMO, TOTAL_FLOORS, buildingStatus, heroOpenFloors, completedBuildings, normalizeProgress, phase } = model;
+const { BUILDINGS, DEMO, DEMO_COSTS, TOTAL_FLOORS, buildingStatus, heroOpenFloors, completedBuildings, normalizeProgress, phase } = model;
 const src = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
 const withDone = (n: number, hero = 0) => normalizeProgress({
@@ -112,7 +112,7 @@ test("scene cleanup: every listener is removed and the renderer is disposed; hid
 
 test("the city UI renders real numbers, a text alternative, RTL/LTR, and never adds a floor from the focus button", () => {
   for (const locale of ["ar", "en"] as const) {
-    const html = renderToStaticMarkup(<City3DExperience locale={locale} progress={DEMO.mid} introSeen focusHref={id => `/app/focus?building=${id}`} />);
+    const html = renderToStaticMarkup(<City3DExperience locale={locale} progress={DEMO.mid} coins={0} upgradeCosts={DEMO_COSTS} introSeen focusHref={id => `/app/focus?building=${id}`} />);
     assert.match(html, new RegExp(`dir="${locale === "ar" ? "rtl" : "ltr"}"`));
     assert.match(html, new RegExp(city3dCopy[locale].summary(24, 60, 5, 11)));
     for (const b of BUILDINGS) assert.ok(html.includes(city3dCopy[locale].names[b.id]));

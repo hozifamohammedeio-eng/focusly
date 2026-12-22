@@ -1,5 +1,6 @@
 import type { BuildingId, Difficulty, Phase } from "@/features/city3d/model";
 import type { FloorOutcome } from "@/features/city3d/state";
+import type { CityV2Summary } from "@/features/city3d/summary";
 import type { Locale } from "./messages";
 
 type TourStep = { title: string; body: string; next: string };
@@ -33,16 +34,22 @@ export type City3DStrings = {
     cap: (n: number) => string; none: string; allComplete: string; left: (n: number, cap: number) => string;
     pick: string; without: string; wasComplete: (name: string) => string; wasLocked: (name: string) => string;
     unavailable: string; unavailableAfter: string; activeIn: (name: string, minutes: number) => string; activeNone: string;
-    waiting: string; built: (name: string, n: number, need: number) => string; outcome: Record<FloorOutcome, string>;
+    grew: string; see: string; waiting: string; built: (name: string, n: number, need: number) => string; outcome: Record<FloorOutcome, string>;
   };
   buildingLine: (name: string, floors: number, need: number, upgrades: number) => string;
   /** The 2D city and the switch between the two views. */
   view2D: string; view3D: string; pickHint: string; districts: [string, string, string]; lockedShort: string;
+  /** Other pages that show the city. */
+  home: { floors: string; buildings: (done: number, others: number) => string; next: (name: string, floors: number, need: number) => string };
+  taskCoins: (earned: number, balance: number) => string;
+  assistant: { floors: (s: CityV2Summary) => string; city: (s: CityV2Summary) => string; unavailable: string };
   why2D: Record<"no_webgl" | "software" | "weak" | "failed" | "slow" | "forced", string>;
 };
 
 const arSessions = (n: number) => n === 1 ? "جلسة واحدة" : n === 2 ? "جلستين" : n < 11 ? `${n} جلسات` : `${n} جلسة`;
 const arMinutes = (n: number) => n === 1 ? "دقيقة واحدة" : n === 2 ? "دقيقتين" : n < 11 ? `${n} دقايق` : `${n} دقيقة`;
+const arCoins = (n: number) => n === 1 ? "عملة واحدة" : n === 2 ? "عملتين" : n > 2 && n < 11 ? `${n} عملات` : `${n} عملة`;
+const enCoins = (n: number) => n === 1 ? "1 coin" : `${n} coins`;
 const enMinutes = (n: number) => n === 1 ? "1 minute" : `${n} minutes`;
 
 export const city3dCopy: Record<Locale, City3DStrings> = {
@@ -89,9 +96,19 @@ export const city3dCopy: Record<Locale, City3DStrings> = {
       unavailable: "مش قادرين نقرأ حالة المدينة دلوقتي، فمش هنقدر نقول لك الجلسة هتبني دور ولا لأ. الـ XP والعملات شغالين عادي.",
       unavailableAfter: "جلستك اتحفظت. مش قادرين نقرأ حالة المدينة دلوقتي.",
       activeIn: (name, m) => `بتبني في ${name}. الدور بيتضاف لما تنهي الجلسة بعد ${arMinutes(m)} تركيز أو أكتر.`, activeNone: "الجلسة دي من غير بناء.",
+      grew: "مدينتك كبرت", see: "شوف مدينتك",
       waiting: "جلستك اتحفظت، بس المكافأة لسه ما وصلتش. هنجرّب تاني لوحدنا.",
       built: (name, n, need) => `اتبنى الدور ${n} من ${need} في ${name}.`,
       outcome: { floor: "اتبنى دور جديد.", too_short: "الجلسة كانت أقصر من المطلوب، فما اتبناش دور.", daily_cap: "وصلت لحد أدوار النهارده، فما اتبناش دور.", no_building: "الجلسة دي كانت من غير بناء.", building_complete: "المبنى ده كان خلص، فما اتبناش دور.", building_locked: "المبنى ده كان مقفول، فما اتبناش دور.", started_before_v2: "الجلسة دي بدأت قبل المدينة الجديدة، فمش بتبني دور.", error: "حصلت مشكلة في المدينة وما اتبناش دور. الـ XP والعملات اتحفظوا." },
+    },
+    home: { floors: "دور", buildings: (done, others) => `${done} من ${others} مباني خلصت`, next: (name, floors, need) => `الدور الجاي في ${name} · ${floors} من ${need}` },
+    taskCoins: (earned, balance) => `كسبت ${arCoins(earned)} من المهمة. رصيدك لتطوير المدينة ${balance}.`,
+    assistant: {
+      floors: s => `مدينتك فيها ${s.floors} من ${s.totalFloors} دور.`,
+      // Short on purpose: the chat bubble cuts long answers, and the last sentence must always be seen.
+      city: s => [`مدينتك فيها ${s.floors} من ${s.totalFloors} دور، و${s.completed} من ${s.others} مباني خلصت.`, s.next ? `الدور الجاي في ${city3dCopy.ar.names[s.next.id]}.` : "",
+        `معاك ${arCoins(s.coins)}${s.upgrades[0] ? `، وأقرب تطوير تمنه ${s.upgrades[0].cost}` : ""}.`, "أنا بقرا المدينة بس: التطوير والاختيار بإيدك من صفحة المدينة."].filter(Boolean).join(" "),
+      unavailable: "مش قادر أقرا المدينة دلوقتي. تقدمك محفوظ.",
     },
     view2D: "العرض الخفيف 2D", view3D: "العرض 3D", pickHint: "اختار مبنى عشان تشوف تفاصيله وتبدأ فيه.",
     districts: ["وسط المدينة", "مباني متوسطة", "مباني صعبة"], lockedShort: "مقفول",
@@ -148,9 +165,18 @@ export const city3dCopy: Record<Locale, City3DStrings> = {
       unavailable: "We can't read your city right now, so we can't say whether this session will build a floor. XP and coins work as usual.",
       unavailableAfter: "Your session is saved. We can't read your city right now.",
       activeIn: (name, m) => `Building in ${name}. The floor is added when you end the session after ${enMinutes(m)} of focus or more.`, activeNone: "This session isn't building.",
+      grew: "Your city just grew", see: "See your city",
       waiting: "Your session is saved, but the reward hasn't arrived yet. We'll try again automatically.",
       built: (name, n, need) => `Floor ${n} of ${need} built in ${name}.`,
       outcome: { floor: "A new floor was built.", too_short: "The session was shorter than needed, so no floor was built.", daily_cap: "You'd reached today's floor limit, so no floor was built.", no_building: "This session was without building.", building_complete: "That building was already complete, so no floor was built.", building_locked: "That building was locked, so no floor was built.", started_before_v2: "This session started before the new city, so it doesn't build a floor.", error: "Something went wrong in the city and no floor was built. Your XP and coins are saved." },
+    },
+    home: { floors: "floors", buildings: (done, others) => `${done} of ${others} buildings complete`, next: (name, floors, need) => `Next floor: ${name} · ${floors} of ${need}` },
+    taskCoins: (earned, balance) => `This task earned ${enCoins(earned)}. You have ${balance} for city upgrades.`,
+    assistant: {
+      floors: s => `Your City has ${s.floors} of ${s.totalFloors} floors.`,
+      city: s => [`Your City has ${s.floors} of ${s.totalFloors} floors, ${s.completed} of ${s.others} buildings complete.`, s.next ? `Next floor: ${city3dCopy.en.names[s.next.id]}.` : "",
+        `You have ${enCoins(s.coins)}${s.upgrades[0] ? `; the nearest upgrade costs ${s.upgrades[0].cost}` : ""}.`, "I can only read your City: you upgrade and choose on the City page."].filter(Boolean).join(" "),
+      unavailable: "I can't read your City right now. Your progress is safe.",
     },
     view2D: "Light 2D view", view3D: "3D view", pickHint: "Pick a building to see its details and start on it.",
     districts: ["City centre", "Medium buildings", "Hard buildings"], lockedShort: "Locked",

@@ -13,7 +13,7 @@ registerHooks({ load(url, context, nextLoad) {
 const { createSlowWatch, decideView, deviceLimit, probeDevice } = await import("../src/features/city3d/capability");
 const { City2DView } = await import("../src/features/city3d/city2d");
 const { CityView } = await import("../src/features/city3d/city-view");
-const { BUILDINGS, DEMO, normalizeProgress } = await import("../src/features/city3d/model");
+const { BUILDINGS, DEMO, DEMO_COSTS, normalizeProgress, phase, skyAt, TOUR_SKY } = await import("../src/features/city3d/model");
 const { city3dCopy } = await import("../src/features/i18n/city3d");
 const src = (p: string) => readFileSync(new URL("../src/features/city3d/" + p, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 type Probe = import("../src/features/city3d/capability").DeviceProbe;
@@ -109,7 +109,7 @@ test("the choice is remembered on this device, survives blocked storage, and a s
 });
 
 const flat = (locale: "ar" | "en", sel = -1, progress = DEMO.mid, extra = {}) => renderToStaticMarkup(
-  <City2DView locale={locale} progress={progress} sel={sel} onSelect={() => {}} reason="weak" on3D={() => {}} focusHref={id => `/app/focus?building=${id}`} {...extra} />);
+  <City2DView locale={locale} progress={progress} sel={sel} onSelect={() => {}} reason="weak" coins={100} upgradeCosts={DEMO_COSTS} on3D={() => {}} focusHref={id => `/app/focus?building=${id}`} {...extra} />);
 test("2D city: all 12 buildings with the account's numbers, in both languages and directions, readable without seeing it", () => {
   for (const locale of ["ar", "en"] as const) {
     const t = city3dCopy[locale], html = flat(locale);
@@ -139,7 +139,31 @@ test("2D city: the same card and actions as 3D: start a session, buy with the re
 test("three.js stays out: nothing before or inside the 2D city can load it, and nothing is decided on the server", () => {
   for (const file of ["capability.ts", "view-store.ts", "city-view.tsx", "city2d.tsx", "city2d-art.tsx", "building-card.tsx"]) assert.doesNotMatch(src(file), /from "three|\.\/scene"|import\(/, file);
   assert.equal(src("city3d-experience.tsx").match(/import\("\.\/scene"\)/g)?.length, 1);
-  const first = renderToStaticMarkup(<CityView locale="ar" progress={DEMO.mid} introSeen focusHref={String} />);
+  const first = renderToStaticMarkup(<CityView locale="ar" progress={DEMO.mid} coins={0} upgradeCosts={DEMO_COSTS} introSeen focusHref={String} />);
   assert.doesNotMatch(first, /<canvas/); assert.ok(first.includes(city3dCopy.ar.loading));
   assert.match(src("view-store.ts"), /process\.env\.NODE_ENV !== "production" && !forcedOff/, "the test link does nothing in production");
+});
+
+test("an upgrade is never offered without its price and the balance, in the shared card, the preview included", () => {
+  for (const locale of ["ar", "en"] as const) BUILDINGS.forEach((b, k) => {
+    const html = flat(locale, k, DEMO.mid, { onUpgrade: () => {}, coins: 100 }), tier = DEMO.mid.upgrades[k]!;
+    const offered = DEMO.mid.floors[k]! >= b.need && tier < 3;
+    assert.equal(html.includes(city3dCopy[locale].price(DEMO_COSTS[b.difficulty][tier] ?? -1, 100)), offered, b.id);
+  });
+  const broken = flat("en", 2, DEMO.mid, { onUpgrade: () => {}, upgradeCosts: { ...DEMO_COSTS, easy: [10] } });
+  assert.match(broken, /class="go" disabled=""/, "no price, no purchase");
+  assert.match(src("building-card.tsx"), /\n  coins: number;\n  upgradeCosts: Record/);
+});
+
+test("the sky and its label always come from the same decision: clock, forced light and intro night", () => {
+  for (let h = 0; h < 24; h++) { const d = new Date(2026, 11, 22, h, 20), s = skyAt(d); assert.deepEqual([s.index, s.key, s.live], [phase(d).index, phase(d).key, true]); }
+  const noon = new Date(2026, 11, 22, 12), night = new Date(2026, 11, 22, 23);
+  assert.deepEqual(skyAt(night, 0), { index: 0, key: "day", live: false }); assert.deepEqual(skyAt(noon, 2), { index: 2, key: "night", live: false });
+  for (const locale of ["ar", "en"] as const) (["day", "sunset", "night"] as const).forEach((key, i) => {
+    const html = flat(locale, -1, DEMO.mid, { todOverride: i });
+    assert.match(html, new RegExp(`data-light="${key}"`)); assert.ok(html.includes(`<b>${city3dCopy[locale].phases[key]}</b></p>`), "forced light: label only, no clock");
+  });
+  assert.deepEqual(TOUR_SKY, [null, null, 2, null]);
+  assert.match(src("scene.ts"), /light\(TOUR_SKY\[2\]!/); assert.match(src("city3d-experience.tsx"), /skyAt\(now, TOUR_SKY\[tour\] \?\? todOverride\)/);
+  for (const f of ["city2d.tsx", "city3d-experience.tsx"]) assert.doesNotMatch(src(f), /phase\(/, f);
 });

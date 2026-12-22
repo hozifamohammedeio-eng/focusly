@@ -5,7 +5,7 @@ import { latinDigits } from "@/lib/format/latin";
 import { BuildingCard, reducedMotion, type CityActions } from "./building-card";
 import type { ViewReason } from "./capability";
 import { BuildingArt } from "./city2d-art";
-import { BUILDINGS, UPGRADE_COUNT, buildingStatus, completedBuildings, phase, type BuildingId, type TimeOfDay } from "./model";
+import { BUILDINGS, UPGRADE_COUNT, buildingStatus, completedBuildings, skyAt, type BuildingId, type TimeOfDay } from "./model";
 import palette from "./city3d.module.css";
 import styles from "./city2d.module.css";
 
@@ -20,7 +20,7 @@ export function City2DView({ sel, onSelect, reason, on3D, todOverride = null, ..
   const card = useRef<HTMLElement>(null), root = useRef<HTMLDivElement>(null), [fresh, setFresh] = useState(0);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 15000); return () => clearInterval(id); }, []);
-  const ph = phase(now), light = LIGHT[todOverride ?? ph.index], done = completedBuildings(progress);
+  const sky = skyAt(now, todOverride), light = LIGHT[sky.index], done = completedBuildings(progress);
 
   const close = () => { const k = sel; onSelect(-1); root.current?.querySelector<HTMLElement>(`[data-building="${k}"]`)?.focus(); };
   const pick = (k: number) => { if (k === sel) { close(); return; } onSelect(k); setFresh(f => f + 1); };
@@ -39,7 +39,7 @@ export function City2DView({ sel, onSelect, reason, on3D, todOverride = null, ..
     <div ref={root} className={[palette.palette, styles.city].join(" ")} data-light={light} data-open={sel >= 0} dir={locale === "ar" ? "rtl" : "ltr"} lang={locale} onKeyDown={onKeyDown}>
       <header className={styles.header}>
         <div><h1>{t.title}</h1><p>{t.summary(progress.floors[0] ?? 0, BUILDINGS[0]!.need, done, BUILDINGS.length - 1)}</p></div>
-        <p className={styles.clock}><b>{t.phases[ph.key]}</b><span dir="ltr">{new Intl.DateTimeFormat(latinDigits(locale), { hour: "2-digit", minute: "2-digit", hour12: false }).format(now)}</span></p>
+        <p className={styles.clock}><b>{t.phases[sky.key]}</b>{sky.live && <span dir="ltr">{new Intl.DateTimeFormat(latinDigits(locale), { hour: "2-digit", minute: "2-digit", hour12: false }).format(now)}</span>}</p>
       </header>
       <div className={styles.sky} aria-hidden="true"><i /><i /></div>
       <div className={styles.streets}>

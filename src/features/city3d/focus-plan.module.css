@@ -7,3 +7,4 @@
 .pick { display: grid; gap: 6px; font-size: .85rem; font-weight: 600; }
 .line { margin: 14px auto 0; max-width: 46ch; text-align: center; font-weight: 600; line-height: 1.6; }
 .retry { min-height: 44px; padding: 0 16px; margin-top: 6px; border-radius: 12px; border: 1px solid currentColor; background: none; color: inherit; font: inherit; cursor: pointer; }
+.see { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
