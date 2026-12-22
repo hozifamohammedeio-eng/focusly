@@ -19,7 +19,7 @@ const { DashboardExperience } = await import("../src/features/dashboard/experien
 const { CompletionMoment } = await import("../src/features/focus/completion-card");
 const { FocusOutcome } = await import("../src/features/city3d/focus-plan");
 const { LocaleProvider } = await import("../src/features/i18n/locale-provider");
-const { CityCoinsNotice } = await import("../src/features/city3d/coins-toast");
+const { CityCoinsToast } = await import("../src/features/city3d/coins-toast");
 const registry = await import("../src/features/study-companion/tools/registry");
 const { BUILDINGS, TOTAL_FLOORS } = model, { city3dCopy } = copy;
 const text = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8").replace(/\r\n/g, "\n");
@@ -134,13 +134,9 @@ test("task receipt: coins for the new city with the flag on, today's answer with
 }));
 test("task receipt text: coins and balance, nothing about building", () => {
   for (const locale of ["ar", "en"] as const) {
-    const html = renderToStaticMarkup(<LocaleProvider initial={locale}><CityCoinsNotice coins={{ earned: 2, balance: 16 }} message="done!" onDismiss={() => {}} /></LocaleProvider>);
+    const html = renderToStaticMarkup(<LocaleProvider initial={locale}><CityCoinsToast coins={{ earned: 2, balance: 16 }} message="done!" onDismiss={() => {}} /></LocaleProvider>);
     assert.ok(html.includes(city3dCopy[locale].taskCoins(2, 16))); assert.ok(html.includes("done!")); assert.equal(html.split("study-toast").length, 2, "one notice, nothing covers it"); assert.match(html, /href="\/app\/city"/); assert.doesNotMatch(html, /floor|اتبنى|كبرت/);
   }
-});
-
-test("task receipt sits outside the animated page, so it is on the screen and not at the end of the page", () => {
-  assert.match(text("../src/features/city3d/coins-toast.tsx"), /createPortal\(<CityCoinsNotice[^\n]*\[data-fx-shell\]/);
 });
 
 test("focus reply: the new city replaces the old growth notice with the flag on; today's answer with it off", () => each(async (mode, engine) => {

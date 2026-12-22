@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { Notice } from "@/components/ui/notice";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { achievementCopy } from "@/features/i18n/achievements";
 import { NEW_ACHIEVEMENTS_KEY, type AchievementAward } from "./achievement-receipt";
@@ -25,7 +26,7 @@ export function AchievementRewardToast({ awards, onDismiss }: {
   const names = awards.map((award) => t.entries[award.key].name).join(" · ");
   const xp = awards.reduce((sum, award) => sum + award.xp, 0);
   const coins = awards.reduce((sum, award) => sum + award.coins, 0);
-  return <div className="study-toast mb-5 flex items-center justify-between gap-3" role="status" aria-live="polite">
+  return <Notice>
     <div>
       <p className="font-semibold">{t.newlyUnlocked}</p>
       <p className="mt-1 text-sm">{names}</p>
@@ -33,5 +34,5 @@ export function AchievementRewardToast({ awards, onDismiss }: {
       <Link href="/app/achievements" className="mt-1 inline-block text-sm underline underline-offset-4">{t.title}</Link>
     </div>
     <button type="button" className="min-h-11 shrink-0 px-2 font-semibold" onClick={onDismiss} aria-label={t.close}>×</button>
-  </div>;
+  </Notice>;
 }

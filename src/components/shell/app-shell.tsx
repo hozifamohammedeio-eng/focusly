@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { NoticeHost } from "@/components/ui/notice";
 import { usePathname } from "next/navigation";
 
 import { Logo } from "@/components/brand/logo";
@@ -173,6 +174,7 @@ export function AppShell({ settings, name, stats, children }: {
 
         <TimeZoneSetup settings={settings} />
         <div className={styles.content}>{children}</div>
+        <NoticeHost />
       </div>
 
       <CompanionHost zone={settings.time_zone || "UTC"} launcher />

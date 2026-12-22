@@ -55,6 +55,7 @@ import {
   type Progress,
 } from "./logic";
 
+import { Notice } from "@/components/ui/notice";
 import { GoalCard } from "./progress-ui";
 import { CompletionMoment } from "./completion-card";
 import { announceStudyChange } from "@/features/planning/live-context";
@@ -129,6 +130,11 @@ export function FocusTimer({
   if (cityProp !== cityV2) { setCityProp(cityV2); setCity(cityV2); }
   const [buildingChoice, setBuildingChoice] = useState<BuildingChoice>(initialBuilding);
   const [recovered, setRecovered] = useState(0);
+  useEffect(() => {
+    if (!recovered) return;
+    const timer = window.setTimeout(() => setRecovered(0), 6000);
+    return () => window.clearTimeout(timer);
+  }, [recovered]);
   const [cityGrowth, setCityGrowth] = useState<CityGrowth | null>(null);
   const [completion, setCompletion] = useState<{ id: string; message: number; xp: number | null; growth: CityGrowth | null; part: ConstructionAward | null; studyMessage: StudyMessage; text: string } | null>(null);
   const celebrated = useRef(new Set<string>());
@@ -601,7 +607,7 @@ export function FocusTimer({
       <ChallengeRewardToast awards={challengeAwards} onDismiss={dismissChallengeAwards} />
       <AchievementRewardToast awards={achievementAwards} onDismiss={dismissAchievementAwards} />
       <CityGrowthToast growth={cityGrowth} onDismiss={dismissCityGrowth} suppressAnnouncement={completionAlreadyShowsCityGrowth(completion, cityGrowth)} />
-      {recovered > 0 && city && <p className="study-toast mb-5" role="status">{city3dCopy[locale].recovered(recovered)}</p>}
+      {recovered > 0 && city && <Notice><p>{city3dCopy[locale].recovered(recovered)}</p></Notice>}
       {(!session || session.timer_state === "paused") && <ResumeNote rows={reflections} taskId={session?.task_id ?? (task || null)} subjectId={session?.subject_id ?? (subject || null)} />}
       <header
         className={

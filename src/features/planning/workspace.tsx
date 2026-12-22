@@ -23,6 +23,7 @@ import { phase3 } from "@/features/i18n/phase3";
 import type { PlanningData } from "./data";
 import { mutate } from "./actions";
 import { ChallengeRewardToast } from "@/features/challenges/reward-toast";
+import { Notice } from "@/components/ui/notice";
 import { CityGrowthToast } from "@/features/city/growth-toast";
 import { CityCoinsToast } from "@/features/city3d/coins-toast";
 import { AiPlannerLauncher } from "@/features/ai-planner/launcher";
@@ -491,7 +492,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
       <CityGrowthToast growth={cityGrowth} onDismiss={dismissCityGrowth} />
       <CityCoinsToast coins={cityCoins} message={message} onDismiss={dismissCityCoins} />
       {message && !cityCoins && (
-        <div className="study-toast" role="status">
+        <Notice>
           <span>{message}</span>
           <Button
             variant="ghost"
@@ -500,7 +501,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
           >
             ×
           </Button>
-        </div>
+        </Notice>
       )}
       {error && (
         <div className="form-error mb-5" role="alert">

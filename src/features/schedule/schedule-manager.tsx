@@ -1,6 +1,8 @@
 "use client";
 
+import { Notice } from "@/components/ui/notice";
 import {
+  useEffect,
   useState,
   useTransition,
 } from "react";
@@ -957,6 +959,14 @@ export function ScheduleManager({
       "",
     );
 
+  // Good news leaves by itself; an error stays until it is closed.
+  const done = message === t.saved || message === t.deleted;
+  useEffect(() => {
+    if (!done) return;
+    const timer = window.setTimeout(() => setMessage(""), 6000);
+    return () => window.clearTimeout(timer);
+  }, [done]);
+
 
   const [
     pending,
@@ -1102,10 +1112,7 @@ export function ScheduleManager({
       {
         message && (
 
-          <div
-            className="study-toast mb-5"
-            role="status"
-          >
+          <Notice>
 
             <span>
               {
@@ -1126,7 +1133,7 @@ export function ScheduleManager({
               ×
             </Button>
 
-          </div>
+          </Notice>
 
         )
       }
