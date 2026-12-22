@@ -64,6 +64,11 @@ import { studyMessageText, type StudyMessage } from "@/features/study-continuity
 import { FocusTaskPicker } from "./task-picker";
 import { completionAlreadyShowsCityGrowth, isNewCompletion } from "./completion";
 
+import { FocusBuilding, FocusOutcome, FocusPlan, chosenBuilding, type BuildingChoice } from "@/features/city3d/focus-plan";
+import type { CityV2Read } from "@/features/city3d/state";
+import type { BuildingId } from "@/features/city3d/model";
+import { city3dCopy } from "@/features/i18n/city3d";
+
 import styles from "./timer.module.css";
 
 type BreakState = {
@@ -89,6 +94,8 @@ export function FocusTimer({
   initialSubject,
   reflections = null,
   construction = null,
+  cityV2 = null,
+  initialBuilding = null,
 }: {
   userId: string;
   settings:
@@ -101,6 +108,9 @@ export function FocusTimer({
   initialSubject?: string | undefined;
   reflections?: Reflection[] | null;
   construction?: ConstructionState | null;
+  /** Living City 3D. null = the flag is off: nothing below it renders and nothing extra is sent. */
+  cityV2?: CityV2Read | null;
+  initialBuilding?: BuildingId | null;
 }) {
   const { locale } =
     useLocale();
@@ -115,6 +125,10 @@ export function FocusTimer({
     useRouter();
   const [challengeAwards, setChallengeAwards] = useState<ChallengeAward[]>([]);
   const [achievementAwards, setAchievementAwards] = useState<AchievementAward[]>([]);
+  const [city, setCity] = useState(cityV2), [cityProp, setCityProp] = useState(cityV2);
+  if (cityProp !== cityV2) { setCityProp(cityV2); setCity(cityV2); }
+  const [buildingChoice, setBuildingChoice] = useState<BuildingChoice>(initialBuilding);
+  const [recovered, setRecovered] = useState(0);
   const [cityGrowth, setCityGrowth] = useState<CityGrowth | null>(null);
   const [completion, setCompletion] = useState<{ id: string; message: number; xp: number | null; growth: CityGrowth | null; part: ConstructionAward | null; studyMessage: StudyMessage; text: string } | null>(null);
   const celebrated = useRef(new Set<string>());
@@ -312,6 +326,8 @@ export function FocusTimer({
             } catch { /* Storage is optional; the in-memory guard still applies. */ }
             if (!alreadySeen) setCompletion({ id, message, xp: result.focusXp ?? null, growth: result.cityGrowth ?? null, part: result.cityPart ?? null, studyMessage: result.studyMessage ?? "session_completed", text });
           }
+          if (result.cityV2) setCity(result.cityV2);
+          if (result.recoveredRewards) { setRecovered(result.recoveredRewards); router.refresh(); }
           if (result.challengeAwards?.length) setChallengeAwards(result.challengeAwards);
           if (result.achievementAwards?.length) setAchievementAwards(result.achievementAwards);
           if (result.cityGrowth) setCityGrowth(result.cityGrowth);
@@ -585,6 +601,7 @@ export function FocusTimer({
       <ChallengeRewardToast awards={challengeAwards} onDismiss={dismissChallengeAwards} />
       <AchievementRewardToast awards={achievementAwards} onDismiss={dismissAchievementAwards} />
       <CityGrowthToast growth={cityGrowth} onDismiss={dismissCityGrowth} suppressAnnouncement={completionAlreadyShowsCityGrowth(completion, cityGrowth)} />
+      {recovered > 0 && city && <p className="study-toast mb-5" role="status">{city3dCopy[locale].recovered(recovered)}</p>}
       {(!session || session.timer_state === "paused") && <ResumeNote rows={reflections} taskId={session?.task_id ?? (task || null)} subjectId={session?.subject_id ?? (subject || null)} />}
       <header
         className={
@@ -956,6 +973,7 @@ export function FocusTimer({
                   </Button>
                 </div>
 
+                {city && <FocusBuilding locale={locale} read={city} sessionId={session.id} />}
               </section><LivingCityPreview initial={construction} session={session} elapsed={elapsed} /></>
             );
           }
@@ -1016,6 +1034,7 @@ export function FocusTimer({
                 {session.completed ? (
                   <>
                     {completion?.id === session.id && <CompletionMoment key={`moment-${session.id}`} locale={locale} message={completion.message} xp={completion.xp} growth={completion.growth} part={completion.part} studyMessage={completion.studyMessage} text={completion.text} />}
+                    {city && <FocusOutcome locale={locale} read={city} sessionId={session.id} pending={pending} onRetry={() => void sync("recover")} />}
                     <LivingCityPreview initial={construction} session={session} elapsed={elapsed} />
                     <ReflectionEditor key={`reflection-${session.id}`} sessionId={session.id} />
                     <p
@@ -1243,6 +1262,7 @@ export function FocusTimer({
 
                       subject,
                       task,
+                      ...(city?.kind === "v2" ? { building: chosenBuilding(city.state, buildingChoice) ?? "" } : {}),
                     },
                   );
                 }}
@@ -1432,6 +1452,8 @@ export function FocusTimer({
                   labels={{ linked: t.linkedTask, noTask: t.noTask, hint: t.taskHintToday, empty: t.noTasksToday }}
                   labelClassName={styles.selectLabel} hintClassName={styles.fieldHint}
                 />
+
+                {city && <FocusPlan locale={locale} read={city} choice={buildingChoice} onChoice={setBuildingChoice} minutes={mode === "stopwatch" ? null : minutes} disabled={pending} />}
 
                 <Button
                   type="submit"

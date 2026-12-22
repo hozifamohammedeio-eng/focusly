@@ -91,7 +91,11 @@ test("lazy loading: three.js only through a dynamic import of the scene, never f
   assert.match(ui, /import\("\.\/scene"\)/);
   assert.doesNotMatch(ui, /^import (?!type)[^\n]*["']\.\/scene["']/m, "no static value import of the scene");
   assert.doesNotMatch(ui + src("../src/features/city3d/model.ts"), /from "three"/);
-  for (const shared of ["../src/app/layout.tsx", "../src/app/page.tsx", "../src/features/focus/timer.tsx"]) assert.doesNotMatch(src(shared), /city3d/);
+  for (const shared of ["../src/app/layout.tsx", "../src/app/page.tsx"]) assert.doesNotMatch(src(shared), /city3d/);
+  // Since C3 the timer shows the floor notice: text only. Neither it nor what it imports may pull in the 3D view.
+  const timer = src("../src/features/focus/timer.tsx");
+  assert.deepEqual([...timer.matchAll(/^import (?!type)[^;]*?from "@\/features\/city3d\/([\w-]+)"/gm)].map(m => m[1]), ["focus-plan"]);
+  for (const file of ["focus-plan.tsx", "state.ts", "model.ts"]) assert.doesNotMatch(src("../src/features/city3d/" + file), /from "three|\.\/scene"|city3d-experience"|import\(/, file);
 });
 
 test("scene cleanup: every listener is removed and the renderer is disposed; hidden tab stops the loop", () => {

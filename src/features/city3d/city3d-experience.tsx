@@ -5,7 +5,7 @@ import { city3dCopy } from "@/features/i18n/city3d";
 import { latinDigits } from "@/lib/format/latin";
 import {
   BUILDINGS, MINUTES_PER_FLOOR, UPGRADE_COUNT, buildingStatus, completedBuildings, heightMetres, phase,
-  type CityProgress, type TimeOfDay,
+  type CityProgress, type Difficulty, type TimeOfDay,
 } from "./model";
 import type { CityScene } from "./scene";
 import styles from "./city3d.module.css";
@@ -19,6 +19,11 @@ export type City3DProps = {
   /** Where the focus button goes for a building. Opening the timer never adds a floor by itself. */
   focusHref: (buildingId: string) => string;
   onUpgrade?: (k: number) => void;
+  /** Real data only: balance, prices, measured focus time, and a purchase in progress. The preview leaves them out. */
+  coins?: number;
+  upgradeCosts?: Record<Difficulty, number[]>;
+  focusSeconds?: number[];
+  busy?: boolean;
   /** Preview only: pin the light instead of following the device clock. */
   todOverride?: TimeOfDay | null;
   className?: string;
@@ -32,7 +37,7 @@ export function reducedMotion() {
 
 const IN = styles.in ?? "in";
 
-export function City3DExperience({ locale, progress, introSeen, onIntroSeen, focusHref, onUpgrade, todOverride = null, className }: City3DProps) {
+export function City3DExperience({ locale, progress, introSeen, onIntroSeen, focusHref, onUpgrade, coins, upgradeCosts, focusSeconds, busy = false, todOverride = null, className }: City3DProps) {
   const t = city3dCopy[locale], dir = locale === "ar" ? "rtl" : "ltr";
   const canvas = useRef<HTMLCanvasElement>(null), tip = useRef<HTMLDivElement>(null), lead = useRef<SVGSVGElement>(null);
   const fade = useRef<HTMLDivElement>(null), card = useRef<HTMLElement>(null), intro = useRef<HTMLElement>(null);
@@ -129,7 +134,9 @@ export function City3DExperience({ locale, progress, introSeen, onIntroSeen, foc
   const ph = now ? (todOverride !== null ? ({ 0: "day", 1: "sunset", 2: "night" } as const)[todOverride] : phase(now).key) : null;
   const time = now ? new Intl.DateTimeFormat(latinDigits(locale), { hour: "2-digit", minute: "2-digit", hour12: false }).format(now) : "";
   const b = sel >= 0 ? BUILDINGS[sel] ?? null : null, st = sel >= 0 ? buildingStatus(progress, sel) : null;
-  const ups = sel >= 0 ? progress.upgrades[sel] ?? 0 : 0, full = !!b && floors >= b.need, minutes = floors * MINUTES_PER_FLOOR;
+  const ups = sel >= 0 ? progress.upgrades[sel] ?? 0 : 0, full = !!b && floors >= b.need, minutes = focusSeconds ? Math.round((focusSeconds[sel] ?? 0) / 60) : floors * MINUTES_PER_FLOOR;
+  const cost = b && st?.kind === "upgrade" ? upgradeCosts?.[b.difficulty][st.next] ?? null : null;
+  const missing = cost !== null && coins !== undefined ? Math.max(0, cost - coins) : 0;
   const tourStep = tour >= 0 ? t.tour[tour] ?? null : null, back = tour === 3 && !firstTour;
 
   return (
@@ -161,10 +168,11 @@ export function City3DExperience({ locale, progress, introSeen, onIntroSeen, foc
               <div><dt>{t.remaining}</dt><dd>{full ? t.complete : t.sessionsLeft(b.need - floors)}</dd></div>
             </dl>
             <ul className={styles.ups}>{t.upgrades.map((u, i) => <li key={u} className={i < ups ? styles.on : ""}>{u}</li>)}</ul>
+            {cost !== null && coins !== undefined && <p className={styles.price}>{t.price(cost, coins)}{missing > 0 && <> {t.missing(missing)}</>}</p>}
             {st.kind === "build"
               ? <Link className={styles.go} href={focusHref(b.id)}>{t.startFocus}</Link>
-              : <button type="button" className={styles.go} disabled={st.kind !== "upgrade" || !onUpgrade} onClick={() => onUpgrade?.(sel)}>
-                {st.kind === "upgrade" ? t.upgrade(t.upgrades[st.next] ?? "") : st.kind === "maxed" ? t.maxed : t.locked(st.buildingsLeft, st.started)}
+              : <button type="button" className={styles.go} disabled={st.kind !== "upgrade" || !onUpgrade || busy || missing > 0} onClick={() => onUpgrade?.(sel)}>
+                {busy ? t.saving : st.kind === "upgrade" ? t.upgrade(t.upgrades[st.next] ?? "") : st.kind === "maxed" ? t.maxed : t.locked(st.buildingsLeft, st.started)}
               </button>}
           </section>
         )}

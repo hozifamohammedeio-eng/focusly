@@ -243,6 +243,10 @@ export type Database = {
     Views: Record<string, never>;
     Functions: {
       get_city_building_story: { Args: { p_key: string }; Returns: Json };
+      get_city_v2: { Args: Record<string, never>; Returns: Json };
+      select_city_v2_building: { Args: { p_key: string | null }; Returns: undefined };
+      upgrade_city_v2_building: { Args: { p_key: string; p_tier: number; p_request_id: string }; Returns: Json };
+      mark_city_v2_seen: { Args: { p_what: string }; Returns: undefined };
       get_city_construction: { Args: Record<string, never>; Returns: Json };
       select_city_construction_target: { Args: { p_key: string }; Returns: undefined };
       claim_due_study_reminders: { Args: Record<string, never>; Returns: Database["public"]["Tables"]["study_reminders"]["Row"][] };

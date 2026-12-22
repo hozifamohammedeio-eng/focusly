@@ -96,3 +96,4 @@
   .city *, .city *::before, .city *::after { animation: none !important; transition: none !important; }
 }
 :global(html[data-motion="reduce"]) .city *, :global(html[data-motion="reduce"]) .city *::before, :global(html[data-motion="reduce"]) .city *::after { animation: none !important; transition: none !important; }
+.card .price { margin: 0 0 10px; color: var(--ink); font-variant-numeric: tabular-nums; }

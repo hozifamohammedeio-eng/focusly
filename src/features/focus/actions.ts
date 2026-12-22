@@ -13,10 +13,11 @@ import { constructionState, type ConstructionState, type ConstructionAward } fro
 import { cityConstructionEnabled } from "@/features/city/flag";
 import { confirmedSessionMessage, type StudyMessage } from "@/features/study-continuity/motivation";
 import { dayInZone } from "@/features/planning/logic";
+import type { CityV2Read } from "@/features/city3d/state";
 import type { Progress } from "./logic";
 export async function focusAction(
   form: FormData,
-): Promise<(TimerReply & { studyMessage?: StudyMessage; focusXp?: number | null; challengeAwards?: ChallengeAward[]; cityGrowth?: CityGrowth | null; achievementAwards?: AchievementAward[]; construction?: ConstructionState | null; cityPart?: ConstructionAward | null }) | { error: true }> {
+): Promise<(TimerReply & { studyMessage?: StudyMessage; focusXp?: number | null; challengeAwards?: ChallengeAward[]; cityGrowth?: CityGrowth | null; achievementAwards?: AchievementAward[]; construction?: ConstructionState | null; cityPart?: ConstructionAward | null; cityV2?: CityV2Read; recoveredRewards?: number }) | { error: true }> {
   try {
     const action = String(form.get("action") ?? ""),
       id = String(form.get("id") ?? ""),
@@ -34,6 +35,9 @@ export async function focusAction(
     const client = await createClient();
     const { data: auth, error } = await client.auth.getUser();
     if (error || !auth.user) return { error: true };
+    // Living City 3D: its code is not even loaded while the flag is off (flag.ts also requires rewards to be on).
+    const city = process.env.FOCUSLY_CITY_V2 === "true" ? await import("@/features/city3d/server") : null;
+    if (city && action === "start") await city.chooseBuilding(client, form.get("building"));
     const r = await client.rpc("focus_transition", {
       p_action: action,
       ...(id ? { p_id: id } : {}),
@@ -92,6 +96,14 @@ export async function focusAction(
         if (newReward && reply.session) cityPart = construction?.activity.find(a => a.sessionId === reply.session!.id) ?? null;
       } catch { construction = null; }
     }
+    let cityV2: CityV2Read | undefined;
+    let recoveredRewards = 0;
+    if (city && (action === "start" || action === "recover" || reply.session?.completed)) {
+      const claimed = await city.claimMissedRewards(client, await city.readCityV2(client));
+      if (claimed.read.kind !== "legacy") cityV2 = claimed.read;
+      recoveredRewards = claimed.recovered.filter(session => session !== reply.session?.id).length;
+      if (claimed.recovered.length) revalidatePath("/app", "layout");
+    }
     let studyMessage: StudyMessage = "session_completed";
     if (action === "finish" && reply.session?.completed && reply.session.ended_at) {
       try {
@@ -104,7 +116,7 @@ export async function focusAction(
         }
       } catch { /* No evidence means a neutral session message, never invented progress. */ }
     }
-    return { ...reply, studyMessage, focusXp, challengeAwards, cityGrowth, achievementAwards, ...(construction !== undefined ? { construction } : {}), cityPart };
+    return { ...reply, studyMessage, focusXp, challengeAwards, cityGrowth, achievementAwards, ...(construction !== undefined ? { construction } : {}), cityPart, ...(cityV2 ? { cityV2, recoveredRewards } : {}) };
   } catch {
     return { error: true };
   }

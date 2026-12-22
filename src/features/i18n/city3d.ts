@@ -1,4 +1,5 @@
 import type { BuildingId, Difficulty, Phase } from "@/features/city3d/model";
+import type { FloorOutcome } from "@/features/city3d/state";
 import type { Locale } from "./messages";
 
 type TourStep = { title: string; body: string; next: string };
@@ -22,10 +23,24 @@ export type City3DStrings = {
   tour: [TourStep, TourStep, TourStep, TourStep];
   tourBack: { body: string; next: string };
   textAlternative: string;
+  unavailable: string; saving: string; price: (cost: number, coins: number) => string; missing: (n: number) => string;
+  upgraded: (name: string, upgrade: string) => string; notEnough: string; changed: string; upgradeFailed: string;
+  recovered: (n: number) => string; legacyNotice: string; gotIt: string;
+  /** The timer: before, during and after a session. */
+  plan: {
+    will: string; willOpen: (minutes: number) => string; wont: string;
+    floor: (name: string, n: number, need: number, minutes: number) => string; tooShort: (minutes: number) => string;
+    cap: (n: number) => string; none: string; allComplete: string; left: (n: number, cap: number) => string;
+    pick: string; without: string; wasComplete: (name: string) => string; wasLocked: (name: string) => string;
+    unavailable: string; unavailableAfter: string; activeIn: (name: string, minutes: number) => string; activeNone: string;
+    waiting: string; built: (name: string, n: number, need: number) => string; outcome: Record<FloorOutcome, string>;
+  };
   buildingLine: (name: string, floors: number, need: number, upgrades: number) => string;
 };
 
 const arSessions = (n: number) => n === 1 ? "جلسة واحدة" : n === 2 ? "جلستين" : n < 11 ? `${n} جلسات` : `${n} جلسة`;
+const arMinutes = (n: number) => n === 1 ? "دقيقة واحدة" : n === 2 ? "دقيقتين" : n < 11 ? `${n} دقايق` : `${n} دقيقة`;
+const enMinutes = (n: number) => n === 1 ? "1 minute" : `${n} minutes`;
 
 export const city3dCopy: Record<Locale, City3DStrings> = {
   ar: {
@@ -53,6 +68,28 @@ export const city3dCopy: Record<Locale, City3DStrings> = {
     ],
     tourBack: { body: "رجّعنا لك مدينتك زي ما سبتها. كل جلسة تركيز تخلّصها بتبني دور.", next: "ارجع لمدينتي" },
     textAlternative: "حالة المباني",
+    unavailable: "مش قادرين نقرأ مدينتك دلوقتي. تقدمك محفوظ، ومذاكرتك ومكافآتك شغالين عادي.",
+    saving: "بنحفظ…", price: (cost, coins) => `التكلفة ${cost} عملة. رصيدك ${coins}.`, missing: n => `ناقصك ${n}.`,
+    upgraded: (name, up) => `${name}: اتضاف "${up}".`, notEnough: "رصيدك مش مكفّي التطوير ده.", changed: "المدينة اتغيّرت من مكان تاني. دي آخر حالة محفوظة.",
+    upgradeFailed: "التطوير ما اتأكدش. جرّب تاني، ومش هتدفع مرتين.",
+    recovered: n => n === 1 ? "حفظنا لك مكافأة جلسة قديمة ما كانتش وصلت." : `حفظنا لك مكافآت ${arSessions(n)} قديمة ما كانتش وصلت.`,
+    legacyNotice: "مدينتك بقت 3D وبتبدأ من الأول: كل جلسة تركيز كاملة بتبني دور. الـ XP والعملات بتوعك زي ما هم، ومبانيك القديمة محفوظة عندنا.", gotIt: "تمام",
+    plan: {
+      will: "الجلسة دي هتبني دور", willOpen: m => `الجلسة دي هتبني دور لو كمّلت ${arMinutes(m)}`, wont: "الجلسة دي مش هتبني دور",
+      floor: (name, n, need, m) => `الدور ${n} من ${need} في ${name}. محتاج ${arMinutes(m)} تركيز على الأقل.`,
+      tooShort: m => `عشان تبني دور، اختار ${arMinutes(m)} أو أكتر. الـ XP والعملات هيتحسبوا عادي.`,
+      cap: n => `وصلت لحد النهارده: ${n} أدوار. الـ XP والعملات هيتحسبوا عادي.`,
+      none: "هتبدأ من غير بناء. الـ XP والعملات هيتحسبوا عادي.", allComplete: "كل المباني خلصت. الـ XP والعملات هيتحسبوا عادي.",
+      left: (n, cap) => `باقي لك النهارده ${n} من ${cap} أدوار`,
+      pick: "المبنى", without: "ابدأ من غير بناء",
+      wasComplete: name => `${name} خلص. اختار مبنى تاني أو ابدأ من غير بناء.`, wasLocked: name => `${name} لسه مقفول. اختار مبنى تاني أو ابدأ من غير بناء.`,
+      unavailable: "مش قادرين نقرأ حالة المدينة دلوقتي، فمش هنقدر نقول لك الجلسة هتبني دور ولا لأ. الـ XP والعملات شغالين عادي.",
+      unavailableAfter: "جلستك اتحفظت. مش قادرين نقرأ حالة المدينة دلوقتي.",
+      activeIn: (name, m) => `بتبني في ${name}. الدور بيتضاف لما تنهي الجلسة بعد ${arMinutes(m)} تركيز أو أكتر.`, activeNone: "الجلسة دي من غير بناء.",
+      waiting: "جلستك اتحفظت، بس المكافأة لسه ما وصلتش. هنجرّب تاني لوحدنا.",
+      built: (name, n, need) => `اتبنى الدور ${n} من ${need} في ${name}.`,
+      outcome: { floor: "اتبنى دور جديد.", too_short: "الجلسة كانت أقصر من المطلوب، فما اتبناش دور.", daily_cap: "وصلت لحد أدوار النهارده، فما اتبناش دور.", no_building: "الجلسة دي كانت من غير بناء.", building_complete: "المبنى ده كان خلص، فما اتبناش دور.", building_locked: "المبنى ده كان مقفول، فما اتبناش دور.", started_before_v2: "الجلسة دي بدأت قبل المدينة الجديدة، فمش بتبني دور.", error: "حصلت مشكلة في المدينة وما اتبناش دور. الـ XP والعملات اتحفظوا." },
+    },
     buildingLine: (name, floors, need, up) => `${name}: ${floors} من ${need} دور${up ? `، ${up} من 3 تطويرات` : ""}`,
   },
   en: {
@@ -80,6 +117,28 @@ export const city3dCopy: Record<Locale, City3DStrings> = {
     ],
     tourBack: { body: "Your city is back just as you left it. Every focus session you complete builds a floor.", next: "Back to my city" },
     textAlternative: "Building status",
+    unavailable: "We can't read your city right now. Your progress is saved, and focus and rewards work as usual.",
+    saving: "Saving…", price: (cost, coins) => `Costs ${cost} coins. You have ${coins}.`, missing: n => `You need ${n} more.`,
+    upgraded: (name, up) => `${name}: ${up} added.`, notEnough: "You don't have enough coins for this upgrade.", changed: "Your city changed somewhere else. This is the latest saved state.",
+    upgradeFailed: "The upgrade wasn't confirmed. Try again; you won't be charged twice.",
+    recovered: n => n === 1 ? "We saved a reward from an earlier session that hadn't arrived." : `We saved rewards from ${n} earlier sessions that hadn't arrived.`,
+    legacyNotice: "Your city is now 3D and starts fresh: every full focus session builds a floor. Your XP and coins are unchanged, and your old buildings are kept.", gotIt: "Got it",
+    plan: {
+      will: "This session will build a floor", willOpen: m => `This session will build a floor if you reach ${enMinutes(m)}`, wont: "This session won't build a floor",
+      floor: (name, n, need, m) => `Floor ${n} of ${need} in ${name}. Needs at least ${enMinutes(m)} of focus.`,
+      tooShort: m => `To build a floor, choose ${enMinutes(m)} or more. XP and coins still count.`,
+      cap: n => `You've reached today's limit of ${n} floors. XP and coins still count.`,
+      none: "You're starting without building. XP and coins still count.", allComplete: "Every building is complete. XP and coins still count.",
+      left: (n, cap) => `${n} of ${cap} floors left today`,
+      pick: "Building", without: "Start without building",
+      wasComplete: name => `${name} is complete. Pick another building or start without building.`, wasLocked: name => `${name} is still locked. Pick another building or start without building.`,
+      unavailable: "We can't read your city right now, so we can't say whether this session will build a floor. XP and coins work as usual.",
+      unavailableAfter: "Your session is saved. We can't read your city right now.",
+      activeIn: (name, m) => `Building in ${name}. The floor is added when you end the session after ${enMinutes(m)} of focus or more.`, activeNone: "This session isn't building.",
+      waiting: "Your session is saved, but the reward hasn't arrived yet. We'll try again automatically.",
+      built: (name, n, need) => `Floor ${n} of ${need} built in ${name}.`,
+      outcome: { floor: "A new floor was built.", too_short: "The session was shorter than needed, so no floor was built.", daily_cap: "You'd reached today's floor limit, so no floor was built.", no_building: "This session was without building.", building_complete: "That building was already complete, so no floor was built.", building_locked: "That building was locked, so no floor was built.", started_before_v2: "This session started before the new city, so it doesn't build a floor.", error: "Something went wrong in the city and no floor was built. Your XP and coins are saved." },
+    },
     buildingLine: (name, floors, need, up) => `${name}: ${floors} of ${need} floors${up ? `, ${up} of 3 upgrades` : ""}`,
   },
 };

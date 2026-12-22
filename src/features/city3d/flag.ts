@@ -8,6 +8,14 @@ export function cityV2Enabled(env: Readonly<Record<string, string | undefined>> 
 }
 
 /**
+ * Whether the app uses the new city at all. A floor is saved together with the session's reward, so without
+ * rewards nothing could ever be built: the app then stays exactly as it is today.
+ */
+export function cityV2Live(env: Readonly<Record<string, string | undefined>> = process.env): boolean {
+  return cityV2Enabled(env) && env.FOCUSLY2_REWARDS_ENABLED === "true";
+}
+
+/**
  * The C1 demo preview page exists only in local development with the flag on. It shows demo data,
  * reads and writes nothing, and returns 404 in production whatever the flag says.
  */
