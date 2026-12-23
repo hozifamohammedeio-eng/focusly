@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import styles from "@/styles/public.module.css";
 import { useLocale } from "@/features/i18n/locale-provider";
 
 export function PasswordField({ name, label, fresh = false, hint }: {
@@ -10,8 +11,8 @@ export function PasswordField({ name, label, fresh = false, hint }: {
   const [caps, setCaps] = useState(false);
   const ar = locale === "ar";
   return <div className="grid gap-2">
-    <label className="text-sm font-semibold" htmlFor={name}>{label}</label>
-    <div className="auth-password">
+    <label htmlFor={name}>{label}</label>
+    <div className={styles.password}>
       <input className="field" id={name} name={name} dir="ltr" required
         type={visible ? "text" : "password"} minLength={fresh ? 8 : 1} maxLength={128}
         autoComplete={fresh ? "new-password" : "current-password"}
@@ -23,7 +24,7 @@ export function PasswordField({ name, label, fresh = false, hint }: {
         {visible ? ar ? "إخفاء" : "Hide" : ar ? "إظهار" : "Show"}
       </button>
     </div>
-    {hint && <p id={`${name}-hint`} className="muted text-xs leading-5">{hint}</p>}
-    {caps && <p id={`${name}-caps`} role="status" className="muted text-xs">{ar ? "Caps Lock مفعّل" : "Caps Lock is on"}</p>}
+    {hint && <p id={`${name}-hint`} className={styles.small}>{hint}</p>}
+    {caps && <p id={`${name}-caps`} role="status" className={styles.small}>{ar ? "Caps Lock مفعّل" : "Caps Lock is on"}</p>}
   </div>;
 }

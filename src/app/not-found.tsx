@@ -1,5 +1,6 @@
 "use client";
 
+import { MessagePage } from "@/components/layout/message-page";
 import { ButtonLink } from "@/components/ui/button";
 import { useLocale } from "@/features/i18n/locale-provider";
 
@@ -10,14 +11,5 @@ const copy = {
 
 export default function NotFound() {
   const t = copy[useLocale().locale];
-  return (
-    <main className="grid min-h-screen place-items-center p-6">
-      <div className="surface w-full max-w-md p-8 text-center">
-        <p className="eyebrow">404</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight">{t.title}</h1>
-        <p className="muted mt-3">{t.text}</p>
-        <ButtonLink className="mt-6" href="/">{t.home}</ButtonLink>
-      </div>
-    </main>
-  );
+  return <MessagePage level={0.06} eyebrow="404" title={t.title} text={t.text}><ButtonLink href="/">{t.home}</ButtonLink></MessagePage>;
 }

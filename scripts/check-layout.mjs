@@ -56,6 +56,13 @@ function inspect() {
     if (spill > 1) found.push(`the label "${button.textContent.trim()}" is ${spill}px wider than its button`);
   }
 
+  // First visit: a text of the pinned part is always completely on the screen, under the header and beside the drop.
+  if (document.querySelector("[data-liquid-pinned]")) for (const step of document.querySelectorAll("[data-step]")) {
+    if (getComputedStyle(step).opacity < 0.95) continue;
+    const lines = [...step.children].filter((child) => box(child).height).map(box), top = Math.min(...lines.map((line) => line.top)), bottom = Math.max(...lines.map((line) => line.bottom));
+    if (top < 70 || bottom > innerHeight) found.push(`the text of moment ${step.dataset.step} runs from ${Math.round(top)} to ${Math.round(bottom)} on a ${innerHeight}px screen`);
+  }
+
   // Blocks that must share the middle of the screen.
   const shown = (selector) => [...document.querySelectorAll(selector)].filter((element) => box(element).width && getComputedStyle(element).visibility !== "hidden");
   for (const element of shown("main, nav:not([data-liquid-edge]) > [data-seg]")) if (!near(centre(element), middle)) found.push(`${name(element)} is ${Math.round(centre(element) - middle)}px off centre`);
@@ -137,6 +144,12 @@ try {
       for (const screen of WIDTHS) {
         await size(screen); await sleep(300);
         report(`${page} ${locale} ${screen[0]}`, await settled());
+        // The first visit changes while it scrolls, so every moment of it is looked at.
+        if (page === "/") for (const at of [0.17, 0.37, 0.62, 0.95]) {
+          await run(`(() => { const run = document.querySelector("main section"); scrollTo(0, (run.offsetHeight - innerHeight) * ${at}); })()`); await sleep(900);
+          report(`${page} ${locale} ${screen[0]} at ${at}`, await settled());
+        }
+        if (page === "/") { await run("scrollTo(0, 0)"); await sleep(200); }
         if (shots && [390, 1440].includes(screen[0])) { await sleep(900); await picture(`${page === "/" ? "landing" : page.slice(1).replaceAll("/", "-")}-${locale}-${screen[0]}`, screen, page !== "/app/city"); await size(screen); }
       }
     }

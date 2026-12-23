@@ -3,12 +3,13 @@ import { useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useCopy } from "@/features/i18n/use-copy";
 import { useLocale } from "@/features/i18n/locale-provider";
+import { arabicCount } from "@/features/i18n/plural";
 import { subjectLabel } from "@/features/i18n/phase2";
 import { useTheme } from "@/features/theme/theme-provider";
-import { ACCENTS, THEMES } from "@/features/theme/theme-types";
-import { Button } from "@/components/ui/button";
+import { ACCENT_CHOICES, THEMES, accentChoice } from "@/features/theme/theme-types";
 import { Field } from "@/components/ui/field";
-import { Card } from "@/components/ui/card";
+import { LiquidStage } from "@/features/liquid/liquid-stage";
+import styles from "@/styles/public.module.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { LogoutButton } from "@/features/auth/logout-button";
 import { validName } from "@/features/auth/validation";
@@ -27,7 +28,7 @@ import { EducationFields } from "@/features/education/fields";
 import { latinDigits } from "@/lib/format/latin";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
-export function OnboardingWizard({ profile }: { profile: Profile }) {
+export function OnboardingWizard({ profile, notice }: { profile: Profile; notice?: string | undefined }) {
   const t = useCopy();
   const { locale } = useLocale();
   const { theme, accent, setTheme, setAccent } = useTheme();
@@ -136,56 +137,41 @@ export function OnboardingWizard({ profile }: { profile: Profile }) {
   return (
     <>
       <SiteHeader />
-      <main id="main" className="onboarding-page">
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <p className="muted text-sm">
-            {t.step} {format(complete ? 6 : step)} {t.of} {format(6)}
-          </p>
-          <LogoutButton />
-        </div>
-        <div
-          className="mb-7 h-1.5 overflow-hidden rounded-full bg-[var(--border)]"
+      <main id="main" className={`${styles.page} ${styles.steps}`}>
+        {notice && <p role="status" className={styles.note}>{notice}</p>}
+        <LiquidStage
+          className={styles.stage!}
+          level={complete ? 1.04 : step / 6}
           role="progressbar"
           aria-label={t.step}
           aria-valuemin={0}
           aria-valuemax={6}
           aria-valuenow={complete ? 6 : step - 1}
-        >
-          <div
-            className="h-full rounded-full bg-[var(--accent)] transition-all"
-            style={{ width: `${((complete ? 6 : step - 1) / 6) * 100}%` }}
-          />
-        </div>
-        <Card variant="paper" className="onboarding-question">
+        />
           {complete ? (
-            <div className="py-8 text-center" role="status">
-              <span aria-hidden="true" className="text-4xl">
-                ✓
-              </span>
-              <h1 className="mt-4 text-3xl font-semibold">{t.ready}</h1>
-              <p className="muted mt-4">{t.readyText}</p>
-              <Button
-                className="mt-8 !h-12"
+            <div className={styles.titles} role="status">
+              <h1>{t.ready}</h1>
+              <p className={styles.sub}>{t.readyText}</p>
+              <div className={styles.actions}><button
+                type="button"
+                className="lq-b lq-p"
                 onClick={() => {
                   router.replace("/app");
                   router.refresh();
                 }}
               >
                 {t.home}
-              </Button>
+              </button></div>
             </div>
           ) : (
             <>
-              <h1
-                ref={heading}
-                tabIndex={-1}
-                className="text-3xl font-semibold tracking-tight"
-              >
-                {titles[step - 1]}
-              </h1>
-              <p className="muted mt-3 leading-7">{intros[step - 1]}</p>
-              <form onSubmit={submit} className="mt-7" aria-busy={pending}>
-                <fieldset disabled={pending} className="min-w-0">
+              <div className={styles.titles}>
+                <p className={styles.small}>{t.step} {format(step)} {t.of} {format(6)}</p>
+                <h1 ref={heading} tabIndex={-1}>{titles[step - 1]}</h1>
+                <p className={styles.sub}>{intros[step - 1]}</p>
+              </div>
+              <form onSubmit={submit} aria-busy={pending}>
+                <fieldset disabled={pending}>
                   <legend className="sr-only">{titles[step - 1]}</legend>
                   <input type="hidden" name="step" value={step} />
                   {step === 1 && (
@@ -200,10 +186,11 @@ export function OnboardingWizard({ profile }: { profile: Profile }) {
                     />
                   )}
                   {step === 2 && (
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className={styles.choices}>
                       {(["preparatory", "secondary"] as const).map((value) => (
-                        <label className="choice min-h-24" key={value}>
+                        <label className={`lq-b ${styles.choice}`} key={value}>
                           <input
+                            className={styles.hidden}
                             type="radio"
                             name="stage"
                             value={value}
@@ -226,7 +213,7 @@ export function OnboardingWizard({ profile }: { profile: Profile }) {
                             }}
                             required
                           />
-                          <span className="font-semibold">{t[value]}</span>
+                          <span>{t[value]}</span>
                         </label>
                       ))}
                     </div>
@@ -239,11 +226,12 @@ export function OnboardingWizard({ profile }: { profile: Profile }) {
                     />
                   )}
                   {step === 4 && (
-                    <div className="grid gap-4">
-                      <div className="grid grid-cols-2 gap-3">
+                    <div className={styles.stack}>
+                      <div className={styles.choices}>
                         {[60, 120, 180, 240].map((value) => (
-                          <label className="choice" key={value}>
+                          <label className={`lq-b ${styles.choice}`} key={value}>
                             <input
+                              className={styles.hidden}
                               type="radio"
                               name="goalChoice"
                               checked={!customGoal && minutes === value}
@@ -253,13 +241,15 @@ export function OnboardingWizard({ profile }: { profile: Profile }) {
                               }}
                             />
                             <span>
-                              {format(value / 60)}{" "}
-                              {value === 60 ? t.hour : t.hours}
+                              {locale === "ar"
+                                ? arabicCount(value / 60, { one: "ساعة", two: "ساعتان", few: "ساعات", many: "ساعة" })
+                                : `${format(value / 60)} ${value === 60 ? t.hour : t.hours}`}
                             </span>
                           </label>
                         ))}
-                        <label className="choice col-span-2">
+                        <label className={`lq-b ${styles.choice}`}>
                           <input
+                            className={styles.hidden}
                             type="radio"
                             name="goalChoice"
                             checked={customGoal}
@@ -289,11 +279,12 @@ export function OnboardingWizard({ profile }: { profile: Profile }) {
                     </div>
                   )}
                   {step === 5 && (
-                    <div className="grid gap-5">
-                      <div className="grid gap-3 sm:grid-cols-2">
+                    <div className={styles.stack}>
+                      <div className={styles.choices}>
                         {choices.map((value) => (
-                          <label className="choice" key={value}>
+                          <label className={`lq-b ${styles.choice}`} key={value}>
                             <input
+                              className={styles.hidden}
                               type="checkbox"
                               name="subject"
                               value={value}
@@ -313,7 +304,7 @@ export function OnboardingWizard({ profile }: { profile: Profile }) {
                                 );
                               }}
                             />
-                            <span className="min-w-0 break-words">
+                            <span>
                               {(() => {
                                 const suggestion = suggestions(education).find(
                                   (s) => label(s.id, "en") === value,
@@ -321,7 +312,7 @@ export function OnboardingWizard({ profile }: { profile: Profile }) {
                                 return suggestion ? (
                                   <>
                                     {label(suggestion.id, locale)}
-                                    <small className="muted block">
+                                    <small>
                                       {
                                         {
                                           total:
@@ -352,9 +343,9 @@ export function OnboardingWizard({ profile }: { profile: Profile }) {
                           </label>
                         ))}
                       </div>
-                      <p className="muted text-xs leading-6">{t.subjectHint}</p>
-                      <div className="flex items-end gap-2">
-                        <div className="min-w-0 flex-1">
+                      <p className={styles.small}>{t.subjectHint}</p>
+                      <div className={styles.add}>
+                        <div>
                           <Field
                             label={t.customSubject}
                             value={custom}
@@ -369,9 +360,9 @@ export function OnboardingWizard({ profile }: { profile: Profile }) {
                             }}
                           />
                         </div>
-                        <Button className="!h-12" onClick={addSubject}>
+                        <button type="button" className="lq-b" onClick={addSubject}>
                           {t.add}
-                        </Button>
+                        </button>
                       </div>
                       {subjectError && (
                         <p role="alert" className="form-error">
@@ -381,16 +372,18 @@ export function OnboardingWizard({ profile }: { profile: Profile }) {
                     </div>
                   )}
                   {step === 6 && (
-                    <div className="grid gap-6">
+                    <div className={styles.look}>
                       <input type="hidden" name="locale" value={locale} />
                       <fieldset>
-                        <legend className="mb-3 text-sm font-semibold">
+                        <legend>
                           {t.themeLabel}
                         </legend>
-                        <div className="grid gap-3 sm:grid-cols-3">
+                        <div className="lq-seg" data-seg="">
+                          <span className="lq-lens" data-lens="" aria-hidden="true" />
                           {THEMES.map((value) => (
-                            <label className="choice" key={value}>
+                            <label data-on={theme === value ? "1" : "0"} key={value}>
                               <input
+                                className={styles.hidden}
                                 type="radio"
                                 name="theme"
                                 value={value}
@@ -403,22 +396,24 @@ export function OnboardingWizard({ profile }: { profile: Profile }) {
                         </div>
                       </fieldset>
                       <fieldset>
-                        <legend className="mb-3 text-sm font-semibold">
+                        <legend>
                           {t.accentLabel}
                         </legend>
-                        <div className="grid grid-cols-2 gap-3">
-                          {ACCENTS.map((value) => (
-                            <label className="choice" key={value}>
+                        <div className="lq-seg" data-seg="">
+                          <span className="lq-lens" data-lens="" aria-hidden="true" />
+                          {ACCENT_CHOICES.map((value) => (
+                            <label data-on={accentChoice(accent) === value ? "1" : "0"} key={value}>
                               <input
+                                className={styles.hidden}
                                 type="radio"
                                 name="accent"
                                 value={value}
-                                checked={accent === value}
+                                checked={accentChoice(accent) === value}
                                 onChange={() => setAccent(value)}
                               />
                               <span
                                 aria-hidden="true"
-                                className="size-3 shrink-0 rounded-full"
+                                className={styles.dot}
                                 style={{ background: `var(--accent-${value})` }}
                               />
                               <span>{t[value]}</span>
@@ -426,44 +421,44 @@ export function OnboardingWizard({ profile }: { profile: Profile }) {
                           ))}
                         </div>
                       </fieldset>
-                      <section className="rounded-2xl border bg-[var(--surface-subtle)] p-5">
-                        <p className="eyebrow">{t.previewTitle}</p>
-                        <p className="mt-3 leading-7">{t.previewText}</p>
+                      <section className={styles.note}>
+                        <p>{t.previewTitle}</p>
+                        <p className={styles.sub}>{t.previewText}</p>
                       </section>
                     </div>
                   )}
                 </fieldset>
                 {error && (
-                  <div className="mt-5" role="alert">
+                  <div role="alert">
                     <p className="form-error">{t.errors[error]}</p>
                     {error === "expired" && (
-                      <a className="mt-3 inline-block underline" href="/login">
+                      <a className={styles.link} href="/login">
                         {t.login}
                       </a>
                     )}
                   </div>
                 )}
-                <div className="mt-8 flex justify-between gap-3">
-                  <Button
-                    variant="ghost"
-                    disabled={pending || step === 1}
+                <div className={styles.actions}>
+                  {step > 1 && <button
+                    type="button"
+                    className={`lq-b ${styles.second}`}
+                    disabled={pending}
                     onClick={() => changeStep(step - 1)}
                   >
                     {t.back}
-                  </Button>
-                  <Button
+                  </button>}
+                  <button
                     type="submit"
-                    className="!h-12 px-6"
+                    className={`lq-b lq-p ${styles.next}`}
                     disabled={pending || (step === 5 && subjects.length === 0)}
                   >
                     {pending ? t.working : step === 6 ? t.finish : t.continue}
-                  </Button>
+                  </button>
                 </div>
               </form>
             </>
           )}
-        </Card>
-        <p className="muted mt-5 text-center text-xs leading-6">{t.saved}</p>
+        <div className={styles.foot}><p className={styles.small}>{t.saved}</p><LogoutButton /></div>
       </main>
     </>
   );

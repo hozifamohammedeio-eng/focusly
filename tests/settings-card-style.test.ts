@@ -23,7 +23,7 @@ test("root cause: the old `padding: 24px 0 !important` rule on Settings cards is
 
 test("the onboarding card no longer zeroes its inline padding", () => {
   assert.doesNotMatch(globals, /\.onboarding-question \{ padding: 2rem 0; \}/);
-  assert.match(auth, /\.onboarding-page \.onboarding-question \{ padding: clamp\(22px, 5vw, 34px\); \}/);
+  assert.match(readFileSync(new URL("../src/styles/public.module.css", import.meta.url), "utf8"), /\.steps \{[^}]*padding: 0 22px 32px;/);
 });
 
 test("the Settings cards keep their flat chrome on hover (same rule as every other card)", () => {

@@ -2,6 +2,8 @@ body { position: relative; }
 /* Where the drop is painted. Neither layer takes space, clicks or scroll width. */
 .liquid-page-layer { position: absolute; z-index: 0; inset: 0; overflow: clip; pointer-events: none; }
 .liquid-screen-layer { position: fixed; z-index: 42; inset: 0; overflow: clip; pointer-events: none; }
+/* The first visit shows the companion large, inside the page, so its layer scrolls with it. */
+body:has([data-liquid-face="page"]) .liquid-screen-layer { position: absolute; z-index: 0; }
 .liquid-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: 0; }
 
 .liquid-stage { position: relative; display: grid; place-items: center; touch-action: pan-y; cursor: grab; }

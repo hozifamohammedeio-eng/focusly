@@ -42,6 +42,7 @@ export class Body {
   private skip = 0;
   private slow = 16;
   private seen = false;
+  private pinned = false;
   private signature = "";
   private blink = 3;
 
@@ -54,11 +55,21 @@ export class Body {
   /** Forces the next still frame to be painted again. */
   refresh() { this.signature = ""; }
 
+  /** Moves the layer between the page and the screen without moving the drop. */
+  pin(on: boolean) {
+    if (on === this.pinned) return;
+    this.pinned = on;
+    this.place.y += (on ? 1 : -1) * document.body.getBoundingClientRect().top;
+    this.layer.style.position = on ? "fixed" : "";
+  }
+
   frame({ dt, raw, still, jump, light, liquid, mood, pointer, pull: anyPull, target, values, exit }: Frame) {
     const { u, face, layer } = this, bounds = layer.getBoundingClientRect(), s = values;
     const goal = this.goal(target, exit, bounds);
     const first = !this.seen;
     if (first || still || jump) { this.place = { ...goal }; this.velocity = { x: 0, y: 0, s: 0 }; this.seen = !!target; }
+    // A drop that has vanished comes back where it is wanted; it does not fly in from far away.
+    if (target && this.place.s < 14 && Math.hypot(goal.x - this.place.x, goal.y - this.place.y) > innerHeight) { this.place = { ...goal, s: 0 }; this.velocity = { x: 0, y: 0, s: 0 }; }
     const before = this.velocity.x;
     for (const axis of ["x", "y", "s"] as const) {
       this.velocity[axis] += ((goal[axis] - this.place[axis]) * (target ? 95 : 130) - this.velocity[axis] * (target ? 14.5 : 21)) * dt;

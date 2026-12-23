@@ -14,8 +14,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   if (student.profile.onboarding_completed) redirect("/app");
   const confirmed = (await searchParams).status === "email-confirmed";
   const locale = (await cookies()).get("focusly-locale")?.value === "ar" ? "ar" : student.settings.locale;
-  return <>
-    {confirmed && <p role="status" className="mx-auto mt-6 max-w-3xl px-4 text-sm font-medium text-[var(--accent)]">{locale === "ar" ? "تم تأكيد البريد" : "Email confirmed ✓"}</p>}
-    <OnboardingWizard profile={student.profile} />
-  </>;
+  return <OnboardingWizard profile={student.profile} notice={confirmed ? locale === "ar" ? "تم تأكيد البريد" : "Email confirmed ✓" : undefined} />;
 }

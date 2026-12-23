@@ -36,6 +36,7 @@ export const LIQUID_OF: Record<Accent, Liquid> = { violet: "emerald", green: "em
 
 /** The light and liquid in use now, read from <html>. */
 export function currentLook(): { light: Light; liquid: Liquid } {
-  const { light, accent } = document.documentElement.dataset;
+  // liquidLight: a part of the page that has its own light, such as the night over the city on the first visit.
+  const { light: page, liquidLight, accent } = document.documentElement.dataset, light = liquidLight ?? page;
   return { light: isLight(light) ? light : DEFAULT_LIGHT, liquid: LIQUID_OF[accent as Accent] ?? "emerald" };
 }

@@ -9,11 +9,9 @@ import { login, signup, forgot, reset } from "./actions";
 import type { FormState } from "./state";
 import { useCopy } from "@/features/i18n/use-copy";
 import { Field } from "@/components/ui/field";
-import { Button } from "@/components/ui/button";
-import { SiteHeader } from "@/components/layout/site-header";
 import { PasswordField } from "./password-field";
-import { Logo } from "@/components/brand/logo";
-import { LanguageChoice } from "./language-choice";
+import styles from "@/styles/public.module.css";
+import { AuthFrame, filledPart } from "./auth-frame";
 const actions = { login, signup, forgot, reset };
 export type AuthMode = keyof typeof actions;
 export function AuthForm({
@@ -32,6 +30,7 @@ export function AuthForm({
   const [email, setEmail] = useState("");
   // Controlled so a server error does not silently untick it.
   const [consent, setConsent] = useState(false);
+  const [filled, setFilled] = useState(0);
   const submitting = useRef(false);
   const [state, action, pending] = useActionState<FormState, FormData>(
     async (previous, form) => {
@@ -42,12 +41,8 @@ export function AuthForm({
   );
   const signingUp = mode === "signup";
   return (
-    <>
-      <SiteHeader bare />
-      <main id="main" className="auth-page" data-fx-shell>
-        <section className="auth-form" dir={locale === "ar" ? "rtl" : "ltr"}>
-          <div className="auth-stack"><Logo size={44} wordmark /><LanguageChoice /></div>
-          <h1 className="text-3xl font-semibold tracking-tight">
+    <AuthFrame level={state.success ? 1.04 : mode === "login" ? 0.42 + 0.56 * filled : 0.06 + 0.94 * filled}>
+          <h1>
             {mode === "forgot"
               ? e.forgotTitle
               : mode === "reset"
@@ -56,7 +51,7 @@ export function AuthForm({
                   ? t.signupTitle
                   : locale === "ar" ? "أهلًا بعودتك" : "Welcome back 👋"}
           </h1>
-          <p className="muted mt-3 leading-6">
+          <p className={styles.sub}>
             {mode === "forgot"
               ? e.forgotHint
               : mode === "reset"
@@ -67,21 +62,22 @@ export function AuthForm({
           </p>
           {status &&
             ["confirmed", "changed", "invalidLink", "cancelled", "oauthError"].includes(status) && (
-              <p role="status" className="mt-4">
+              <p role="status" className={styles.note}>
                 {e[status as "confirmed" | "changed" | "invalidLink" | "cancelled" | "oauthError"]}
               </p>
             )}
-          {qaUnavailable && <div className="auth-info mt-5 grid gap-3" role="status"><p lang="ar" dir="rtl">تسجيل الدخول واستعادة كلمة المرور غير متاحين حتى تجهيز بيئة الاختبار. لا توجد مشكلة في بريدك أو كلمة المرور.</p>{locale === "en" && <p>The test backend is not configured. Sign-in and password recovery are unavailable.</p>}<Link href="/qa" className="underline">{locale === "ar" ? "راجع الواجهات ببيانات تجريبية" : "Review interfaces with demo data"}</Link></div>}
+          {qaUnavailable && <div className={`${styles.note} ${styles.stack}`} role="status"><p lang="ar" dir="rtl">تسجيل الدخول واستعادة كلمة المرور غير متاحين حتى تجهيز بيئة الاختبار. لا توجد مشكلة في بريدك أو كلمة المرور.</p>{locale === "en" && <p>The test backend is not configured. Sign-in and password recovery are unavailable.</p>}<Link href="/qa" className={styles.link}>{locale === "ar" ? "راجع الواجهات ببيانات تجريبية" : "Review interfaces with demo data"}</Link></div>}
           {(mode === "login" || signingUp) && !qaUnavailable && <GoogleButton locale={locale} />}
           {state.success ? (
-            <div role="status" className="mt-6">
+            <div role="status" className={styles.note}>
               <h2>{e.check}</h2>
-              <p className="muted mt-3">{e[state.success]}</p>
+              <p className={styles.sub}>{e[state.success]}</p>
             </div>
           ) : (
             <form
               action={action}
-              className="mt-7 grid gap-5"
+              className={styles.stack}
+              onInput={event => setFilled(filledPart(event.currentTarget))}
               aria-busy={pending}
               onSubmit={event => {
                 if (qaUnavailable || submitting.current) { event.preventDefault(); return; }
@@ -95,7 +91,7 @@ export function AuthForm({
                 submitting.current = true;
               }}
             >
-              <fieldset disabled={pending || qaUnavailable} className="grid min-w-0 gap-5">
+              <fieldset disabled={pending || qaUnavailable} className={styles.stack}>
                 {signingUp && (
                   <Field
                     label={t.name}
@@ -129,9 +125,8 @@ export function AuthForm({
                   <PasswordField label={t.confirm} name="confirm" fresh />
                 )}
                 {signingUp && (
-                  <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-6">
-                    <input type="checkbox" name="age_consent" required checked={consent} onChange={(e) => setConsent(e.target.checked)}
-                      className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]" />
+                  <label className={styles.check}>
+                    <input type="checkbox" name="age_consent" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
                     <span>{AGE_CONSENT[locale]}</span>
                   </label>
                 )}
@@ -141,20 +136,20 @@ export function AuthForm({
                   {state.error === "unconfirmed" ? e.unconfirmed : state.error === "credentials" ? locale === "ar" ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : "The email or password isn’t right." : t.errors[state.error]}
                 </p>
               )}
-              {state.error === "unconfirmed" && <div className="auth-info grid gap-3">
+              {state.error === "unconfirmed" && <div className={`${styles.note} ${styles.stack}`}>
                 <p>{locale === "ar" ? "إذا لم تجد الرسالة، فراجع مجلد Spam أو Junk." : "Can’t find it? Check Spam / Junk."}</p>
-                <Link className="underline" href="/confirm-email">{locale === "ar" ? "إعادة إرسال الرسالة" : "Resend confirmation email"}</Link>
-                <button type="button" className="text-start underline" onClick={() => { setEmail(""); document.getElementById("email")?.focus(); }}>{locale === "ar" ? "تغيير البريد" : "Change email"}</button>
+                <Link className={styles.link} href="/confirm-email">{locale === "ar" ? "إعادة إرسال الرسالة" : "Resend confirmation email"}</Link>
+                <button type="button" className={styles.link} onClick={() => { setEmail(""); document.getElementById("email")?.focus(); }}>{locale === "ar" ? "تغيير البريد" : "Change email"}</button>
               </div>}
               {signingUp && (
-                <p className="auth-consent muted text-sm leading-6">
+                <p className={`${styles.small} ${styles.inline}`}>
                   {locale === "ar" ? "بإنشاء الحساب، فإنك توافق على " : "By creating an account you agree to the "}
-                  <Link className="underline" href="/terms">{locale === "ar" ? "شروط الاستخدام" : "Terms of use"}</Link>
+                  <Link href="/terms">{locale === "ar" ? "شروط الاستخدام" : "Terms of use"}</Link>
                   {locale === "ar" ? " و" : " and "}
-                  <Link className="underline" href="/privacy">{locale === "ar" ? "سياسة الخصوصية" : "Privacy policy"}</Link>.
+                  <Link href="/privacy">{locale === "ar" ? "سياسة الخصوصية" : "Privacy policy"}</Link>.
                 </p>
               )}
-              <Button type="submit" disabled={pending} className="!h-12 w-full">
+              <button type="submit" disabled={pending} className={`lq-b lq-p ${styles.wide}`}>
                 {pending
                   ? t.working
                   : mode === "forgot"
@@ -164,28 +159,19 @@ export function AuthForm({
                       : signingUp
                         ? t.signup
                         : t.login}
-              </Button>
+              </button>
             </form>
           )}
-          {mode === "login" && (
+          <p className={styles.row}>
+            <span>{mode === "login" ? t.noAccount : t.already}{" "}
             <Link
-              href="/forgot-password"
-              className="mt-5 inline-block text-[var(--accent)] underline"
-            >
-              {e.forgot}
-            </Link>
-          )}
-          <p className="muted mt-7 text-sm leading-6">
-            {mode === "login" ? t.noAccount : t.already}{" "}
-            <Link
-              className="font-semibold text-[var(--accent)] underline underline-offset-4"
+              className={styles.link}
               href={mode === "login" ? "/signup" : "/login"}
             >
               {mode === "login" ? t.signup : t.login}
-            </Link>
+            </Link></span>
+            {mode === "login" && <Link href="/forgot-password" className={styles.link}>{e.forgot}</Link>}
           </p>
-        </section>
-      </main>
-    </>
+    </AuthFrame>
   );
 }

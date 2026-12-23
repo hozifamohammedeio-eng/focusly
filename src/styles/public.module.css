@@ -1,0 +1,97 @@
+/*
+ * Every screen outside the app: sign in, sign up, passwords, e-mail confirmation, age consent, onboarding,
+ * the legal pages, and the short messages (not found, error, unavailable). Buttons and segmented groups come
+ * from liquid.css, tokens from tokens.css. Logical properties only.
+ */
+.page { position: relative; color: var(--fx-ink); font-family: var(--fx-font-body); font-size: 16px; line-height: 1.6; }
+.page :is(h1, h2, p, ul) { margin: 0; padding: 0; }
+.page.page h1 { color: inherit; font-family: inherit; font-size: var(--fx-text-h1); font-weight: 300 !important; line-height: 1.35; letter-spacing: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.page h1:focus { outline: none; }
+.sub { color: var(--fx-muted); }
+.small { color: var(--fx-muted); font-size: 14px; line-height: 1.7; }
+.wide.wide { inline-size: 100%; min-block-size: 56px; border-radius: 28px !important; white-space: normal; }
+.link { display: inline-flex; align-items: center; min-block-size: 44px; padding: 0; border: 0; background: none; color: var(--fx-accent-text); font: inherit; font-size: 14px; text-align: start; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; cursor: pointer; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; color: var(--fx-muted); font-size: 14px; }
+.row > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+.note { padding: 18px 22px; border-radius: var(--fx-radius-xl); background: var(--fx-raised); box-shadow: inset 0 0 0 0.5px var(--fx-edge); overflow-wrap: anywhere; }
+.page :is(a, button):focus-visible { outline: 2px solid var(--fx-accent-text); outline-offset: 3px; }
+/* The browser's own rule for fields, only quieter: the label is above, small and muted. */
+.page :global(.field) { inline-size: 100%; }
+.page fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.form label:not(.check), .steps label:not(.choice, [data-on]) { color: var(--fx-muted); font-size: 14px; font-weight: 400; }
+
+/* ---- the bar above: the logo and the language ---- */
+.top { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; block-size: var(--fx-topbar-height); padding-inline: 20px; }
+.language { inline-size: 168px; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-block-size: var(--fx-topbar-height); padding-inline: 20px; }
+.bar > a { display: inline-flex; align-items: center; min-block-size: 44px; text-decoration: none; }
+.bar > nav { display: flex; align-items: center; gap: 10px; }
+
+/* ---- the sign-in family ---- */
+.auth { display: flex; flex-direction: column; justify-content: center; gap: 14px; min-block-size: 100dvh; max-inline-size: 460px; margin-inline: auto; padding: calc(var(--fx-topbar-height) - 10px) 22px 48px; }
+.auth .stage { flex: none; block-size: 170px; }
+.form { display: flex; flex-direction: column; gap: 10px; min-inline-size: 0; }
+.form > h1, .form > .sub { text-align: center; }
+.form > .sub { margin-block-end: 14px; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.or { display: flex; align-items: center; gap: 14px; color: var(--fx-muted); font-size: 14px; }
+.or::before, .or::after { content: ""; flex: 1; block-size: 1px; background: var(--fx-edge); }
+.check { display: flex; align-items: flex-start; gap: 12px; min-block-size: 44px; font-size: 14px; line-height: 1.7; cursor: pointer; }
+.check input { flex: none; inline-size: 22px; block-size: 22px; margin: 1px 0 0; accent-color: var(--fx-accent-text); }
+.inline a { color: var(--fx-accent-text); text-decoration: underline; text-underline-offset: 4px; }
+.password { position: relative; }
+.password :global(.field) { padding-inline-end: 88px; }
+/* The value is always left to right, so the control sits at the physical end the text does not start from. */
+.password button { position: absolute; inset-block: 4px; inset-inline-end: 6px; min-inline-size: 64px; min-block-size: 44px; border: 0; border-radius: 16px; background: none; color: var(--fx-accent-text); font: inherit; font-size: 14px; cursor: pointer; }
+:global([dir="rtl"]) .password :global(.field) { padding-inline: 88px 18px; }
+
+@media (min-width: 680px) { .top, .bar { padding-inline: 34px; } }
+@media (min-width: 900px) and (min-height: 560px) {
+  .auth { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); align-items: center; align-content: center; gap: 80px; max-inline-size: 1160px; padding: 96px 48px 48px; }
+  .auth .stage { order: 2; position: sticky; inset-block-start: 96px; align-self: start; block-size: min(620px, calc(100dvh - 180px)); }
+  .form > h1, .form > .sub { text-align: start; }
+}
+
+/* ---- onboarding ---- */
+.steps { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; min-block-size: calc(100dvh - var(--fx-topbar-height)); max-inline-size: 560px; margin-inline: auto; padding: 0 22px 32px; text-align: center; }
+.steps .stage { flex: none; inline-size: 100%; block-size: 210px; }
+.steps > form { display: grid; gap: 24px; inline-size: 100%; }
+.titles { display: grid; gap: 8px; }
+.steps fieldset > div, .steps > form > fieldset { text-align: start; }
+.choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.choice.choice { position: relative; min-block-size: 52px; padding: 8px 24px; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.choice small { display: block; font-size: 12px; opacity: 0.86; }
+.page .choice:has(:checked) { color: var(--fx-accent-ink) !important; background: var(--fx-accent-fill) !important; box-shadow: var(--fx-shadow-accent) !important; }
+.hidden { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.page label:has(:focus-visible) { outline: 2px solid var(--fx-accent-text); outline-offset: 3px; }
+.add { display: flex; align-items: flex-end; gap: 10px; }
+.add > :first-child { flex: 1; min-inline-size: 0; }
+.look { display: grid; gap: 20px; }
+.look legend { margin-block-end: 8px; padding: 0; color: var(--fx-muted); font-size: 14px; }
+.dot { flex: none; inline-size: 10px; block-size: 10px; border-radius: 50%; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.actions .second { min-block-size: 58px; border-radius: 30px !important; }
+.actions .next { min-inline-size: 170px; }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 18px; }
+
+/* ---- the legal pages: one readable column ---- */
+.legal { display: grid; gap: 24px; inline-size: 100%; max-inline-size: 820px; margin-inline: auto; padding: 0 22px 48px; }
+.legal article { display: grid; gap: 32px; line-height: 1.95; }
+.legal article > div, .legal section { display: grid; gap: 12px; min-inline-size: 0; }
+.legal section { padding: 26px 22px; border-radius: var(--fx-radius-xl); background: var(--fx-raised); box-shadow: inset 0 0 0 0.5px var(--fx-edge); }
+.page.page h2 { color: inherit; font-family: inherit; font-size: 20px; font-weight: 400 !important; line-height: 1.5; letter-spacing: 0; }
+.legal :is(p, li) { overflow-wrap: anywhere; }
+.legal ul { display: grid; gap: 8px; padding-inline-start: 22px; list-style: disc; }
+.legal ul ::marker { color: var(--fx-accent-text); }
+.legal nav { display: flex; flex-wrap: wrap; gap: 0 26px; }
+@media (min-width: 680px) { .legal section { padding: 32px 36px; } }
+
+/* ---- a short message in the middle of the screen ---- */
+.message { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-block-size: 100dvh; max-inline-size: 560px; margin-inline: auto; padding: 24px 22px 48px; text-align: center; }
+.message .stage { flex: none; inline-size: 100%; block-size: min(260px, 34svh); margin-block-end: 8px; }
+.message .actions { margin-block-start: 14px; }
+.inApp { min-block-size: min(620px, calc(100dvh - 260px)); }
+.waiting { display: grid; gap: 14px; inline-size: min(100%, 420px); }
+.waiting i { block-size: 56px; border-radius: 28px; background: var(--fx-lens); }
+.waiting i:first-child { block-size: 40px; inline-size: 60%; }

@@ -73,7 +73,7 @@ test("rendered: the notice is absent when the gate is false (Supabase configured
   }
 });
 
-test("auth pages show ONE logo and ONE language switch, both inside the card; the page header is bare", () => {
+test("auth pages show ONE logo and ONE language switch, both in the frame above the form; the page header is bare", () => {
   for (const mode of ["login", "signup", "forgot", "reset"] as const) for (const locale of ["en", "ar"] as const) {
     const html = render(locale, <AuthForm mode={mode} />);
     assert.equal((html.match(/viewBox="0 0 100 100"/g) ?? []).length, 1, `${mode}/${locale}: one logo`);
@@ -82,10 +82,12 @@ test("auth pages show ONE logo and ONE language switch, both inside the card; th
     assert.equal((html.match(/<button[^>]*lang="(ar|en)"/g) ?? []).length, 2, `${mode}/${locale}: the switch has exactly two language buttons`);
     assert.equal((html.match(/>(English|العربية)</g) ?? []).length, 2, `${mode}/${locale}: no extra language link`);
     assert.match(html, /class="skip-link"/, "the skip link stays");
-    assert.ok(html.indexOf("auth-stack") < html.indexOf("<h1"), "logo and switch sit at the top of the card");
+    assert.ok(html.indexOf("auth-stack") < html.indexOf("<h1"), "logo and switch come before the title");
   }
   const confirmation = read("../src/features/auth/confirmation-screen.tsx");
-  assert.ok(confirmation.includes("<SiteHeader bare />") && confirmation.includes("<LanguageChoice />") && confirmation.includes("<Logo size={44} wordmark />"));
+  const consent = read("../src/features/auth/consent-screen.tsx"), frame = read("../src/features/auth/auth-frame.tsx");
+  for (const screen of [confirmation, consent]) { assert.match(screen, /<AuthFrame level=/); assert.doesNotMatch(screen, /<Logo |<LanguageChoice|<SiteHeader/, "nothing is shown twice"); }
+  assert.ok(frame.includes("<SiteHeader bare />") && frame.includes("<LanguageChoice />") && frame.includes("<Logo size={34} wordmark />"));
 });
 
 test("switching language keeps the current route: it only updates the cookie, localStorage and <html>, with no navigation", () => {
