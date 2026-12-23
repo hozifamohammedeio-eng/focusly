@@ -48,6 +48,14 @@ function inspect() {
   });
   for (const element of lost.slice(0, 3)) found.push(`${name(element)} is outside the screen (${Math.round(box(element).left)} to ${Math.round(box(element).right)})`);
 
+  // A label of a segmented group must fit inside its own button, or it runs into the next one.
+  for (const button of document.querySelectorAll("[data-seg] [data-on]")) {
+    if (!box(button).width) continue;
+    const text = document.createRange(); text.selectNodeContents(button);
+    const spill = Math.round(text.getBoundingClientRect().width - box(button).width);
+    if (spill > 1) found.push(`the label "${button.textContent.trim()}" is ${spill}px wider than its button`);
+  }
+
   // Blocks that must share the middle of the screen.
   const shown = (selector) => [...document.querySelectorAll(selector)].filter((element) => box(element).width && getComputedStyle(element).visibility !== "hidden");
   for (const element of shown("main, nav:not([data-liquid-edge]) > [data-seg]")) if (!near(centre(element), middle)) found.push(`${name(element)} is ${Math.round(centre(element) - middle)}px off centre`);
@@ -104,11 +112,11 @@ try {
     await until('location.pathname.startsWith("/app")');
   }
 
-  // The check checks itself: these three broken pages must all be caught.
+  // The check checks itself: these broken pages must all be caught.
   await size(WIDTHS[4]); await open(pages[0]);
   for (const locale of ["ar", "en"]) {
     await speak(locale); await sleep(200);
-    const mistakes = { "a block that is too wide": "const b=document.createElement('p');b.textContent='x';b.style.width='1700px';document.querySelector('main').append(b);return()=>b.remove()", "a page pushed aside": "document.body.style.translate='150px';return()=>document.body.style.translate=''", "main off centre": "const m=document.querySelector('main');m.style.position='relative';m.style.left='40px';return()=>{m.style.left='';m.style.position=''}" };
+    const mistakes = { "a block that is too wide": "const b=document.createElement('p');b.textContent='x';b.style.width='1700px';document.querySelector('main').append(b);return()=>b.remove()", "a page pushed aside": "document.body.style.translate='150px';return()=>document.body.style.translate=''", "a label wider than its button": "const s=document.createElement('div');s.dataset.seg='';s.innerHTML='<button data-on style=\"width:40px;white-space:nowrap\">a very long label</button>';document.querySelector('main').append(s);return()=>s.remove()", "main off centre": "const m=document.querySelector('main');m.style.position='relative';m.style.left='40px';return()=>{m.style.left='';m.style.position=''}" };
     for (const [label, body] of Object.entries(mistakes)) {
       await run(`window.__undo=(()=>{${body}})();1`);
       if (!(await problems()).length) throw new Error(`The check did not notice ${label} (${locale}).`);

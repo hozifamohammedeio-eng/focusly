@@ -2,3 +2,8 @@
 .tabs { padding: var(--fx-space-2) 22px 0; }
 .tabs > div { max-inline-size: 560px; margin-inline: auto; }
 @media (max-width: 379px) { .tabs { padding-inline: 18px; } }
+/* On phones each tab is as wide as its own label needs; equal parts are too narrow for the longest English one. */
+@media (max-width: 559px) {
+  .tabs.tabs > div { grid-auto-columns: auto; }
+  .tabs.tabs a { padding-inline: 4px; white-space: nowrap; }
+}
