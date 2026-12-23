@@ -3,7 +3,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { companionBootstrap, companionContext, dueStudyReminders } from "./actions";
-import { CompanionAvatar } from "./avatar";
+import { LiquidBadge } from "@/features/liquid/badge";
 import { setMood } from "@/features/liquid/state";
 import { useAmbientCompanionState } from "./use-companion-state";
 import { companionCopy } from "./copy";
@@ -32,7 +32,8 @@ export function CompanionHost({ zone, launcher = true }: { zone: string; launche
   const trigger = useRef<HTMLButtonElement>(null);
   const focusActive = useRef(true);
   const { ambient, setFocusRunning } = useAmbientCompanionState();
-  useEffect(() => setMood(ambient), [ambient]); // the face on the button is a drop drawn by the liquid engine
+  // The face is a drop drawn by the liquid engine. While the panel is open, the panel says which mood it wears.
+  useEffect(() => { if (!open) setMood(ambient); }, [open, ambient]);
 
   useEffect(() => {
     const onSelection = (event: Event) => {
@@ -111,7 +112,7 @@ export function CompanionHost({ zone, launcher = true }: { zone: string; launche
   };
   return <div className={styles.host} data-open={open || undefined}>
     {notice.length > 0 && <div role="status" className={styles.notice}>
-      <span className={styles.noticeAvatar}><CompanionAvatar state="happy" size={40} /></span>
+      <LiquidBadge percent={70} size={40} />
       <div className="min-w-0"><ul className="grid gap-1">{notice.map((message, index) => <li key={index} dir="auto">{message}</li>)}</ul>
       <button type="button" className="mt-2 underline" onClick={() => setNotice([])} aria-label={locale === "ar" ? "إغلاق التذكيرات" : "Dismiss reminders"}>×</button></div>
     </div>}

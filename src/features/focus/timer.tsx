@@ -7,10 +7,10 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type CSSProperties,
   type ReactNode,
 } from "react";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
@@ -20,6 +20,7 @@ import {
 
 import { Field } from "@/components/ui/field";
 import { Dialog } from "@/components/ui/dialog";
+import { LiquidStage } from "@/features/liquid/liquid-stage";
 
 import {
   useLocale,
@@ -603,47 +604,18 @@ export function FocusTimer({
   return (
     <main
       id="main"
-      className={[
-        "study-main",
-        "focus-page",
-        styles.page,
-        immersive
-          ? styles.immersive
-          : "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      data-focus-live={immersive || undefined}
+      className={`study-main focus-page ${styles.page}`}
     >
       <ChallengeRewardToast awards={challengeAwards} onDismiss={dismissChallengeAwards} />
       <AchievementRewardToast awards={achievementAwards} onDismiss={dismissAchievementAwards} />
       <CityGrowthToast growth={cityGrowth} onDismiss={dismissCityGrowth} suppressAnnouncement={completionAlreadyShowsCityGrowth(completion, cityGrowth)} />
       {recovered > 0 && city && <Notice><p>{city3dCopy[locale].recovered(recovered)}</p></Notice>}
       {(!session || session.timer_state === "paused") && <ResumeNote rows={reflections} taskId={session?.task_id ?? (task || null)} subjectId={session?.subject_id ?? (subject || null)} />}
-      <header
-        className={
-          styles.header
-        }
-      >
-        <p className="eyebrow">
-          {t.focus}
-        </p>
-
-        <h1
-          className={
-            styles.title
-          }
-        >
-          {t.focusTitle}
-        </h1>
-
-        <p
-          className={[
-            "muted",
-            styles.subtitle,
-          ].join(" ")}
-        >
-          {t.focusSubtitle}
-        </p>
+      {/* The drop is the page's title for the eye; the words stay for screen readers. */}
+      <header className="sr-only">
+        <h1>{t.focusTitle}</h1>
+        <p>{t.focusSubtitle}</p>
       </header>
 
       {error ? (
@@ -726,21 +698,9 @@ export function FocusTimer({
 
           if (!loaded) {
             return (
-              <div
-                className={
-                  styles.loading
-                }
-                role="status"
-              >
-                <div
-                  className={
-                    styles.loadingOrb
-                  }
-                />
-
-                <p className="muted">
-                  {t.recovering}
-                </p>
+              <div className={styles.loading} role="status">
+                <LiquidStage className={styles.dial} level={0} aria-hidden="true" />
+                <p className={styles.status}>{t.recovering}</p>
               </div>
             );
           }
@@ -753,104 +713,47 @@ export function FocusTimer({
                 : 0;
 
             return (
-              <section
-                className={
-                  styles.stage
-                }
-              >
-                <ModePill
-                  label={
-                    rest.kind ===
-                    "short"
-                      ? locale ===
-                        "ar"
-                        ? "استراحة قصيرة"
-                        : "Short break"
-                      : locale ===
-                          "ar"
-                        ? "استراحة طويلة"
-                        : "Long break"
-                  }
-                />
+              <section className={styles.live}>
+                <p className={styles.liveLabel}>{t[rest.kind]}</p>
 
                 <FocusDial
-                  value={
-                    timerDigits(
-                      breakLeft,
-                    )
-                  }
-                  progress={
-                    breakProgress
-                  }
-                  status={
-                    breakLeft ===
-                    0
-                      ? t.breakDone
-                      : rest.state ===
-                          "paused"
-                        ? t.paused
-                        : t.breakHint
-                  }
-                  ariaLabel={
-                    t[
-                      rest.kind
-                    ]
-                  }
+                  value={timerDigits(breakLeft)}
+                  progress={breakProgress}
+                  title={breakLeft === 0 ? t.breakDone : rest.state === "paused" ? t.paused : t.breakTitle}
+                  status={breakLeft === 0 ? t.breakDone : rest.state === "paused" ? t.paused : t.breakHint}
+                  ariaLabel={t[rest.kind]}
+                  running={rest.state === "running" && breakLeft > 0}
                 />
 
-                <div
-                  className={
-                    styles.controls
-                  }
-                >
-                  {breakLeft >
-                  0 ? (
-                    <Button
-                      className={
-                        styles.primaryControl
-                      }
-                      onClick={() => {
-                        const anchor =
-                          Date.now() +
-                          clockOffset;
+                <p className={styles.helper}>{t.breakHint}</p>
 
-                        setNow(
-                          anchor,
-                        );
+                <div className={styles.actions}>
+                  {breakLeft > 0 ? (
+                    <Button
+                      className={styles.main}
+                      onClick={() => {
+                        const anchor = Date.now() + clockOffset;
+
+                        setNow(anchor);
 
                         setRest({
                           ...rest,
-                          state:
-                            rest.state ===
-                            "running"
-                              ? "paused"
-                              : "running",
-                          remaining:
-                            breakLeft,
+                          state: rest.state === "running" ? "paused" : "running",
+                          remaining: breakLeft,
                           anchor,
                         });
                       }}
                     >
-                      {rest.state ===
-                      "running"
-                        ? t.pause
-                        : t.resume}
+                      {rest.state === "running" ? t.pause : t.resume}
                     </Button>
                   ) : null}
 
-                  <Button
-                    variant="ghost"
-                    className={
-                      styles.secondaryControl
-                    }
-                    onClick={reset}
-                  >
-                    {breakLeft >
-                    0
-                      ? t.skip
-                      : t.another}
+                  <Button variant={breakLeft > 0 ? "secondary" : "primary"} onClick={reset}>
+                    {breakLeft > 0 ? t.skip : t.another}
                   </Button>
                 </div>
+
+                <Link href="/app" className={styles.leave}>{t.dashboard}</Link>
               </section>
             );
           }
@@ -876,251 +779,95 @@ export function FocusTimer({
                 : left /
                   session.planned_seconds;
 
+            const paused = session.timer_state === "paused";
+
             return (
-              <> <section
-                className={
-                  styles.stage
-                }
-              >
-                <ModePill
-                  label={
-                    openSession
-                      ? locale ===
-                        "ar"
-                        ? "دراسة مفتوحة"
-                        : "Open study"
-                      : locale ===
-                          "ar"
-                        ? "جلسة تركيز"
-                        : "Focus session"
-                  }
-                  active
-                />
+              <> <section className={styles.live}>
+                <p className={styles.liveLabel}>
+                  {openSession
+                    ? locale === "ar" ? "دراسة مفتوحة" : "Open study"
+                    : locale === "ar" ? "جلسة تركيز" : "Focus session"}
+                </p>
 
                 <FocusDial
-                  value={
-                    openSession
-                      ? stopwatchDigits(
-                          left,
-                        )
-                      : timerDigits(
-                          left,
-                        )
-                  }
-                  progress={
-                    progressValue
-                  }
-                  subject={
-                    name(
-                      session.subject_id,
-                    )
-                  }
-                  task={
-                    taskLabel
-                  }
-                  status={
-                    session.timer_state ===
-                    "paused"
-                      ? t.paused
-                      : t.running
-                  }
-                  ariaLabel={
-                    t.focus
-                  }
+                  value={openSession ? stopwatchDigits(left) : timerDigits(left)}
+                  progress={progressValue}
+                  title={paused ? t.paused : taskLabel || name(session.subject_id)}
+                  {...(paused || taskLabel ? { subject: name(session.subject_id) } : {})}
+                  task={paused ? taskLabel : ""}
+                  status={paused ? t.paused : t.running}
+                  ariaLabel={t.focus}
+                  running={!paused}
                 />
 
                 {openSession ? (
-                  <p
-                    className={
-                      styles.helper
-                    }
-                  >
-                    {locale ===
-                    "ar"
+                  <p className={styles.helper}>
+                    {locale === "ar"
                       ? "يزيد الوقت من الصفر، وتستمر الجلسة حتى تنهيها."
                       : "Time counts up from zero and keeps running until you end the session."}
                   </p>
                 ) : null}
 
-                <div
-                  className={
-                    styles.controls
-                  }
-                >
+                {city && <FocusBuilding locale={locale} read={city} sessionId={session.id} />}
+
+                <div className={styles.actions}>
                   <Button
-                    disabled={
-                      pending
-                    }
-                    className={
-                      styles.primaryControl
-                    }
-                    onClick={() =>
-                      void sync(
-                        session.timer_state ===
-                          "paused"
-                          ? "resume"
-                          : "pause",
-                      )
-                    }
+                    disabled={pending}
+                    className={styles.main}
+                    onClick={() => void sync(paused ? "resume" : "pause")}
                   >
-                    {pending
-                      ? t.saving
-                      : session.timer_state ===
-                          "paused"
-                        ? t.resume
-                        : t.pause}
+                    {pending ? t.saving : paused ? t.resume : t.pause}
                   </Button>
 
-                  <Button
-                    variant="ghost"
-                    disabled={
-                      pending
-                    }
-                    className={
-                      styles.secondaryControl
-                    }
-                    onClick={() =>
-                      setConfirm(
-                        true,
-                      )
-                    }
-                  >
+                  <Button variant="secondary" disabled={pending} onClick={() => setConfirm(true)}>
                     {t.end}
                   </Button>
                 </div>
 
-                {city && <FocusBuilding locale={locale} read={city} sessionId={session.id} />}
+                <Link href="/app" className={styles.leave}>{t.dashboard}</Link>
               </section><LivingCityPreview initial={construction} session={session} elapsed={elapsed} /></>
             );
           }
 
           if (session) {
             return (
-              <section
-                className={[
-                  styles.result,
-                  session.completed
-                    ? styles.resultComplete
-                    : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-              >
-                <div
-                  className={
-                    styles.resultIcon
-                  }
-                  aria-hidden="true"
-                >
-                  {session.completed
-                    ? "✓"
-                    : "—"}
-                </div>
+              <section className={styles.result}>
+                <LiquidStage className={styles.resultStage} level={session.completed ? 1 : 0.06} crystal={session.completed} aria-hidden="true" />
 
-                <h2
-                  className={
-                    styles.resultTitle
-                  }
-                  role="status"
-                >
-                  {session.completed
-                    ? t.complete
-                    : t.discarded}
-                </h2>
+                <div className={styles.resultBody}>
+                  <div className={styles.resultHead}>
+                    <h2 className={styles.resultTitle} role="status">
+                      {session.completed ? t.complete : t.discarded}
+                    </h2>
 
-                <p
-                  className={
-                    styles.resultTime
-                  }
-                >
-                  {session.completed
-                    ? formatDuration(
-                        session.duration_seconds,
-                        locale,
-                      )
-                    : t.discardHint}
-                </p>
-
-                <p className="muted">
-                  {name(
-                    session.subject_id,
-                  )}
-                </p>
-
-                {session.completed ? (
-                  <>
-                    {completion?.id === session.id && <CompletionMoment key={`moment-${session.id}`} locale={locale} message={completion.message} xp={completion.xp} growth={completion.growth} part={completion.part} studyMessage={completion.studyMessage} text={completion.text}>
-                      {city && <FocusOutcome locale={locale} read={city} sessionId={session.id} pending={pending} onRetry={() => void sync("recover")} />}
-                    </CompletionMoment>}
-                    {city && completion?.id !== session.id && <FocusOutcome locale={locale} read={city} sessionId={session.id} pending={pending} onRetry={() => void sync("recover")} />}
-                    <LivingCityPreview initial={construction} session={session} elapsed={elapsed} />
-                    <ReflectionEditor key={`reflection-${session.id}`} sessionId={session.id} />
-                    <p
-                      className={
-                        styles.synced
-                      }
-                    >
-                      {t.synced}
+                    <p>
+                      {session.completed
+                        ? <>{formatDuration(session.duration_seconds, locale)} · <bdi>{name(session.subject_id)}</bdi> · {t.synced}</>
+                        : t.discardHint}
                     </p>
+                  </div>
 
-                    <GoalCard
-                      progress={
-                        progress
-                      }
-                      goal={
-                        goal
-                      }
-                    />
+                  {session.completed ? (
+                    <>
+                      {completion?.id === session.id && <CompletionMoment key={`moment-${session.id}`} locale={locale} message={completion.message} xp={completion.xp} growth={completion.growth} part={completion.part} studyMessage={completion.studyMessage} text={completion.text}>
+                        {city && <FocusOutcome locale={locale} read={city} sessionId={session.id} pending={pending} onRetry={() => void sync("recover")} />}
+                      </CompletionMoment>}
+                      {city && completion?.id !== session.id && <FocusOutcome locale={locale} read={city} sessionId={session.id} pending={pending} onRetry={() => void sync("recover")} />}
+                      <LivingCityPreview initial={construction} session={session} elapsed={elapsed} />
+                      <ReflectionEditor key={`reflection-${session.id}`} sessionId={session.id} open />
 
-                    <div
-                      className={
-                        styles.resultActions
-                      }
-                    >
-                      <Button
-                        onClick={() =>
-                          startBreak(
-                            "short",
-                          )
-                        }
-                      >
-                        {t.break}
-                      </Button>
+                      <GoalCard progress={progress} goal={goal} />
+                    </>
+                  ) : null}
 
-                      <Button
-                        variant="ghost"
-                        onClick={() =>
-                          startBreak(
-                            "long",
-                          )
-                        }
-                      >
-                        {t.long}
-                      </Button>
-                    </div>
-                  </>
-                ) : null}
-
-                <div
-                  className={
-                    styles.resultActions
-                  }
-                >
-                  <Button
-                    variant="ghost"
-                    onClick={
-                      reset
-                    }
-                  >
-                    {t.another}
-                  </Button>
-
-                  <ButtonLink
-                    href="/app"
-                    variant="ghost"
-                  >
-                    {t.dashboard}
-                  </ButtonLink>
+                  <div className={styles.actions}>
+                    {session.completed ? <>
+                      <Button onClick={() => startBreak("short")}>{t.break}</Button>
+                      <Button variant="secondary" onClick={() => startBreak("long")}>{t.long}</Button>
+                    </> : null}
+                    <Button variant={session.completed ? "secondary" : "primary"} onClick={reset}>{t.another}</Button>
+                    <ButtonLink href="/app" variant="ghost">{t.dashboard}</ButtonLink>
+                  </div>
                 </div>
               </section>
             );
@@ -1135,332 +882,112 @@ export function FocusTimer({
                     60,
                 );
 
+          const availableTask = availableTasks.find((item) => item.id === task)?.title ?? "";
+
           return (
-            <section
-              className={
-                styles.setupLayout
-              }
-            >
-              <div
-                className={
-                  styles.previewColumn
-                }
-              >
-                <div
-                  className={
-                    styles.modeTabs
-                  }
-                  role="group"
-                  aria-label={
-                    locale ===
-                    "ar"
-                      ? "نوع الجلسة"
-                      : "Session type"
-                  }
-                >
-                  <button
-                    type="button"
-                    className={[
-                      styles.modeTab,
-                      mode ===
-                      "countdown"
-                        ? styles.modeTabActive
-                        : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                    onClick={() =>
-                      setMode(
-                        "countdown",
-                      )
-                    }
-                  >
-                    {locale ===
-                    "ar"
-                      ? "بومودورو"
-                      : "Pomodoro"}
-                  </button>
-
-                  <button
-                    type="button"
-                    className={[
-                      styles.modeTab,
-                      mode ===
-                      "stopwatch"
-                        ? styles.modeTabActive
-                        : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                    onClick={() =>
-                      setMode(
-                        "stopwatch",
-                      )
-                    }
-                  >
-                    {locale ===
-                    "ar"
-                      ? "دراسة مفتوحة"
-                      : "Open study"}
-                  </button>
-                </div>
-
-                <FocusDial
-                  value={
-                    previewValue
-                  }
-                  progress={
-                    mode ===
-                    "countdown"
-                      ? 1
-                      : null
-                  }
-                  subject={
-                    subject
-                      ? name(
-                          subject,
-                        )
-                      : locale ===
-                          "ar"
-                        ? "اختر المادة"
-                        : "Choose subject"
-                  }
-                  task={
-                    task
-                      ? availableTasks.find(
-                          (item) =>
-                            item.id ===
-                            task,
-                        )
-                          ?.title ??
-                        ""
-                      : ""
-                  }
-                  status={
-                    locale ===
-                    "ar"
-                      ? "جاهز للتركيز"
-                      : "Ready to focus"
-                  }
-                  ariaLabel={
-                    t.focus
-                  }
-                />
+            <section className={styles.setup}>
+              <div className={`lq-seg ${styles.modes}`} data-seg="" role="group" aria-label={locale === "ar" ? "نوع الجلسة" : "Session type"}>
+                <span className="lq-lens" data-lens="" aria-hidden="true" />
+                <button type="button" data-on={mode === "countdown" ? "1" : "0"} aria-pressed={mode === "countdown"} onClick={() => setMode("countdown")}>
+                  {locale === "ar" ? "بومودورو" : "Pomodoro"}
+                </button>
+                <button type="button" data-on={mode === "stopwatch" ? "1" : "0"} aria-pressed={mode === "stopwatch"} onClick={() => setMode("stopwatch")}>
+                  {locale === "ar" ? "دراسة مفتوحة" : "Open study"}
+                </button>
               </div>
 
+              <FocusDial
+                value={previewValue}
+                progress={mode === "countdown" ? 1 : null}
+                {...(subject ? { subject: name(subject) } : {})}
+                task={task ? availableTask : ""}
+                status={locale === "ar" ? "جاهز للتركيز" : "Ready to focus"}
+                ariaLabel={t.focus}
+                satellites
+              />
+
               <form
-                className={
-                  styles.setupCard
-                }
-                onSubmit={(
-                  event,
-                ) => {
+                className={styles.form}
+                onSubmit={(event) => {
                   event.preventDefault();
 
-                  if (
-                    !startId.current
-                  ) {
-                    startId.current =
-                      newId();
+                  if (!startId.current) {
+                    startId.current = newId();
                   }
 
-                  void sync(
-                    "start",
-                    {
-                      id:
-                        startId.current,
-
-                      minutes:
-                        mode ===
-                        "stopwatch"
-                          ? "0"
-                          : String(
-                              minutes,
-                            ),
-
-                      subject,
-                      task,
-                      ...(city?.kind === "v2" ? { building: chosenBuilding(city.state, buildingChoice) ?? "" } : {}),
-                    },
-                  );
+                  void sync("start", {
+                    id: startId.current,
+                    minutes: mode === "stopwatch" ? "0" : String(minutes),
+                    subject,
+                    task,
+                    ...(city?.kind === "v2" ? { building: chosenBuilding(city.state, buildingChoice) ?? "" } : {}),
+                  });
                 }}
               >
-                {mode ===
-                "countdown" ? (
-                  <fieldset
-                    className={
-                      styles.fieldset
-                    }
-                  >
-                    <legend
-                      className={
-                        styles.legend
-                      }
-                    >
-                      {locale ===
-                      "ar"
-                        ? "مدة الجلسة"
-                        : "Session duration"}
-                    </legend>
-
-                    <div
-                      className={
-                        styles.presets
-                      }
-                    >
-                      {[
-                        25,
-                        45,
-                        50,
-                        60,
-                      ].map(
-                        (
-                          value,
-                        ) => (
-                          <button
-                            key={
-                              value
-                            }
-                            type="button"
-                            className={[
-                              styles.preset,
-                              minutes ===
-                              value
-                                ? styles.presetActive
-                                : "",
-                            ]
-                              .filter(
-                                Boolean,
-                              )
-                              .join(
-                                " ",
-                              )}
-                            onClick={() =>
-                              setMinutes(
-                                value,
-                              )
-                            }
-                          >
-                            {value}
-                            <span>
-                              {locale ===
-                              "ar"
-                                ? "د"
-                                : "min"}
-                            </span>
-                          </button>
-                        ),
-                      )}
-                    </div>
-
-                    <Field
-                      label={
-                        t.custom
-                      }
-                      name="duration"
-                      type="number"
-                      min={5}
-                      max={180}
-                      step={1}
-                      required
-                      onInvalid={event => event.currentTarget.setCustomValidity(locale === "ar" ? "اكتب مدة من 5 إلى 180 دقيقة." : "Enter a duration from 5 to 180 minutes.")}
-                      onInput={event => event.currentTarget.setCustomValidity("")}
-                      value={
-                        minutes
-                      }
-                      onChange={(
-                        event,
-                      ) =>
-                        setMinutes(
-                          Number(
-                            event
-                              .target
-                              .value,
-                          ),
-                        )
-                      }
-                      hint={
-                        t.minutes
-                      }
-                    />
-                  </fieldset>
+                {mode === "countdown" ? (
+                  <div className={`lq-seg ${styles.presets}`} data-seg="" role="group" aria-label={locale === "ar" ? "مدة الجلسة" : "Session duration"}>
+                    <span className="lq-lens" data-lens="" aria-hidden="true" />
+                    {[25, 45, 50, 60].map((value) => (
+                      <button key={value} type="button" data-on={minutes === value ? "1" : "0"} aria-pressed={minutes === value} onClick={() => setMinutes(value)}>
+                        <strong>{value}</strong>
+                        <span>{locale === "ar" ? "د" : "min"}</span>
+                      </button>
+                    ))}
+                  </div>
                 ) : (
-                  <div
-                    className={
-                      styles.openStudyInfo
-                    }
-                  >
-                    <strong>
-                      {locale ===
-                      "ar"
-                        ? "دراسة بدون وقت محدد"
-                        : "Study without a time limit"}
-                    </strong>
-
-                    <p className="muted">
-                      {locale ===
-                      "ar"
+                  <div className={styles.openInfo}>
+                    <h2>{locale === "ar" ? "دراسة بدون وقت محدد" : "Study without a time limit"}</h2>
+                    <p>
+                      {locale === "ar"
                         ? "يبدأ العدّاد من الصفر، ويُحفظ وقتك الفعلي عند إنهاء الجلسة."
                         : "Start from zero. Your actual study time is saved when you finish."}
                     </p>
                   </div>
                 )}
 
-                <label
-                  className={
-                    styles.selectLabel
-                  }
-                >
-                  <span>
-                    {t.subject}
-                  </span>
+                <Button type="submit" disabled={pending} className={styles.wide}>
+                  {pending ? t.saving : locale === "ar" ? "ابدأ التركيز" : "Start focus"}
+                </Button>
+
+                {city && <FocusPlan part="card" locale={locale} read={city} choice={buildingChoice} onChoice={setBuildingChoice} minutes={mode === "stopwatch" ? null : minutes} disabled={pending} />}
+
+                {mode === "countdown" ? (
+                  <Field
+                    label={t.customLabel}
+                    name="duration"
+                    type="number"
+                    min={5}
+                    max={180}
+                    step={1}
+                    required
+                    onInvalid={event => event.currentTarget.setCustomValidity(locale === "ar" ? "اكتب مدة من 5 إلى 180 دقيقة." : "Enter a duration from 5 to 180 minutes.")}
+                    onInput={event => event.currentTarget.setCustomValidity("")}
+                    value={minutes}
+                    onChange={(event) => setMinutes(Number(event.target.value))}
+                    hint={t.customRange}
+                  />
+                ) : null}
+
+                <label className={styles.selectLabel}>
+                  <span>{t.subject}</span>
 
                   <select
                     className="field"
-                    value={
-                      subject
-                    }
-                    onChange={(
-                      event,
-                    ) => {
-                      setSubject(
-                        event
-                          .target
-                          .value,
-                      );
-
-                      setTask(
-                        "",
-                      );
+                    value={subject}
+                    onChange={(event) => {
+                      setSubject(event.target.value);
+                      setTask("");
                     }}
                   >
-                    <option value="">
-                      {t.general}
-                    </option>
+                    <option value="">{t.general}</option>
 
                     {subjects
-                      .filter(
-                        (item) =>
-                          !item.archived_at,
-                      )
-                      .map(
-                        (
-                          item,
-                        ) => (
-                          <option
-                            value={
-                              item.id
-                            }
-                            key={
-                              item.id
-                            }
-                          >
-                            {name(
-                              item.id,
-                            )}
-                          </option>
-                        ),
-                      )}
+                      .filter((item) => !item.archived_at)
+                      .map((item) => (
+                        <option value={item.id} key={item.id}>
+                          {name(item.id)}
+                        </option>
+                      ))}
                   </select>
                 </label>
 
@@ -1471,25 +998,7 @@ export function FocusTimer({
                   labelClassName={styles.selectLabel} hintClassName={styles.fieldHint}
                 />
 
-                {city && <FocusPlan locale={locale} read={city} choice={buildingChoice} onChoice={setBuildingChoice} minutes={mode === "stopwatch" ? null : minutes} disabled={pending} />}
-
-                <Button
-                  type="submit"
-                  disabled={
-                    pending
-                  }
-                  className={
-                    styles.startButton
-                  }
-                >
-                  {pending
-                    ? t.saving
-                    : locale ===
-                        "ar"
-                      ? "ابدأ التركيز"
-                      : "Start focus"}
-                </Button>
-
+                {city && <FocusPlan part="pick" locale={locale} read={city} choice={buildingChoice} onChoice={setBuildingChoice} minutes={mode === "stopwatch" ? null : minutes} disabled={pending} />}
               </form>
             </section>
           );
@@ -1514,34 +1023,21 @@ export function FocusTimer({
             )
           }
         >
-          <p className="muted my-6">
+          <p className="muted">
             {t.endHint}
           </p>
 
-          <div className="flex flex-wrap gap-3">
-            <Button
-              variant="ghost"
-              onClick={() =>
-                setConfirm(
-                  false,
-                )
-              }
-            >
+          <div className={styles.actions}>
+            <Button className={styles.grow} onClick={() => setConfirm(false)}>
               {t.cancel}
             </Button>
 
             <Button
-              disabled={
-                pending
-              }
+              variant="secondary"
+              disabled={pending}
               onClick={() => {
-                setConfirm(
-                  false,
-                );
-
-                void sync(
-                  "finish",
-                );
+                setConfirm(false);
+                void sync("finish");
               }}
             >
               {t.confirmEnd}
@@ -1553,34 +1049,6 @@ export function FocusTimer({
   );
 }
 
-function ModePill({
-  label,
-  active = false,
-}: {
-  label: string;
-  active?: boolean;
-}) {
-  return (
-    <div
-      className={[
-        styles.sessionPill,
-        active
-          ? styles.sessionPillActive
-          : "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
-      <span
-        className={
-          styles.pillDot
-        }
-      />
-
-      {label}
-    </div>
-  );
-}
 
 /** Fill level for a fixed timer: empty at the start, full at completion (progress is the REMAINING fraction). */
 export function orbFill(progress: number | null, reduced = false): number {
@@ -1601,66 +1069,45 @@ function motionReduced() {
 }
 
 /**
- * Focus Orb: an inset sphere that fills with the accent gradient as the session
- * progresses. Same props and timer semantics as the former ring: `progress`
- * is the remaining fraction (1 at the start, 0 at the end) and null for Open
- * Study. Purely presentational.
+ * The time inside the drop. The liquid rises as the session progresses: `progress` is the REMAINING
+ * fraction (1 at the start, 0 at the end) and null for Open Study. Purely presentational: the clock
+ * and every rule about it live in the timer above.
  */
-export function FocusDial({
-  value,
-  progress,
-  subject,
-  task,
-  status,
-  ariaLabel,
-}: {
+export function FocusDial({ value, progress, subject, task, status, ariaLabel, title, running = false, satellites = false }: {
   value: string;
-  progress:
-    | number
-    | null;
+  progress: number | null;
   subject?: string;
   task?: string;
   status: string;
   ariaLabel: string;
+  /** Shown under the drop instead of the status while a session or a break is on. */
+  title?: string;
+  running?: boolean;
+  satellites?: boolean;
 }) {
   const reduced = useSyncExternalStore(subscribeMotion, motionReduced, () => false);
-  const fill = orbFill(progress, reduced);
-  const bubbles = [0, 1, 2, 3];
+  const digits = [...value].map((digit, index) => <i key={index} data-colon={digit === ":" || undefined}>{digit}</i>);
 
   return (
     <div className={styles.dialWrap}>
-      <div
+      <LiquidStage
         className={styles.dial}
+        level={orbFill(progress, reduced) / 100}
+        running={running}
+        satellites={satellites}
         role="timer"
         aria-label={`${ariaLabel}: ${value}. ${status}`}
+        data-mode={progress === null ? "open" : "fixed"}
+        data-motion={reduced ? "reduced" : "full"}
       >
-        <div
-          className={styles.orb}
-          data-mode={progress === null ? "open" : "fixed"}
-          data-motion={reduced ? "reduced" : "full"}
-          data-empty={fill === 0}
-          data-high={fill >= 42}
-          style={{ "--orb-fill": `${fill}%` } as CSSProperties}
-        >
-          <div className={styles.orbFill} aria-hidden="true">
-            <span className={styles.orbWave} />
-            <span className={`${styles.orbWave} ${styles.orbWaveBack}`} />
-            {bubbles.map((i) => <span key={i} className={styles.orbBubble} style={{ "--i": i } as CSSProperties} />)}
-          </div>
-          <div className={styles.orbShine} aria-hidden="true" />
-          <p
-            dir="ltr"
-            className={`${styles.time} ${value.length > 6 ? styles.timeLong : ""}`}
-          >
-            {value}
-          </p>
+        {/* Two copies of the same digits: the second is white and shows only below the liquid's surface. */}
+        <div dir="ltr" className={`${styles.time} ${value.length > 6 ? styles.timeLong : ""}`} data-liquid-clock="" data-value={value} aria-hidden="true">
+          <span>{digits}</span>
+          <span>{digits}</span>
         </div>
-      </div>
-      <p className={styles.status}>{status}</p>
-      {(subject || task) ? <div className={styles.context}>
-        {subject ? <p className={styles.subject}>{subject}</p> : null}
-        {task ? <p className={styles.task}>{task}</p> : null}
-      </div> : null}
+      </LiquidStage>
+      {title ? <p className={styles.liveTitle}>{title}</p> : <p className={styles.status}>{status}</p>}
+      {(subject || task) ? <p className={styles.context}><bdi>{[task, subject].filter(Boolean).join(" · ")}</bdi></p> : null}
     </div>
   );
 }

@@ -8,7 +8,7 @@ import { announceStudyChange } from "@/features/planning/live-context";
 import { saveReflection, sessionReflection } from "./actions";
 import { reflectionCopy, reviewItems, type Assessment, type Reflection } from "./model";
 
-export function ReflectionEditor({ sessionId }: { sessionId: string }) {
+export function ReflectionEditor({ sessionId, open = false }: { sessionId: string; open?: boolean }) {
   const { locale } = useLocale(); const t = reflectionCopy[locale];
   const [note, setNote] = useState(""); const [assessment, setAssessment] = useState<Assessment>(null);
   const [state, setState] = useState<"loading" | "ready" | "saving" | "saved" | "failed" | "offline" | "unavailable">("loading");
@@ -32,7 +32,7 @@ export function ReflectionEditor({ sessionId }: { sessionId: string }) {
       if (ok) { if (remove) { setNote(""); setAssessment(null); } announceStudyChange(); }
     } catch { setState("failed"); } finally { busy.current = false; }
   }
-  return <details className="study-reflection mt-5 rounded-2xl border p-4">
+  return <details open={open} className="study-reflection mt-5 rounded-2xl border p-4">
     <summary className="cursor-pointer font-semibold">{t.title}</summary><p className="muted mt-3 text-sm">{t.optional}</p>
     {state === "unavailable" ? <p role="status">{t.unavailable}</p> : <fieldset disabled={state === "loading" || state === "saving"} className="mt-3 grid gap-3">
       <label className="grid gap-2">{t.note}<textarea className="field" dir="auto" rows={3} maxLength={1200} value={note} onChange={event => { setNote(event.target.value); setState("ready"); }} /></label>

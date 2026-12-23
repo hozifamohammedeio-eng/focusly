@@ -24,7 +24,7 @@ export function ChallengeRewardToast({ awards, onDismiss }: {
     <Notice>
       <div>
         <p className="font-semibold">{ar ? "اكتمل التحدي" : "Challenge completed 🎯"}</p>
-        <p dir="ltr" className="mt-1 text-sm">+{xp} XP · +{coins} {ar ? "عملات" : "Coins"}</p>
+        <p className="mt-1 text-sm"><bdi dir="ltr">+{xp} XP</bdi> · <bdi dir="ltr">+{coins}</bdi> {ar ? "عملات" : "Coins"}</p>
         {awards.some((award) => award.cityGrew) && <p className="mt-1 text-sm">{ar ? "تطوّرت مدينتك." : "Your city grew."}</p>}
       </div>
       <button type="button" className="min-h-11 shrink-0 px-2 font-semibold" onClick={onDismiss} aria-label={ar ? "إغلاق الإشعار" : "Dismiss notification"}>×</button>

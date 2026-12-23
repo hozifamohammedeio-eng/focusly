@@ -70,3 +70,11 @@ test("the new labels exist in both languages", () => {
   for (const key of ["groups", "tiles", "lights"] as const) for (const [name, text] of Object.entries(shellCopy.ar[key])) assert.match(text, /[\u0600-\u06ff]/, `${key}.${name}`);
   assert.equal(dashboardCopy.ar.ofGoal("120"), "دقيقة من 120 اليوم");
 });
+
+test("the crystal's loop has no branch: some AMD drivers draw blocks where one is", () => {
+  const shader = read("features/liquid/shader.ts");
+  const crystal = [...shader.matchAll(/#if CR\n([\s\S]*?)#e(?:lse|ndif)/g)].map(match => match[1]!).find(part => part.includes("out1"));
+  assert.ok(crystal, "the crystal has its own loop body");
+  assert.match(crystal, /step\(\.01,dot\(u,u\)\)/);
+  assert.doesNotMatch(crystal, /\bif\s*\(|\bbreak\b|\bcontinue\b/);
+});

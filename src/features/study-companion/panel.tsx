@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { agentMessage, chooseAgentCandidate, confirmAgentCalls, type AgentOutcome } from "./agent-actions";
 import { applyDayPlan, proposeDayPlan, saveCompanionName,
   suggestStudyNow, upcomingStudyReminders } from "./actions";
-import { CompanionAvatar } from "./avatar";
+import { Icon } from "@/components/shell/icons";
+import { setMood } from "@/features/liquid/state";
 import { changeLabels, companionCopy } from "./copy";
 import { validCompanionName, type DayPlan } from "./model";
 import { COMPANION_TASK_COMPLETED_EVENT, type CompanionState } from "./state";
@@ -22,7 +23,6 @@ import type { AgentCall } from "./tools/registry";
 import type { AgentMemory, AgentPage } from "./tools/memory";
 import { companionTone } from "./tone";
 import styles from "./companion.module.css";
-import { latinDigits } from "@/lib/format/latin";
 
 type Message = { role: "student" | "companion"; text: string; taskId?: string | null; card?: AgentCard };
 const keep = (items: Message[]) => items.slice(-12);
@@ -60,11 +60,20 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   // A companion request in flight always wins; otherwise the host-provided ambient face (focus, celebrate, sleepy, happy).
   const state: CompanionState = pending ? "thinking" : ambient;
+  useEffect(() => setMood(state), [state]);
+  // The page behind the panel cannot be reached while it is open; notices still can.
+  useEffect(() => {
+    const host = panelRef.current?.parentElement;
+    const behind = [...(host?.parentElement?.children ?? [])].filter((el): el is HTMLElement => el instanceof HTMLElement && el !== host && el.id !== "focusly-notices" && !el.inert);
+    behind.forEach(el => { el.inert = true; });
+    return () => behind.forEach(el => { el.inert = false; });
+  }, []);
 
   useEffect(() => { (displayName ? inputRef.current : nameRef.current)?.focus(); }, [displayName]);
-  useEffect(() => { endRef.current?.scrollIntoView({ block: "nearest" }); }, [messages]);
+  useEffect(() => { endRef.current?.scrollIntoView({ block: "nearest" }); }, [messages, planMode, plan, agentPending, agentChoice, offerNotification]);
   useEffect(() => {
     if (!selection) return;
     const timer = window.setTimeout(() => {
@@ -193,99 +202,106 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
     });
   }
 
-  return <section className={styles.panel} role="region" aria-label={displayName ?? (locale === "ar" ? "رفيق الدراسة" : "Study companion")}>
+  const title = displayName ?? (locale === "ar" ? "رفيق الدراسة" : "Study companion");
+  const dates = locale === "ar" ? "ar-EG-u-nu-latn" : "en-US";
+  const clock = (iso: string, timeZone: string) => new Intl.DateTimeFormat(dates, { hour: "numeric", minute: "2-digit", timeZone }).format(new Date(iso));
+
+  return <>
+    <div className={styles.scrim} onClick={onClose} aria-hidden="true" />
+    <section ref={panelRef} className={`lq-sheet ${styles.panel}`} role="dialog" aria-modal="true" aria-label={title} data-companion-panel="">
+    <button type="button" className={`lq-b lq-i ${styles.close}`} onClick={onClose} aria-label={t.close}><Icon name="down" size={18} /></button>
     <header className={styles.header}>
-      <span className={styles.avatarWrap}><CompanionAvatar state={state} size={40} /></span>
-      <div className={styles.headerText}><strong dir="auto">{displayName ?? (locale === "ar" ? "رفيق الدراسة" : "Study companion")}</strong>
-        <span>{pending ? companionTone.working(locale) : locale === "ar" ? "معك في يومك الدراسي" : "Here for your study day"}</span></div>
-      <button type="button" className={styles.close} onClick={onClose} aria-label={t.close}>×</button>
+      <div className={styles.face} data-liquid-face="" />
+      <strong dir="auto">{title}</strong>
+      <span role="status">{t.mood[state]}</span>
     </header>
-    <div className={styles.messages} role="log" aria-live="polite" aria-relevant="additions">
-      {!displayName && <div className={styles.hero}><CompanionAvatar state={state} size={96} /></div>}
-      {messages.map((message, index) => <div key={index} className={`${styles.message} ${message.role === "student" ? styles.student : ""} ${index === 0 && !displayName ? styles.speech : ""}`} dir="auto">
+    <div className={styles.messages} role="log" aria-live="polite" aria-relevant="additions" tabIndex={0} aria-label={title}>
+      {messages.map((message, index) => <div key={index} className={`${styles.message} ${message.role === "student" ? styles.student : ""}`} dir="auto">
         {message.text.length > 240 ? <><p>{message.text.slice(0, 180)}…</p><details><summary>{locale === "ar" ? "التفاصيل" : "Details"}</summary><p className="whitespace-pre-wrap">{message.text}</p></details></> : <p className="whitespace-pre-wrap">{message.text}</p>}
         {message.card && <div className={styles.actionCard} aria-label={message.card.title}>
-          <span aria-hidden="true">{message.card.kind === "task" ? "✅" : message.card.kind === "reminder" ? "🔔" : "📚"}</span>
+          <Icon name={message.card.kind === "task" ? "tasks" : message.card.kind === "reminder" ? "schedule" : "subjects"} size={22} />
           <span><strong dir="auto">{message.card.title}</strong><small dir="auto">{message.card.detail}</small></span>
         </div>}
-        {message.taskId && <div className="mt-3 flex flex-wrap gap-3 text-sm">
-          <Link className="underline underline-offset-4" href={`/app/focus?task=${message.taskId}`} onClick={onClose}>{t.startFocus}</Link>
-          <Link className="underline underline-offset-4" href="/app/tasks" onClick={onClose}>{t.openTask}</Link>
+        {message.taskId && <div className={styles.links}>
+          <Link className="lq-b lq-s" href={`/app/focus?task=${message.taskId}`} onClick={onClose}>{t.startFocus}</Link>
+          <Link className="lq-b lq-s" href="/app/tasks" onClick={onClose}>{t.openTask}</Link>
         </div>}
       </div>)}
-      {pending && <p className={styles.working} role="status"><span className={styles.workingDot} />{companionTone.working(locale)}</p>}
-      <div ref={endRef} />
-    </div>
-    {!displayName ? <form className={styles.inputRow} onSubmit={event => void setName(event)}>
-      <label className="sr-only" htmlFor="companion-name">{t.nameLabel}</label>
-      <input ref={nameRef} id="companion-name" value={nameInput} onChange={event => setNameInput(event.target.value)}
-        placeholder={t.namePlaceholder} maxLength={40} disabled={pending} dir="auto" />
-      <Button type="submit" disabled={pending || !validCompanionName(nameInput)}>{t.saveName}</Button>
-    </form> : <>
-      {planMode && <div className="flex flex-wrap items-end gap-2 px-4 py-2">
-        <label className="text-sm">{t.available}<input type="number" min={25} max={240} step={5} value={available}
-          onChange={event => setAvailable(Number(event.target.value))} className="field mt-1 w-28" /></label>
+      {pending && <p className={styles.working}><span className={styles.workingDot} />{companionTone.working(locale)}</p>}
+      {displayName && planMode && <div className={styles.card}>
+        <label className={styles.minutes}>{t.available}<input type="number" min={25} max={240} step={5} value={available}
+          onChange={event => setAvailable(Number(event.target.value))} className="field" /></label>
         <Button type="button" onClick={generateDayPlan} disabled={pending || available < 25 || available > 240}>{t.planDay}</Button>
       </div>}
-      {plan && <div className="grid min-h-0 gap-2 overflow-y-auto border-t border-[var(--border)] px-4 py-3 text-sm">
-        {plan.blocks.map(block => <p key={block.startsAt}>
-          <time dateTime={block.startsAt}>{new Intl.DateTimeFormat(latinDigits(locale) === "ar" ? "ar-EG-u-nu-latn" : "en-US", { hour: "numeric", minute: "2-digit", timeZone: plan.zone }).format(new Date(block.startsAt))}</time>
-          {" · "}<span dir="auto">{block.title}</span>
-        </p>)}
-        <div className="flex gap-2"><Button type="button" onClick={apply} disabled={pending}>{t.applyPlan}</Button>
-          <Button type="button" variant="ghost" onClick={() => setPlan(null)}>{t.cancel}</Button></div>
+      {plan && <div className={styles.card} role="group" aria-label={t.proposed}>
+        <h2>{t.proposed}</h2>
+        {plan.blocks.map(block => <div className={styles.planRow} key={block.startsAt}>
+          <time dateTime={block.startsAt}>{clock(block.startsAt, plan.zone)}</time>
+          <span dir="auto">{block.title}</span>
+          <small><bdi>{Math.round((Date.parse(block.endsAt) - Date.parse(block.startsAt)) / 60_000)}</bdi> {locale === "ar" ? "د" : "min"}</small>
+        </div>)}
+        <div className={styles.cardActions}><Button type="button" onClick={apply} disabled={pending}>{t.applyPlan}</Button>
+          <Button type="button" variant="secondary" onClick={() => setPlan(null)}>{t.cancel}</Button></div>
       </div>}
-      {agentPending && <div className={styles.choiceCard} role="group" aria-label={t.confirm}>
-        <strong dir="auto">{agentPending.calls[0]?.args.title ?? agentPending.calls[0]?.args.query ??
-          (locale === "ar" ? "مراجعة التغيير" : "Review this change")}</strong>
-        <ul className="grid gap-2">{agentPending.calls.map((call, index) => <li key={index}>
+      {agentPending && <div className={styles.card} role="group" aria-label={t.confirm}>
+        <h2 dir="auto">{agentPending.calls[0]?.args.title ?? agentPending.calls[0]?.args.query ??
+          (locale === "ar" ? "مراجعة التغيير" : "Review this change")}</h2>
+        <ul>{agentPending.calls.map((call, index) => <li key={index}>
           {changeLabels[call.tool] && <span className={styles.changeKind}>{changeLabels[call.tool]![locale === "ar" ? 1 : 0]}: </span>}
-          <span dir="auto">{call.args.title ?? (call.args.query === "it" ? memory?.title : call.args.query) ?? (locale === "ar" ? "التغيير المقترح" : "Proposed change")}</span>
+          <span dir="auto">{call.args.title ?? (call.args.query === "it" ? memory?.title : call.args.query) ?? t.proposed}</span>
           {call.args.subject && call.args.subject !== "it" && <> · <bdi>{call.args.subject}</bdi></>}
           {call.args.day && <> · <bdi>{call.args.day}</bdi></>}{call.args.time && <> · <bdi>{call.args.time}</bdi></>}
           {call.args.duration && <> · <bdi>{call.args.duration}</bdi> {locale === "ar" ? "دقيقة" : "minutes"}</>}
         </li>)}</ul>
-        <div className={styles.choiceActions}><Button type="button" onClick={confirmAgent} disabled={pending}>{t.confirm}</Button>
-          <Button type="button" variant="ghost" onClick={() => setAgentPending(undefined)}>{t.cancel}</Button></div>
+        <div className={styles.cardActions}><Button type="button" onClick={confirmAgent} disabled={pending}>{t.confirm}</Button>
+          <Button type="button" variant="secondary" onClick={() => setAgentPending(undefined)}>{t.cancel}</Button></div>
       </div>}
-      {agentChoice && <div className={styles.choiceCard} role="group" aria-label={companionTone.clarify(locale)}>
-        <strong>{companionTone.clarify(locale)}</strong>
-        <div>{agentChoice.options.map(option => <button key={option.ref.id} type="button" disabled={pending}
+      {agentChoice && <div className={styles.card} role="group" aria-label={companionTone.clarify(locale)}>
+        <h2>{companionTone.clarify(locale)}</h2>
+        <div className={styles.cardActions}>{agentChoice.options.map(option => <button key={option.ref.id} type="button" className="lq-b lq-s" disabled={pending}
           onClick={() => chooseAgent(option.ref)} dir="auto">{option.label}</button>)}</div>
       </div>}
-      {offerNotification && <div className="border-t border-[var(--border)] px-4 py-3 text-sm">
-        <p>{t.notificationsAsk}</p><div className="mt-2 flex gap-2">
-          <Button type="button" variant="secondary" onClick={() => { setOfferNotification(false); void Notification.requestPermission(); }}>{t.notificationsEnable}</Button>
-          <Button type="button" variant="ghost" onClick={() => setOfferNotification(false)}>{t.notificationsLater}</Button>
+      {offerNotification && <div className={styles.card}>
+        <p>{t.notificationsAsk}</p><div className={styles.cardActions}>
+          <Button type="button" onClick={() => { setOfferNotification(false); void Notification.requestPermission(); }}>{t.notificationsEnable}</Button>
+          <Button type="button" variant="secondary" onClick={() => setOfferNotification(false)}>{t.notificationsLater}</Button>
         </div>
       </div>}
-      {upcoming.length > 0 && <details className="border-t border-[var(--border)] px-4 py-2 text-xs">
+      <div ref={endRef} />
+    </div>
+    {!displayName ? <form className={styles.inputRow} onSubmit={event => void setName(event)}>
+      <label className="sr-only" htmlFor="companion-name">{t.nameLabel}</label>
+      <input ref={nameRef} id="companion-name" className="field" value={nameInput} onChange={event => setNameInput(event.target.value)}
+        placeholder={t.namePlaceholder} maxLength={40} disabled={pending} dir={nameInput ? "auto" : undefined} />
+      <Button type="submit" disabled={pending || !validCompanionName(nameInput)}>{t.saveName}</Button>
+    </form> : <>
+      {upcoming.length > 0 && <details className={styles.upcoming}>
         <summary>{locale === "ar" ? "التذكيرات القادمة" : "Upcoming reminders"}</summary>
-        <ul className="mt-2 grid gap-1">{upcoming.map(item => <li key={item.id} dir="auto">{item.title} · {new Intl.DateTimeFormat(latinDigits(locale) === "ar" ? "ar-EG-u-nu-latn" : "en-US", { dateStyle: "short", timeStyle: "short", timeZone: zone }).format(new Date(item.remindAt))}</li>)}</ul>
+        <ul>{upcoming.map(item => <li key={item.id} dir="auto">{item.title} · {new Intl.DateTimeFormat(dates, { dateStyle: "short", timeStyle: "short", timeZone: zone }).format(new Date(item.remindAt))}</li>)}</ul>
       </details>}
       {!agentPending && !agentChoice && !plan && <div className={styles.quick}>
-        <button type="button" disabled={pending} onClick={() => { setMemory(null); setSessionMemory({}); setAgentPending(undefined); setAgentChoice(undefined); setMessages([{ role: "companion", text: locale === "ar" ? "مُسح سياق المحادثة المؤقت. تأتي المهام الحالية من التطبيق." : "Temporary conversation context cleared. Current tasks come from the app." }]); }}>
-          {locale === "ar" ? "مسح سياق المحادثة" : "Clear conversation context"}</button>
-        <button type="button" onClick={quickStudy} disabled={pending}>{t.studyNow}</button>
-        <button type="button" onClick={() => { setPlanMode(true); setPlan(null); setAgentPending(undefined); }} disabled={pending}>{t.planDay}</button>
-        <button type="button" onClick={() => quickMessage(page === "tasks" ? locale === "ar" ? "اعرض مهام اليوم" : "My tasks today"
+        <button type="button" className="lq-b lq-s" onClick={quickStudy} disabled={pending}>{t.studyNow}</button>
+        <button type="button" className="lq-b lq-s" onClick={() => { setPlanMode(true); setPlan(null); setAgentPending(undefined); }} disabled={pending}>{t.planDay}</button>
+        <button type="button" className="lq-b lq-s" onClick={() => quickMessage(page === "tasks" ? locale === "ar" ? "اعرض مهام اليوم" : "My tasks today"
           : locale === "ar" ? "اعرض جدول الغد" : "What do I have tomorrow?")} disabled={pending}>
           {page === "tasks" ? locale === "ar" ? "مهام اليوم" : "Today's tasks" : locale === "ar" ? "غدًا" : "Tomorrow"}</button>
-        <button type="button" onClick={() => { say(t.reminderPrompt); inputRef.current?.focus(); }} disabled={pending}>{t.remind}</button>
+        <button type="button" className="lq-b lq-s" onClick={() => { say(t.reminderPrompt); inputRef.current?.focus(); }} disabled={pending}>{t.remind}</button>
+        <button type="button" className="lq-b lq-s" disabled={pending} onClick={() => { setMemory(null); setSessionMemory({}); setAgentPending(undefined); setAgentChoice(undefined); setMessages([{ role: "companion", text: locale === "ar" ? "مُسح سياق المحادثة المؤقت. تأتي المهام الحالية من التطبيق." : "Temporary conversation context cleared. Current tasks come from the app." }]); }}>
+          {locale === "ar" ? "مسح سياق المحادثة" : "Clear conversation context"}</button>
       </div>}
-      <p className={styles.aiNotice}>{AI_NOTICE[locale]}</p>
       <form className={styles.inputRow} onSubmit={send}>
         <label className="sr-only" htmlFor="companion-message">{t.placeholder}</label>
-        <textarea ref={inputRef} id="companion-message" value={draft} onChange={event => {
+        <textarea ref={inputRef} id="companion-message" className="field" value={draft} onChange={event => {
           setDraft(event.target.value);
           event.target.style.height = "auto";
           event.target.style.height = `${Math.min(event.target.scrollHeight, 120)}px`;
         }} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
           event.preventDefault(); event.currentTarget.form?.requestSubmit();
         } }} placeholder={locale === "ar" ? "اكتب ما تريد إنجازه…" : "Ask me anything about your study day…"}
-          maxLength={500} rows={1} disabled={pending} dir="auto" />
-        <Button type="submit" disabled={pending || !draft.trim()} aria-label={t.send}>{t.send}</Button>
+          maxLength={500} rows={1} disabled={pending} dir={draft ? "auto" : undefined} />
+        <button type="submit" className={`lq-b lq-p lq-i ${styles.send}`} disabled={pending || !draft.trim()} aria-label={t.send}><Icon name="send" size={20} /></button>
       </form>
+      <p className={styles.aiNotice}>{AI_NOTICE[locale]}</p>
     </>}
-  </section>;
+  </section></>;
 }

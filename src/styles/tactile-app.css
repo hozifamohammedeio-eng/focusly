@@ -154,3 +154,15 @@ html[dir="rtl"] body [data-fx-shell] select.field.field { background-position: 1
 
 /* The profile column aligns with its heading instead of floating centred. */
 [data-fx-shell] .profile-content { margin-inline: 0; }
+
+/* ---- the note after a session ---- */
+[data-fx-shell] .study-reflection { margin: 0; padding: var(--fx-card-pad); border: 0; border-radius: var(--fx-radius-xl); box-shadow: inset 0 0 0 0.5px var(--fx-edge); }
+[data-fx-shell] details.study-reflection > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-block-size: 44px; font-size: 20px; font-weight: 400; list-style: none; }
+[data-fx-shell] details.study-reflection > summary::-webkit-details-marker { display: none; }
+[data-fx-shell] details.study-reflection > summary::after { content: ""; flex: none; inline-size: 9px; block-size: 9px; margin-inline-end: 4px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: translateY(-3px) rotate(45deg); }
+[data-fx-shell] details.study-reflection[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+[data-fx-shell] details.study-reflection > p { margin-block-start: 0; }
+[data-fx-shell] .study-reflection label { color: var(--fx-muted); font-size: 14px; font-weight: 400; }
+[data-fx-shell] .study-reflection .study-reflection { padding: 0; box-shadow: none; }
+[data-fx-shell] .study-reflection textarea.field { min-block-size: 84px; padding-block: 14px; }
+[data-fx-shell] .study-reflection .focusly-button.focusly-button { align-self: center; }

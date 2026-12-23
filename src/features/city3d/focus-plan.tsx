@@ -14,18 +14,21 @@ export function chosenBuilding(s: CityV2State, choice: BuildingChoice): Building
   return open(choice) ? choice : open(s.selected) ? s.selected : suggestedBuilding(s);
 }
 
-/** Shown before the session starts: will it build a floor, where, and how many floors are left today. */
-export function FocusPlan({ locale, read, choice, onChoice, minutes, disabled }: {
-  locale: "ar" | "en"; read: CityV2Read; choice: BuildingChoice; onChoice: (c: BuildingChoice) => void; minutes: number | null; disabled: boolean;
+/**
+ * Shown before the session starts: will it build a floor, where, and how many floors are left today.
+ * `part` lets the page put the answer ("card") and the building menu ("pick") in two places.
+ */
+export function FocusPlan({ locale, read, choice, onChoice, minutes, disabled, part }: {
+  locale: "ar" | "en"; read: CityV2Read; choice: BuildingChoice; onChoice: (c: BuildingChoice) => void; minutes: number | null; disabled: boolean; part?: "card" | "pick";
 }) {
   const t = city3dCopy[locale], p = t.plan;
   if (read.kind === "legacy") return null;
-  if (read.kind === "error") return <p className={styles.plan} role="status">{p.unavailable}</p>;
+  if (read.kind === "error") return part === "pick" ? null : <p className={styles.plan} role="status">{p.unavailable}</p>;
   const s = read.state, building = chosenBuilding(s, choice), f = floorForecast(s, building, minutes);
   const asked = choice !== null && choice !== "none" ? s.states[buildingIndex(choice)] : "open";
   const name = building ? t.names[building] : "";
-  return (
-    <section className={styles.plan} data-builds={f.kind === "floor"} aria-labelledby="focus-plan-title">
+  return <>
+    {part !== "pick" && <section className={styles.plan} data-builds={f.kind === "floor"} aria-labelledby="focus-plan-title">
       <div role="status">
         {choice !== null && choice !== "none" && asked !== "open" && <p className={styles.asked}>{asked === "building_complete" ? p.wasComplete(t.names[choice]) : p.wasLocked(t.names[choice])}</p>}
         <strong id="focus-plan-title">{f.kind === "floor" ? minutes === null ? p.willOpen(f.minMinutes) : p.will : p.wont}</strong>
@@ -33,14 +36,14 @@ export function FocusPlan({ locale, read, choice, onChoice, minutes, disabled }:
           : f.kind === "daily_cap" ? p.cap(f.cap) : f.kind === "all_complete" ? p.allComplete : p.none}</p>
         <p className={styles.left}>{p.left(f.leftToday, f.cap)}</p>
       </div>
-      {f.kind !== "all_complete" && <label className={styles.pick}><span>{p.pick}</span>
+    </section>}
+    {part !== "card" && f.kind !== "all_complete" && <label className={styles.pick}><span>{p.pick}</span>
         <select className="field" value={building ?? "none"} disabled={disabled} onChange={e => onChoice(e.target.value as BuildingChoice)}>
           {openBuildings(s).map(id => <option key={id} value={id}>{`${t.names[id]} · ${t.of(s.progress.floors[buildingIndex(id)] ?? 0, BUILDINGS[buildingIndex(id)]!.need)}`}</option>)}
           <option value="none">{p.without}</option>
         </select>
       </label>}
-    </section>
-  );
+  </>;
 }
 
 /** While the session runs: the building the server fixed when it started. */
@@ -57,11 +60,11 @@ export function FocusOutcome({ locale, read, sessionId, pending, onRetry }: { lo
   if (read.kind === "legacy") return null;
   if (read.kind === "error") return <p className={styles.line} role="status">{p.unavailableAfter}</p>;
   const s = read.state;
-  if (s.pendingReward === sessionId) return <div className={styles.line} role="status"><p>{p.waiting}</p><button type="button" className={styles.retry} disabled={pending} onClick={onRetry}>{t.retry}</button></div>;
+  if (s.pendingReward === sessionId) return <div className={styles.line} role="status"><p>{p.waiting}</p><button type="button" className="lq-b lq-s" disabled={pending} onClick={onRetry}>{t.retry}</button></div>;
   const last = s.lastSession;
   if (last?.sessionId !== sessionId) return null;
   const built = s.recent.find(r => r.sessionId === sessionId);
   if (last.outcome !== "floor" || !built) return <p className={styles.line} role="status">{p.outcome[last.outcome]}</p>;
-  return <div className={styles.line} role="status"><strong>{p.grew}</strong>
-    <p>{p.built(t.names[built.key], built.floor, BUILDINGS[buildingIndex(built.key)]!.need)}</p><Link className={styles.see} href="/app/city">{p.see}</Link></div>;
+  return <div className={styles.grew} role="status"><div><strong>{p.grew}</strong>
+    <p>{p.built(t.names[built.key], built.floor, BUILDINGS[buildingIndex(built.key)]!.need)}</p></div><Link className="lq-b" href="/app/city">{p.see}</Link></div>;
 }

@@ -31,9 +31,9 @@ test("the current route opens its group and highlights only its own page", () =>
 test("the compact timer and drawer retain mobile and reduced-motion boundaries", () => {
   const timer = readFileSync(new URL("../src/features/focus/timer.module.css", import.meta.url), "utf8");
   const nav = readFileSync(new URL("../src/features/planning/planner-navigation.module.css", import.meta.url), "utf8");
-  assert.match(timer, /\.dial\s*\{[^}]*clamp\(280px, 31vw, 340px\)/);
-  assert.match(timer, /@media \(max-width: 600px\)[\s\S]*?\.dial\s*\{[^}]*clamp\(220px, 68vw, 280px\)/);
-  assert.match(timer, /prefers-reduced-motion: reduce/);
+  assert.match(timer, /\.dial \{[^}]*block-size: var\(--stage, 300px\);/);
+  assert.match(timer, /--stage: 300px;[\s\S]*@media \(max-width: 679px\) and \(max-height: 740px\)[\s\S]*?--stage: 240px;/);
+  assert.doesNotMatch(timer, /animation:|transition:/); // all movement is the liquid engine's, which stops on request
   assert.match(nav, /\.drawer\s*\{[^}]*min\(310px, 88vw\)/);
   assert.match(nav, /prefers-reduced-motion: reduce/);
 });

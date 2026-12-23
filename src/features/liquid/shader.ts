@@ -68,6 +68,14 @@ vec4 ball(vec2 p,float px,float l,float big){
     float f0=lev(q,l)-q.y,f1=lev(q1,l)-q1.y,w=f0>0.?(f1>0.?1.:f0/(f0-f1)):(f1>0.?f1/(f1-f0):0.);
     if(i==0){top=smoothstep(-px*2.,px*2.,f1)*smoothstep(-px*2.,px*2.,-f0);vec3 e=mix(q,q1,.5);dep=sat((lev(e,l)-e.y)*.62);}
     len+=y;liq+=y*w;tr=exp(-ab*liq*1.05);
+#if CR
+    /* The same light path without branches: some AMD drivers mix up neighbouring pixels when they leave this loop at different steps. */
+    vec3 u=refract(d,-ny,1.22),u0=refract(d,-ny,1.185),u2=refract(d,-ny,1.255);float out1=step(.01,dot(u,u));
+    u0=mix(u,u0,step(.01,dot(u0,u0)));u2=mix(u,u2,step(.01,dot(u2,u2)));
+    u.xz*=bx;u.yz*=by;u0.xz*=bx;u0.yz*=by;u2.xz*=bx;u2.yz*=by;vec3 c1=env(u);
+    acc+=out1*tr*(i<NB-1?mix(1.,.80,C):1.)*mix(vec3(env(u0).r,c1.g,env(u2).b),c1,N*.6)*(i==0?1.:.28);
+    d=reflect(d,-ny);q=q1+d*1e-3;
+#else
     vec3 u=refract(d,-ny,1.22);
     if(dot(u,u)>.01){
       vec3 u0=refract(d,-ny,1.185),u2=refract(d,-ny,1.255);if(dot(u0,u0)<.01)u0=u;if(dot(u2,u2)<.01)u2=u;
@@ -76,6 +84,7 @@ vec4 ball(vec2 p,float px,float l,float big){
       acc+=(1.-acc*0.)*tr*ex*mix(vec3(env(u0).r,c1.g,env(u2).b),c1,N*.6)*(i==0?1.:.28);if(C<.004||i==NB-1)break;
       d=reflect(d,-ny);tr*=.28;q=q1+d*1e-3;
     }else{d=reflect(d,-ny);q=q1+d*1e-3;if(C<.004){vec3 z=d;z.xz*=bx;z.yz*=by;acc+=tr*env(z);break;}}
+#endif
   }
   vec3 vN=n;vN.xz*=bx;vN.yz*=by;
   float vN0=vN.y+vN.x*-.5;float lit=.62+.38*sat(dot(vN,normalize(vec3(-.4,.8,.5))));

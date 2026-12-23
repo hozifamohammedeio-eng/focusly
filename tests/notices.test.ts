@@ -18,3 +18,11 @@ test("the notices' place is in the shell, outside the animated page, and it stac
   assert.match(stack, /position: fixed/); assert.match(stack, /flex-direction: column/); assert.match(stack, /pointer-events: none/);
   assert.doesNotMatch(one, /position: fixed/, "single notices no longer share one spot"); assert.match(one, /pointer-events: auto/);
 });
+
+test("rewards in a notice read in the order of the language: each number is isolated, the line is not forced left to right", () => {
+  for (const path of ["../src/features/challenges/reward-toast.tsx", "../src/features/progression/achievement-toast.tsx"]) {
+    const source = readFileSync(new URL(path, import.meta.url), "utf8");
+    assert.match(source, /<bdi dir="ltr">\+\{xp\} XP<\/bdi> · <bdi dir="ltr">\+\{coins\}<\/bdi>/);
+    assert.doesNotMatch(source, /<p dir="ltr"/);
+  }
+});

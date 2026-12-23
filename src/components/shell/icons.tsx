@@ -17,6 +17,8 @@ const paths = {
   streak: "M12 3c1 4 6 5.5 6 11a6 6 0 0 1-12 0c0-2.5 1.2-4 2.5-5 .2 1.6 1 2.5 2 3C10 8.5 10.5 5.5 12 3z",
   coins: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 8v8",
   close: "M6 6l12 12M18 6L6 18",
+  down: "M5 9l7 7 7-7",
+  send: "M12 19V5M6 11l6-6 6 6",
 } as const;
 
 export type IconName = keyof typeof paths;

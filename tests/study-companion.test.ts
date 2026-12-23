@@ -62,4 +62,13 @@ test("panel requires explicit confirmation for proposed plans and agent writes; 
   assert.match(panel, /onClick=\{apply\}/);
   assert.match(panel, /onClick=\{confirmAgent\}/);
   assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.match(panel, /role="dialog" aria-modal="true"/);
+  assert.match(panel, /el\.inert = true/);
+  assert.doesNotMatch(panel, /[✅🔔📚]/u);
+});
+
+test("times in an Arabic plan and reminder are written in Arabic", () => {
+  const panel = readFileSync(new URL("../src/features/study-companion/panel.tsx", import.meta.url), "utf8");
+  assert.match(panel, /const dates = locale === "ar" \? "ar-EG-u-nu-latn" : "en-US";/);
+  assert.equal([...panel.matchAll(/new Intl\.DateTimeFormat\(dates,/g)].length, 2);
 });

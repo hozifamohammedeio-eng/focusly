@@ -1,0 +1,5 @@
+/* Today's study goal: a line of text and a level tube. */
+.goal { display: grid; gap: 10px; color: var(--fx-muted); font-size: 14px; line-height: 1.6; }
+.goal > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.goal h2 { margin: 0; color: var(--fx-ink); font-size: 16px; font-weight: 400; }
+.goal p { margin: 0; }

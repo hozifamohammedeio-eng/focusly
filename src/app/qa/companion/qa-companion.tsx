@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { setMood } from "@/features/liquid/state";
 import { CompanionAvatar } from "@/features/study-companion/avatar";
 import CompanionPanel from "@/features/study-companion/panel";
 import { companionCopy } from "@/features/study-companion/copy";
@@ -13,6 +15,8 @@ const SIZES = [40, 56, 96, 200] as const;
 export function QACompanion({ view, state }: { view: string; state: CompanionState }) {
   const { locale } = useLocale();
   const t = companionCopy[locale];
+  // After the shell's own assistant has set its mood.
+  useEffect(() => { const timer = setTimeout(() => setMood(state), 300); return () => clearTimeout(timer); }, [state]);
   if (view === "sheet") {
     return <main id="main" style={{ padding: 24, display: "grid", gap: 20 }}>
       {COMPANION_STATES.map(name => <section key={name} data-fx-card style={{ display: "grid", gap: 8 }}>
@@ -28,12 +32,12 @@ export function QACompanion({ view, state }: { view: string; state: CompanionSta
   }
   return <main id="main" style={{ minHeight: "80vh", padding: 24 }}>
     <h1 className="sr-only">Study companion preview</h1>
-    <div className={styles.host}>
+    <div className={styles.host} data-open={view === "closed" ? undefined : true}>
       {view === "open"
         ? <CompanionPanel zone="Africa/Cairo" name="Sunny" greeting={t.greetingTasks(3)} ambient={state} onClose={() => undefined} onNamed={() => undefined} selection={null} />
         : view === "setup"
           ? <CompanionPanel zone="Africa/Cairo" name={null} greeting={null} ambient={state} onClose={() => undefined} onNamed={() => undefined} selection={null} />
-          : <button type="button" className={styles.bubble} aria-label={`${t.open}: Sunny`}><CompanionAvatar state={state} size={56} /></button>}
+          : <button type="button" className={`lq-glass ${styles.bubble}`} data-liquid-face="" aria-label={`${t.open}: Sunny`} />}
     </div>
   </main>;
 }

@@ -1,6 +1,5 @@
 import { dateAdd, dayInZone, localParts, toInstant, validDate, validZone } from "@/features/planning/logic";
 import { compareStudyTasks } from "@/features/planning/task-context";
-import { latinDigits } from "@/lib/format/latin";
 
 export type Locale = "ar" | "en";
 export type CompanionPreference = { companion_name: string; enabled: boolean; auto_greeting_enabled: boolean };
@@ -58,7 +57,8 @@ export function makeDayPlan(context: CompanionContext, availableMinutes: number,
 }
 
 export function localReminderLabel(proposal: ReminderProposal, locale: Locale): string {
-  return new Intl.DateTimeFormat(latinDigits(locale) === "ar" ? "ar-EG-u-nu-latn" : "en-US", { dateStyle: "medium", timeStyle: "short", timeZone: proposal.zone }).format(new Date(proposal.remindAt));
+  const dates = locale === "ar" ? "ar-EG-u-nu-latn" : "en-US";
+  return new Intl.DateTimeFormat(dates, { dateStyle: "medium", timeStyle: "short", timeZone: proposal.zone }).format(new Date(proposal.remindAt));
 }
 
 export function tomorrow(context: CompanionContext): string { return dateAdd(dayInZone(context.now, context.zone), 1); }

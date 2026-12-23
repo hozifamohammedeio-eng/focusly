@@ -65,7 +65,7 @@ export function startLiquid(page: HTMLElement, screen: HTMLElement): () => void 
       const states = [main.renderer.status, face.renderer.status];
       if (states.includes("failed")) fail();
       else if (!states.includes("wait")) {
-        const stage = activeStage(), exit = document.querySelector<HTMLElement>("[data-liquid-face]");
+        const stage = activeStage(), place = document.querySelector<HTMLElement>("[data-liquid-face]"), exit = place?.offsetWidth ? place : null; // hidden while a session runs
         const shared = { dt, raw, light, liquid, mood: currentMood(), pointer: touch.pointer, pull: touch.pull, exit };
         main.body.frame({ ...shared, still, target: stage?.element ?? null, values: stage?.values ?? null });
         const calm = still || location.pathname === CALM_PAGE;

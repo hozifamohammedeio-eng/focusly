@@ -129,3 +129,8 @@
 }
 @media (max-width: 379px) { .logo [data-wordmark] { display: none; } }
 @media (prefers-reduced-motion: reduce) { .topbar, .dock svg { transition: none; } }
+/* A focus session or a break is alone on the screen. The page keeps a link back to Home. */
+:global(html:has([data-focus-live])) :is(.topbar, .dock) { visibility: hidden; opacity: 0; pointer-events: none; }
+:global(html:has([data-focus-live])) .topbar { transform: translateY(-60px); }
+:global(html:has([data-focus-live])) .floor { display: none; }
+:global(html:has([data-focus-live])) .content { padding-block: 0; }

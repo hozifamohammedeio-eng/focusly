@@ -12,6 +12,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { mutate } from "@/features/planning/actions";
 import { ChallengeRewardToast } from "@/features/challenges/reward-toast";
 import type { ChallengeAward } from "@/features/challenges/receipt";
+import styles from "./goal.module.css";
 import {
   type Subject,
   type Task,
@@ -62,27 +63,20 @@ export function GoalCard({
     seconds = todaySeconds(progress),
     g = goalProgress(seconds, goal);
   return (
-    <Card variant="accent" className="goal-card">
-      <h2 className="font-semibold">{t.goal}</h2>
-      <p className="mt-6 text-3xl font-semibold">
-        <bdi>{seconds ? formatDuration(seconds, locale) : "0"}</bdi>
-        <span className="muted text-lg">
-          {" "}
-          / {formatDuration(goal * 60, locale)}
-        </span>
-      </p>
-      <progress
-        className="focus-progress mt-6"
-        aria-label={t.goal}
-        max={100}
-        value={Math.min(100, g.ratio * 100)}
-      />
-      <p className="muted mt-4">
+    <section className={styles.goal} aria-labelledby="focus-goal-title">
+      <div>
+        <h2 id="focus-goal-title">{t.goal}</h2>
+        <p>
+          <bdi>{seconds ? formatDuration(seconds, locale) : "0"}</bdi> / <bdi>{formatDuration(goal * 60, locale)}</bdi>
+        </p>
+      </div>
+      <progress className="focus-progress" aria-label={t.goal} max={100} value={Math.min(100, g.ratio * 100)} />
+      <p>
         {g.remaining
-          ? `${formatDuration(g.remaining, locale)} ${t.left}`
+          ? `${t.left}: ${formatDuration(g.remaining, locale)}`
           : studyMessages[locale].goal_reached}
       </p>
-    </Card>
+    </section>
   );
 }
 export function QuickFocus({ minutes }: { minutes: number }) {

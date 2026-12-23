@@ -30,7 +30,7 @@ export function AchievementRewardToast({ awards, onDismiss }: {
     <div>
       <p className="font-semibold">{t.newlyUnlocked}</p>
       <p className="mt-1 text-sm">{names}</p>
-      <p dir="ltr" className="mt-1 text-sm">+{xp} XP · +{coins} {t.coins}</p>
+      <p className="mt-1 text-sm"><bdi dir="ltr">+{xp} XP</bdi> · <bdi dir="ltr">+{coins}</bdi> {t.coins}</p>
       <Link href="/app/achievements" className="mt-1 inline-block text-sm underline underline-offset-4">{t.title}</Link>
     </div>
     <button type="button" className="min-h-11 shrink-0 px-2 font-semibold" onClick={onDismiss} aria-label={t.close}>×</button>

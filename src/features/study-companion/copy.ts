@@ -27,6 +27,9 @@ export const companionCopy: Record<Locale, {
   save: string; saved: string; confirm: string; cancel: string; loading: string;
   /** Accessible name of the companion avatar when it stands alone (decorative uses are aria-hidden). */
   avatarLabel: Record<"happy" | "focus" | "celebrate" | "sleepy" | "thinking", string>;
+  /** The line under the face in the open panel. */
+  mood: Record<"happy" | "focus" | "celebrate" | "sleepy" | "thinking", string>;
+  proposed: string;
 }> = {
   en: {
     setup: "Hey 👋 I'm here to help you organize your studying. First... what would you like to call me?",
@@ -56,6 +59,8 @@ export const companionCopy: Record<Locale, {
     disabled: "Study companion is off. You can turn it back on in Settings.", showWhenOpen: "Show study companion when I open Focusly",
     enabled: "Enable study companion", save: "Save", saved: "Saved", confirm: "Confirm", cancel: "Cancel", loading: "Thinking…",
     avatarLabel: { happy: "Study companion, happy", focus: "Study companion, focused", celebrate: "Study companion, celebrating", sleepy: "Study companion, sleepy", thinking: "Study companion, thinking" },
+    mood: { happy: "Here for your study day", focus: "Focusing with you", celebrate: "Well done!", sleepy: "Taking a rest", thinking: "Thinking…" },
+    proposed: "Proposed change",
   },
   ar: {
     setup: "أهلًا بك. أنا هنا لأساعدك في تنظيم دراستك. اختر لي اسمًا أولًا.",
@@ -85,5 +90,7 @@ export const companionCopy: Record<Locale, {
     disabled: "رفيق الدراسة متوقف. يمكنك تفعيله من الإعدادات.", showWhenOpen: "إظهار رفيق الدراسة عند فتح Focusly",
     enabled: "تفعيل رفيق الدراسة", save: "حفظ", saved: "تم الحفظ", confirm: "تأكيد", cancel: "إلغاء", loading: "يفكّر…",
     avatarLabel: { happy: "رفيق الدراسة، سعيد", focus: "رفيق الدراسة، يركّز", celebrate: "رفيق الدراسة، يحتفل", sleepy: "رفيق الدراسة، يستريح", thinking: "رفيق الدراسة، يفكّر" },
+    mood: { happy: "معك في يومك الدراسي", focus: "يركّز معك", celebrate: "أحسنت!", sleepy: "يأخذ قسطًا من الراحة", thinking: "يفكّر…" },
+    proposed: "التغيير المقترح",
   },
 };

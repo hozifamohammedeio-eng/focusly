@@ -202,6 +202,9 @@
 .focusly-dialog::backdrop,
 .lq-sheet::backdrop { background: var(--fx-overlay) !important; animation: lq-fade 0.4s; }
 @media (min-width: 680px) { [data-fx-shell] .focusly-dialog, .lq-sheet { inset-block-end: 28px; } }
+[data-fx-shell] .focusly-dialog > :first-child:has(> h2) { align-items: center; margin-block-end: 14px; padding: 0; border: 0; }
+[data-fx-shell] .focusly-dialog > :first-child > h2 { font-size: 26px; font-weight: 300 !important; line-height: 1.35; }
+[data-fx-shell] .focusly-dialog > :first-child:has(> h2) > button { flex: none; inline-size: 48px; padding: 0; font-size: 24px !important; }
 @keyframes lq-up { from { transform: translateY(60%) scale(0.92); opacity: 0; } }
 @keyframes lq-fade { from { opacity: 0; } }
 
