@@ -100,7 +100,7 @@ const session5pm = subjectName => [{ tool: "create_block", args: { title: "مذ�
 test("a session for a subject the student does not have: the card adds both, and confirm writes both rows", async () => {
   const proposal = await propose(session5pm("الكيمياء"));
   assert.deepEqual(proposal.pending.calls.map(call => call.tool), ["create_subject", "create_block"]);
-  assert.match(proposal.text, /لا توجد لديك مادة باسم «الكيمياء»/);
+  assert.match(proposal.text, /لا توجد لديك مادة باسم «\u2068الكيمياء\u2069»/);
   assert.equal(db.study_blocks.length, 0, "nothing is written before the confirmation");
   const done = await confirm(proposal);
   assert.equal(done.ok, true, done.text);

@@ -1219,9 +1219,7 @@ export function ScheduleManager({
                                         <h3
                                           className="font-semibold"
                                         >
-                                          {
-                                            item.title
-                                          }
+                                          <bdi>{item.title}</bdi>
                                         </h3>
 
 
@@ -1237,11 +1235,7 @@ export function ScheduleManager({
 
                                           {" · "}
 
-                                          {
-                                            subjectName(
-                                              item.subject_id,
-                                            )
-                                          }
+                                          <bdi>{subjectName(item.subject_id)}</bdi>
 
 
                                           {

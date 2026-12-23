@@ -8,6 +8,7 @@ import { localParts, type Subject, type Task, type Block } from "./logic";
 import type { PlanningCopy } from "@/features/i18n/phase3";
 import { useCopy } from "@/features/i18n/use-copy";
 import { subjectLabel } from "@/features/i18n/phase2";
+import { isolate } from "@/lib/format/bidi";
 import { useLocale } from "@/features/i18n/locale-provider";
 export type EditorState =
   | { entity: "subjects"; row?: Subject }
@@ -173,8 +174,7 @@ export function Editor({
                 <option value="">{t.noSubject}</option>
                 {selectable.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {subjectLabel(p2, s.name)}
-                    {s.archived_at ? ` (${t.archived})` : ""}
+                    {s.archived_at ? `${isolate(subjectLabel(p2, s.name))} (${t.archived})` : subjectLabel(p2, s.name)}
                   </option>
                 ))}
               </select>

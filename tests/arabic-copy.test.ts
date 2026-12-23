@@ -14,14 +14,12 @@ import type { AgentSnapshot } from "../src/features/study-companion/tools/snapsh
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 /**
- * Every Arabic text the app shows is Modern Standard Arabic. Only two kinds of file may hold dialect:
- * - the ones that must UNDERSTAND what a student types (input matching, and the examples in the model prompt);
- * - the legal text, which waits for the owner's approval before any wording changes.
+ * Every Arabic text the app shows is Modern Standard Arabic, the legal pages included. Only the files that must
+ * UNDERSTAND what a student types (input matching, and the examples in the model prompt) may hold dialect.
  */
 const ALLOWED = new Set([
   "src/features/study-companion/tools/fast-path.ts", "src/features/study-companion/tools/registry.ts",
   "src/features/study-companion/tools/resolve.ts", "src/features/study-companion/agent-provider.ts",
-  "src/features/legal/content.ts",
 ]);
 const WORDS = ["مش", "دلوقتي", "عايز", "عايزة", "اللي", "علشان", "عشان", "لسه", "النهارده", "النهاردة", "امبارح", "بكرة", "بكره", "كده",
   "إزاي", "ازاي", "مفيش", "زي", "ده", "دي", "دول", "إيه", "ايه", "تاني", "تانية", "تالت", "تلات", "كمان", "شوية", "بس", "جوه", "برّه", "عندك", "معاك",

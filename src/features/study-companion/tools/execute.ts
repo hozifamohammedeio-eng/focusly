@@ -17,6 +17,7 @@ import { resolveDay, resolveTime, type AgentCall } from "./registry";
 import { blockMatch, refFor, reminderMatch, subjectMatch, taskMatch, type AgentRef, type Match } from "./resolve";
 import { dayEvents, type AgentSnapshot, type Student } from "./snapshot";
 import type { AgentUndo } from "./memory";
+import { isolate } from "@/lib/format/bidi";
 import { companionTone } from "../tone";
 import { studyMessages } from "@/features/study-continuity/motivation";
 import { taskDayPeriod } from "@/features/planning/task-context";
@@ -34,17 +35,17 @@ const found = <T>(match: Match<T>, locale: Locale): match is { kind: "found"; va
 export function missing<T extends { id: string; title?: string; name?: string; day?: string; starts_at?: string; remindAt?: string }>(
   match: Match<T>, locale: Locale, kind: AgentRef["kind"], zone?: string): ToolResult {
   if (match.kind === "ambiguous") return { ok: false, ambiguous: true,
-    message: phrase(locale, `I found several matches: ${match.choices.map(row => `${row.title ?? row.name}${row.day ? ` (${row.day})` : ""}`).join("; ")}. Which one?`,
-      `وجدت أكثر من عنصر: ${match.choices.map(row => `${row.title ?? row.name}${row.day ? ` (${row.day})` : ""}`).join("؛ ")}. حدّد العنصر المقصود.`),
+    message: phrase(locale, `I found several matches: ${match.choices.map(row => `${isolate(row.title ?? row.name ?? "")}${row.day ? ` (${row.day})` : ""}`).join("; ")}. Which one?`,
+      `وجدت أكثر من عنصر: ${match.choices.map(row => `${isolate(row.title ?? row.name ?? "")}${row.day ? ` (${row.day})` : ""}`).join("؛ ")}. حدّد العنصر المقصود.`),
     choices: match.choices.slice(0, 4).map(row => ({ ref: refFor(kind, row),
-      label: [row.title ?? row.name, row.day ?? (zone && (row.starts_at ?? row.remindAt)
+      label: [isolate(row.title ?? row.name ?? ""), row.day ?? (zone && (row.starts_at ?? row.remindAt)
         ? `${localParts((row.starts_at ?? row.remindAt)!, zone).day} · ${localParts((row.starts_at ?? row.remindAt)!, zone).time}` : undefined)]
         .filter(Boolean).join(" · ") })) };
   return { ok: false, message: companionTone.notFound(locale) };
 }
 export function missingSubject(locale: Locale, name: string): string {
-  return phrase(locale, `You don't have a subject called "${name}". Add it in Subjects, or tell me which subject to use.`,
-    `لا توجد لديك مادة باسم «${name}». أضفها من صفحة المواد، أو حدّد المادة التي تريدها.`);
+  return phrase(locale, `You don't have a subject called "${isolate(name)}". Add it in Subjects, or tell me which subject to use.`,
+    `لا توجد لديك مادة باسم «${isolate(name)}». أضفها من صفحة المواد، أو حدّد المادة التي تريدها.`);
 }
 function form(values: Record<string, string | number | null | undefined>): FormData {
   const result = new FormData();
@@ -109,9 +110,9 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         const day = dayValue(a.day, snapshot, locale); if (isError(day)) return day;
         const days = call.tool === "read_week" ? Array.from({ length: 7 }, (_, i) => dateAdd(day, i)) : [day];
         const results = days.map(value => ({ day: value, ...dayEvents(snapshot, value) }));
-        const tasks = results.flatMap(row => row.tasks.map(task => `${task.title} (${row.day})`)).slice(0, 8);
-        const blocks = results.flatMap(row => row.blocks.map(block => `${block.block.title} (${row.day} ${localParts(block.starts, snapshot.zone).time})`)).slice(0, 8);
-        const lessons = results.flatMap(row => row.lessons.map(lesson => `${lesson.title} (${row.day} ${localParts(lesson.starts, snapshot.zone).time})`)).slice(0, 8);
+        const tasks = results.flatMap(row => row.tasks.map(task => `${isolate(task.title)} (${row.day})`)).slice(0, 8);
+        const blocks = results.flatMap(row => row.blocks.map(block => `${isolate(block.block.title)} (${row.day} ${localParts(block.starts, snapshot.zone).time})`)).slice(0, 8);
+        const lessons = results.flatMap(row => row.lessons.map(lesson => `${isolate(lesson.title)} (${row.day} ${localParts(lesson.starts, snapshot.zone).time})`)).slice(0, 8);
         const parts = call.tool === "list_schedule" ? lessons : [...lessons, ...blocks, ...tasks];
         return okay(parts.length ? `${parts.join("; ")}.` : `Nothing scheduled for ${day}.`,
           parts.length ? `${parts.join("؛ ")}.` : `لا يوجد شيء مسجّل ليوم ${day}.`);
@@ -121,15 +122,15 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         const rows = snapshot.tasks.filter(task => (!day || task.day === day) &&
           (!a.query || task.title.toLocaleLowerCase().includes(a.query.toLocaleLowerCase()))).slice(0, 8);
           const label = { today: "اليوم", overdue: "متأخرة", upcoming: "قادمة", completed: "مكتملة" };
-          return okay(rows.length ? rows.map(task => `${task.title} (${task.day}, ${taskDayPeriod(task.day, task.status, snapshot.today)})`).join("; ") : "No matching tasks.",
-            rows.length ? rows.map(task => `${task.title} (${task.day}، ${label[taskDayPeriod(task.day, task.status, snapshot.today)]})`).join("؛ ") : "لا توجد مهام مطابقة.");
+          return okay(rows.length ? rows.map(task => `${isolate(task.title)} (${task.day}, ${taskDayPeriod(task.day, task.status, snapshot.today)})`).join("; ") : "No matching tasks.",
+            rows.length ? rows.map(task => `${isolate(task.title)} (${task.day}، ${label[taskDayPeriod(task.day, task.status, snapshot.today)]})`).join("؛ ") : "لا توجد مهام مطابقة.");
       }
       case "list_subjects": {
         const names = snapshot.subjects.filter(subject => !subject.archived).map(subject => subject.name).slice(0, 20);
         return okay(names.length ? names.join(", ") : "You haven't added subjects yet.", names.length ? names.join("، ") : "لا توجد مواد مضافة بعد.");
       }
       case "list_reminders": {
-        const rows = snapshot.reminders.slice(0, 8).map(item => `${item.title} (${localParts(item.remindAt, snapshot.zone).day} ${localParts(item.remindAt, snapshot.zone).time})`);
+        const rows = snapshot.reminders.slice(0, 8).map(item => `${isolate(item.title)} (${localParts(item.remindAt, snapshot.zone).day} ${localParts(item.remindAt, snapshot.zone).time})`);
         return okay(rows.length ? rows.join("; ") : "No upcoming reminders.", rows.length ? rows.join("؛ ") : "لا توجد تذكيرات قادمة.");
       }
       case "read_settings": return okay(`Your daily goal is ${snapshot.goal} minutes. Language: ${snapshot.locale}; theme: ${snapshot.theme}; accent: ${snapshot.accent}. Auto greeting is ${snapshot.autoGreetingEnabled ? "on" : "off"}.`,
@@ -237,7 +238,7 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         const task = match.value;
         if (call.tool === "delete_task") {
           const result = await mutate(form({ entity: "tasks", action: "delete", id: task.id }));
-          return confirmMutation(result, locale) ?? okay(`Removed ${task.title}.`, `حذفت «${task.title}».`);
+          return confirmMutation(result, locale) ?? okay(`Removed ${isolate(task.title)}.`, `حذفت «${isolate(task.title)}».`);
         }
         if (call.tool === "complete_task") {
           if (a.status && !["todo", "completed"].includes(a.status))
@@ -248,8 +249,8 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
           const result = await mutate(form({ entity: "tasks", action: "complete", id: task.id, completed: String(completed) }));
           const failure = confirmMutation(result, locale);
           if (failure) return failure;
-          return { ...okay(completed ? `${task.title}: ${studyMessages.en.task_completed}` : `${task.title} is back on your list.`,
-              completed ? `«${task.title}»: ${studyMessages.ar.task_completed}` : `أعدت «${task.title}» إلى المهام.`, refFor("task", task)),
+          return { ...okay(completed ? `${isolate(task.title)}: ${studyMessages.en.task_completed}` : `${isolate(task.title)} is back on your list.`,
+              completed ? `«${isolate(task.title)}»: ${studyMessages.ar.task_completed}` : `أعدت «${isolate(task.title)}» إلى المهام.`, refFor("task", task)),
             ...(completed ? { taskCompleted: true } : {}) };
         }
         const day = dayValue(a.day ?? task.day, snapshot, locale); if (isError(day)) return day;
@@ -261,7 +262,7 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         const result = await mutate(form({ entity: "tasks", action: "save", id: task.id, title: a.title ?? task.title,
           date: day, time: time ?? "", priority: a.priority ?? task.priority, notes: a.notes ?? task.notes ?? "",
           subject_id: subject?.kind === "found" ? subject.value.id : task.subjectId }));
-        return confirmMutation(result, locale) ?? okay(`Done — I updated ${a.title ?? task.title}.`, `حدّثت «${a.title ?? task.title}» 👌`, refFor("task", task));
+        return confirmMutation(result, locale) ?? okay(`Done — I updated ${isolate(a.title ?? task.title)}.`, `حدّثت «${isolate(a.title ?? task.title)}»`, refFor("task", task));
       }
       case "create_subject": case "update_subject": case "delete_subject": {
         const match = call.tool === "create_subject" ? null : subjectMatch(snapshot, a.query, memory);
@@ -269,12 +270,12 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         const subject = match?.kind === "found" ? match.value : null;
         if (call.tool === "delete_subject") {
           const result = await mutate(form({ entity: "subjects", action: "delete", id: subject?.id }));
-          return confirmMutation(result, locale) ?? okay(`${subject?.name} is off your active subjects.`, `أزلت «${subject?.name}» من المواد النشطة.`);
+          return confirmMutation(result, locale) ?? okay(`${isolate(subject?.name ?? "")} is off your active subjects.`, `أزلت «${isolate(subject?.name ?? "")}» من المواد النشطة.`);
         }
         const title = a.title ?? subject?.name ?? "", color = a.color ?? subject?.color ?? "#ee9627";
         if (!validSubject(title, color)) return error(locale, "I need a valid subject name and color.", "أحتاج إلى اسم ولون مناسبين للمادة.");
         const result = await mutate(form({ entity: "subjects", action: "save", id: subject?.id, name: title, color }));
-        return confirmMutation(result, locale) ?? okay(`Done — ${title} is in your subjects.`, `أُضيفت «${title}» إلى موادك.`, subject ? refFor("subject", subject) : undefined);
+        return confirmMutation(result, locale) ?? okay(`Done — ${isolate(title)} is in your subjects.`, `أُضيفت «${isolate(title)}» إلى موادك.`, subject ? refFor("subject", subject) : undefined);
       }
       case "create_block": case "move_block": case "delete_block": {
         const match = call.tool === "create_block" ? null : blockMatch(snapshot, a.query, call.tool === "move_block" ? a.fromDay : a.fromDay ?? a.day, a.fromTime, memory);
@@ -282,7 +283,7 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         const block = match?.kind === "found" ? match.value : null;
         if (call.tool === "delete_block") {
           const result = await mutate(form({ entity: "study_blocks", action: "delete", id: block?.id }));
-          return confirmMutation(result, locale) ?? okay(`Removed ${block?.title} from Planner.`, `أزلت «${block?.title}» من المخطط.`);
+          return confirmMutation(result, locale) ?? okay(`Removed ${isolate(block?.title ?? "")} from Planner.`, `أزلت «${isolate(block?.title ?? "")}» من المخطط.`);
         }
         if (!block && !a.day) return error(locale, "Which day should I add that session?", "حدّد اليوم الذي تريد إضافة الجلسة فيه.");
         const day = dayValue(a.day ?? (block ? dayInZone(block.starts_at, snapshot.zone) : undefined), snapshot, locale);
@@ -312,7 +313,7 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
           if (existing.error) return error(locale, "I couldn't check that session.", "تعذّر التحقق من هذه الجلسة.");
           if (existing.data) return existing.data.title === title && existing.data.subject_id === subject.value.id &&
             existing.data.starts_at === start && existing.data.ends_at === end
-            ? okay(`That ${title} session is already in Planner.`, `جلسة «${title}» موجودة بالفعل في المخطط.`, { kind: "block", id, title })
+            ? okay(`That ${isolate(title)} session is already in Planner.`, `جلسة «${isolate(title)}» موجودة بالفعل في المخطط.`, { kind: "block", id, title })
             : error(locale, "That request changed; I didn't add a duplicate.", "تغيّر الطلب، فلم أُضف نسخة أخرى.");
           const all = await allOwnedBlocks(student, owner);
           if (!all) return error(locale, "I couldn't check Planner conflicts.", "تعذّر التحقق من تعارضات المخطط.");
@@ -345,7 +346,7 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
           const result = await student.client.from("study_reminders").update({ status: "cancelled" })
             .eq("user_id", owner).eq("id", reminder!.id).eq("status", "scheduled").select("id").single();
           if (result.error) return error(locale, "I couldn't cancel that reminder.", "تعذّر إلغاء هذا التذكير.");
-          return okay(`Okay, I cancelled ${reminder!.title}.`, `ألغيت تذكير «${reminder!.title}».`);
+          return okay(`Okay, I cancelled ${isolate(reminder!.title)}.`, `ألغيت تذكير «${isolate(reminder!.title)}».`);
         }
         if (!reminder && !a.day) return error(locale, "Which day should I remind you?", "حدّد يوم التذكير.");
         const day = dayValue(a.day ?? (reminder ? dayInZone(reminder.remindAt, snapshot.zone) : undefined), snapshot, locale);
@@ -359,7 +360,7 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
           const result = await student.client.from("study_reminders").update({ title: proposal.title, remind_at: proposal.remindAt })
             .eq("user_id", owner).eq("id", reminder.id).eq("status", "scheduled").select("id").single();
           if (result.error) return error(locale, "I couldn't update that reminder.", "تعذّر تعديل هذا التذكير.");
-          return okay(`Done — I'll remind you about ${title} at ${time} on ${day}.`, `حسنًا، سأذكّرك بـ«${title}» الساعة ${time} يوم ${day}.`, refFor("reminder", reminder));
+          return okay(`Done — I'll remind you about ${isolate(title)} at ${time} on ${day}.`, `حسنًا، سأذكّرك بـ«${isolate(title)}» الساعة ${time} يوم ${day}.`, refFor("reminder", reminder));
         }
         const result = await createStudyReminder(proposal);
         if (!result.ok) return error(locale, "I couldn't save that reminder.", "تعذّر حفظ هذا التذكير.");
@@ -381,12 +382,12 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         if (key === "name" && !validText(value, 80)) return error(locale, "I need a valid profile name.", "أحتاج إلى اسم مناسب للملف الشخصي.");
         const result = await mutate(form({ entity: "settings", action: "save", [key]: value,
           ...(key === "name" ? { locale: snapshot.locale } : {}) }));
-        return confirmMutation(result, locale) ?? okay(`Done — I changed your ${key}.`, `غيّرت ${key === "name" ? "اسمك" : "الإعداد"} 👌`);
+        return confirmMutation(result, locale) ?? okay(`Done — I changed your ${key}.`, `غيّرت ${key === "name" ? "اسمك" : "الإعداد"}`);
       }
       case "set_companion_name": {
         if (!validCompanionName(a.value)) return error(locale, "What name would you like to use?", "اكتب الاسم الذي تفضّله لي.");
         const result = await saveCompanionName(a.value!);
-        return result.ok ? okay(`You can call me ${result.value.name} now ✨`, `اسمي من الآن ${result.value.name} ✨`)
+        return result.ok ? okay(`You can call me ${isolate(result.value.name)} now ✨`, `اسمي من الآن ${isolate(result.value.name)}.`)
           : error(locale, "I couldn't save that name.", "تعذّر حفظ هذا الاسم.");
       }
       case "set_companion_enabled": case "set_auto_greeting": {

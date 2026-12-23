@@ -24,7 +24,7 @@ const registry = await import("../src/features/study-companion/tools/registry");
 const { BUILDINGS, TOTAL_FLOORS } = model, { city3dCopy } = copy;
 const text = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 /** The chat bubble folds anything longer. Read from the panel, so the two cannot drift apart. */
-const LIMIT = Number(text("../src/features/study-companion/panel.tsx").match(/message\.text\.length > (\d+)/)![1]);
+const LIMIT = Number(text("../src/features/study-companion/panel.tsx").match(/\btext\.length > (\d+)/)![1]);
 type Raw = Record<string, unknown>;
 type Fn = (...args: unknown[]) => Promise<Raw>;
 
@@ -184,5 +184,5 @@ test("assistant: no tool, name or import can buy an upgrade or change the city",
 
 test("privacy page: the saved 2D/3D choice is named in both languages", () => {
   const legal = text("../src/features/legal/content.ts");
-  assert.match(legal, /واختيارك لعرض المدينة \(2D أو 3D\) بيتحفظ في المتصفح على جهازك\./); assert.match(legal, /Your choice of the 2D or 3D city view is saved in the browser on your device\./);
+  assert.match(legal, /ويُحفظ اختيارك لعرض المدينة \(2D أو 3D\) في المتصفح على جهازك\./); assert.match(legal, /Your choice of the 2D or 3D city view is saved in the browser on your device\./);
 });

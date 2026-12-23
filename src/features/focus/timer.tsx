@@ -854,9 +854,6 @@ export function FocusTimer({
                       </CompletionMoment>}
                       {city && completion?.id !== session.id && <FocusOutcome locale={locale} read={city} sessionId={session.id} pending={pending} onRetry={() => void sync("recover")} />}
                       <LivingCityPreview initial={construction} session={session} elapsed={elapsed} />
-                      <ReflectionEditor key={`reflection-${session.id}`} sessionId={session.id} open />
-
-                      <GoalCard progress={progress} goal={goal} />
                     </>
                   ) : null}
 
@@ -868,6 +865,11 @@ export function FocusTimer({
                     <Button variant={session.completed ? "secondary" : "primary"} onClick={reset}>{t.another}</Button>
                     <ButtonLink href="/app" variant="ghost">{t.dashboard}</ButtonLink>
                   </div>
+
+                  {session.completed ? <>
+                    <ReflectionEditor key={`reflection-${session.id}`} sessionId={session.id} open />
+                    <GoalCard progress={progress} goal={goal} />
+                  </> : null}
                 </div>
               </section>
             );
@@ -1106,8 +1108,8 @@ export function FocusDial({ value, progress, subject, task, status, ariaLabel, t
           <span>{digits}</span>
         </div>
       </LiquidStage>
-      {title ? <p className={styles.liveTitle}>{title}</p> : <p className={styles.status}>{status}</p>}
-      {(subject || task) ? <p className={styles.context}><bdi>{[task, subject].filter(Boolean).join(" · ")}</bdi></p> : null}
+      {title ? <p className={styles.liveTitle}><bdi>{title}</bdi></p> : <p className={styles.status}>{status}</p>}
+      {(subject || task) ? <p className={styles.context}>{[task, subject].filter(Boolean).map((part, index) => <span key={index}>{index > 0 && " · "}<bdi>{part}</bdi></span>)}</p> : null}
     </div>
   );
 }

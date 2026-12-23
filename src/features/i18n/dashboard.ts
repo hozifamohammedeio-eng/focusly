@@ -1,3 +1,4 @@
+import { isolate } from "@/lib/format/bidi";
 import type { Locale } from "./messages";
 
 type Copy = {
@@ -16,7 +17,7 @@ type Copy = {
   studyDays: string; streak: string; days: string; minutes: string; noData: string;
   viewAll: string; openTasks: string; openChallenges: string;
   openAchievements: string; openCity: string; openStatistics: string;
-  hello: (greeting: string, name: string) => string; ofGoal: (goal: string) => string; startTask: (title: string) => string;
+  hello: (greeting: string, name: string) => string; ofGoal: (goal: string) => string; startTask: string;
   anotherTask: string; otherTasks: string; overdue: string; upcoming: string; priority: string; priorities: Record<"high" | "medium" | "low", string>;
   details: string;
 };
@@ -45,7 +46,7 @@ export const dashboardCopy: Record<Locale, Copy> = {
     noData: "Unavailable", viewAll: "View all", openTasks: "Open Tasks",
     openChallenges: "Open Challenges", openAchievements: "Open Achievements", openCity: "Open City",
     openStatistics: "Open Statistics",
-    hello: (greeting, name) => `${greeting}, ${name}`, ofGoal: (goal) => `minutes of ${goal} today`, startTask: (title) => `Start ${title}`,
+    hello: (greeting, name) => `${greeting}, ${isolate(name)}`, ofGoal: (goal) => `minutes of ${goal} today`, startTask: "Start",
     anotherTask: "Choose another task", otherTasks: "Other tasks", overdue: "Overdue", upcoming: "Upcoming", priority: "Priority",
     priorities: { high: "high", medium: "medium", low: "low" }, details: "Details",
   },
@@ -72,7 +73,7 @@ export const dashboardCopy: Record<Locale, Copy> = {
     noData: "غير متاح", viewAll: "عرض الكل", openTasks: "فتح المهام",
     openChallenges: "فتح التحديات", openAchievements: "فتح الإنجازات", openCity: "فتح المدينة",
     openStatistics: "فتح الإحصاءات",
-    hello: (greeting, name) => `${greeting} يا ${name}`, ofGoal: (goal) => `دقيقة من ${goal} اليوم`, startTask: (title) => `ابدأ ${title}`,
+    hello: (greeting, name) => `${greeting} يا ${isolate(name)}`, ofGoal: (goal) => `دقيقة من ${goal} اليوم`, startTask: "ابدأ",
     anotherTask: "اختيار مهمة أخرى", otherTasks: "مهام أخرى", overdue: "متأخرة", upcoming: "قادمة", priority: "الأولوية",
     priorities: { high: "عالية", medium: "متوسطة", low: "منخفضة" }, details: "التفاصيل",
   },

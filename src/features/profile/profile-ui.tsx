@@ -336,7 +336,7 @@ export function SettingsPanel({
       </header>
       <Card>
         <h2 className="mb-5 text-lg font-semibold">{t.account}</h2>
-        <p className="font-semibold">{profile.display_name}</p>
+        <p className="font-semibold"><bdi>{profile.display_name}</bdi></p>
         <p className="muted mt-4 text-sm">{t.email}</p>
         <p className="mt-2 break-words">{email}</p>
         <p className="muted mt-2 text-xs">{t.emailReadOnly}</p>
@@ -381,7 +381,7 @@ export function ProfileView({
       <header className="page-heading">
         <div>
           <h1 className="mt-3 text-3xl font-semibold">{t.profileTitle}</h1>
-          <p className="mt-3 text-lg font-semibold">{profile.display_name}</p>
+          <p className="mt-3 text-lg font-semibold"><bdi>{profile.display_name}</bdi></p>
           <p className="muted mt-1 break-words">{email}</p>
         </div>
         <ButtonLink href="/app/settings" variant="ghost">

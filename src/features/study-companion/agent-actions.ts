@@ -17,6 +17,7 @@ import { destructiveTools, directToolCommand, explicitCommand, parseAgentDecisio
 import { dayEvents, loadAgentSnapshot, type AgentSnapshot, type Student } from "./tools/snapshot";
 import { fastDecision } from "./tools/fast-path";
 import { parseAgentContext, remember, validUndo, type AgentContext, type AgentMemory, type AgentUndo } from "./tools/memory";
+import { isolate } from "@/lib/format/bidi";
 import { companionTone, safeConversationReply } from "./tone";
 import { experiencePreferences } from "@/features/study-continuity/preference-actions";
 import { freezePlanDates, needsPlanReview } from "./tools/plan-review";
@@ -170,8 +171,8 @@ export async function agentMessage(message: string, locale: Locale, recent: Rece
       const proposed = plannedSlot(snapshot, target);
       if (!proposed) return fail(locale, "I couldn't find a suitable free slot for a subject task. Let's check Planner together.",
         "لم أجد وقتًا مناسبًا لمهمة مرتبطة بمادة. لنراجع المخطط معًا.");
-      return propose([proposed], say(locale, `How about ${proposed.args.title} at ${proposed.args.time} on ${target}? Apply it?`,
-        `أقترح إضافة ${proposed.args.title} الساعة ${proposed.args.time} يوم ${target}. أكّد الاقتراح لتطبيقه.`),
+      return propose([proposed], say(locale, `How about ${isolate(proposed.args.title ?? "")} at ${proposed.args.time} on ${target}? Apply it?`,
+        `أقترح إضافة ${isolate(proposed.args.title ?? "")} الساعة ${proposed.args.time} يوم ${target}. أكّد الاقتراح لتطبيقه.`),
         locale, memory, requestId, snapshot, session);
     }
     const confirm = calls.some(call => writeTools.has(call.tool)) &&

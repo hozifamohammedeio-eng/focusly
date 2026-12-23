@@ -32,7 +32,10 @@
 .today { display: flex; flex-direction: column; gap: 8px; color: var(--fx-muted); }
 .page .today strong { color: var(--fx-ink); font-size: var(--fx-text-num); font-weight: 200; line-height: 1; letter-spacing: -0.03em; }
 .start { max-inline-size: 100%; }
-.start > span { overflow: hidden; text-overflow: ellipsis; line-height: 1.6; }
+.start { gap: .35em; }
+.start > span { flex: none; line-height: 1.6; }
+/* A long title is cut at its own end, whichever language it is in. */
+.start > bdi { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.6; }
 
 /* ---- cards ---- */
 .cards, .rest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
@@ -57,7 +60,7 @@
 .taskList li { display: flex; align-items: center; gap: 14px; min-inline-size: 0; min-block-size: 72px; padding-block: 10px; border-block-end: 1px solid var(--fx-edge); }
 .taskList li:last-child { border-block-end: 0; }
 .taskList li > div { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
-.taskList li > div > span { display: block; }
+.taskList li > div > bdi { display: block; text-align: match-parent; }
 .taskList small { display: block; color: var(--fx-muted); }
 .taskList a { flex: 1; min-inline-size: 0; padding-block: 10px; overflow-wrap: anywhere; color: var(--fx-ink); text-decoration: none; }
 .taskList a:hover { color: var(--fx-accent-text); }

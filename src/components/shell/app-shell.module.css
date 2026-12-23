@@ -134,3 +134,5 @@
 :global(html:has([data-focus-live])) .topbar { transform: translateY(-60px); }
 :global(html:has([data-focus-live])) .floor { display: none; }
 :global(html:has([data-focus-live])) .content { padding-block: 0; }
+
+.accountText { display: block; overflow: hidden; text-overflow: ellipsis; text-align: match-parent; }

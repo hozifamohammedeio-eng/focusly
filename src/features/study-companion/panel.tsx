@@ -13,6 +13,9 @@ import { agentMessage, chooseAgentCandidate, confirmAgentCalls, type AgentOutcom
 import { applyDayPlan, proposeDayPlan, saveCompanionName,
   suggestStudyNow, upcomingStudyReminders } from "./actions";
 import { Icon } from "@/components/shell/icons";
+import { textDirection, withoutIsolates } from "@/lib/format/bidi";
+import { dayInZone } from "@/features/planning/logic";
+import { friendlyDay, friendlyText, friendlyTime } from "./friendly";
 import { setMood } from "@/features/liquid/state";
 import { changeLabels, companionCopy } from "./copy";
 import { validCompanionName, type DayPlan } from "./model";
@@ -25,6 +28,8 @@ import { companionTone } from "./tone";
 import styles from "./companion.module.css";
 
 type Message = { role: "student" | "companion"; text: string; taskId?: string | null; card?: AgentCard };
+/** Our own words decide the side a message starts from, not the title at its beginning. */
+const withoutTitles = (text: string) => text.replace(/\u2068[^\u2069]*\u2069/gu, "");
 const keep = (items: Message[]) => items.slice(-12);
 const pageFromPath = (path: string): AgentPage => {
   const part = path.split("/")[2];
@@ -135,7 +140,7 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
     const text = draft.trim();
     if (!text || pending || inFlight.current) return;
     inFlight.current = true;
-    const recent = messages.slice(-4).map(item => ({ role: item.role, text: item.text.slice(0, 500) }));
+    const recent = messages.slice(-4).map(item => ({ role: item.role, text: withoutIsolates(item.text).slice(0, 500) }));
     setMessages(previous => keep([...previous, { role: "student", text }]));
     setDraft(""); setPlan(null); setAgentPending(undefined); setAgentChoice(undefined); setPlanMode(false);
     start(async () => {
@@ -204,6 +209,10 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
 
   const title = displayName ?? (locale === "ar" ? "رفيق الدراسة" : "Study companion");
   const dates = locale === "ar" ? "ar-EG-u-nu-latn" : "en-US";
+  const today = dayInZone(new Date().toISOString(), zone);
+  const shown = (text: string) => friendlyText(text, locale, today);
+  const day = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? friendlyDay(value, locale, today) : value;
+  const time = (value: string) => /^\d{2}:\d{2}$/.test(value) ? friendlyTime(value, locale) : value;
   const clock = (iso: string, timeZone: string) => new Intl.DateTimeFormat(dates, { hour: "numeric", minute: "2-digit", timeZone }).format(new Date(iso));
 
   return <>
@@ -216,17 +225,17 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
       <span role="status">{t.mood[state]}</span>
     </header>
     <div className={styles.messages} role="log" aria-live="polite" aria-relevant="additions" tabIndex={0} aria-label={title}>
-      {messages.map((message, index) => <div key={index} className={`${styles.message} ${message.role === "student" ? styles.student : ""}`} dir="auto">
-        {message.text.length > 240 ? <><p>{message.text.slice(0, 180)}…</p><details><summary>{locale === "ar" ? "التفاصيل" : "Details"}</summary><p className="whitespace-pre-wrap">{message.text}</p></details></> : <p className="whitespace-pre-wrap">{message.text}</p>}
+      {messages.map((message, index) => { const text = message.role === "student" ? message.text : shown(message.text); return <div key={index} className={`${styles.message} ${message.role === "student" ? styles.student : ""}`} dir={message.role === "student" ? "auto" : textDirection(withoutTitles(text)) ?? "auto"}>
+        {text.length > 240 ? <><p>{text.slice(0, 180)}…</p><details><summary>{locale === "ar" ? "التفاصيل" : "Details"}</summary><p className="whitespace-pre-wrap">{text}</p></details></> : <p className="whitespace-pre-wrap">{text}</p>}
         {message.card && <div className={styles.actionCard} aria-label={message.card.title}>
           <Icon name={message.card.kind === "task" ? "tasks" : message.card.kind === "reminder" ? "schedule" : "subjects"} size={22} />
-          <span><strong dir="auto">{message.card.title}</strong><small dir="auto">{message.card.detail}</small></span>
+          <span><strong dir="auto">{message.card.title}</strong><small>{shown(message.card.detail)}</small></span>
         </div>}
         {message.taskId && <div className={styles.links}>
           <Link className="lq-b lq-s" href={`/app/focus?task=${message.taskId}`} onClick={onClose}>{t.startFocus}</Link>
           <Link className="lq-b lq-s" href="/app/tasks" onClick={onClose}>{t.openTask}</Link>
         </div>}
-      </div>)}
+      </div>; })}
       {pending && <p className={styles.working}><span className={styles.workingDot} />{companionTone.working(locale)}</p>}
       {displayName && planMode && <div className={styles.card}>
         <label className={styles.minutes}>{t.available}<input type="number" min={25} max={240} step={5} value={available}
@@ -237,7 +246,7 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
         <h2>{t.proposed}</h2>
         {plan.blocks.map(block => <div className={styles.planRow} key={block.startsAt}>
           <time dateTime={block.startsAt}>{clock(block.startsAt, plan.zone)}</time>
-          <span dir="auto">{block.title}</span>
+          <span><bdi>{block.title}</bdi></span>
           <small><bdi>{Math.round((Date.parse(block.endsAt) - Date.parse(block.startsAt)) / 60_000)}</bdi> {locale === "ar" ? "د" : "min"}</small>
         </div>)}
         <div className={styles.cardActions}><Button type="button" onClick={apply} disabled={pending}>{t.applyPlan}</Button>
@@ -248,9 +257,9 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
           (locale === "ar" ? "مراجعة التغيير" : "Review this change")}</h2>
         <ul>{agentPending.calls.map((call, index) => <li key={index}>
           {changeLabels[call.tool] && <span className={styles.changeKind}>{changeLabels[call.tool]![locale === "ar" ? 1 : 0]}: </span>}
-          <span dir="auto">{call.args.title ?? (call.args.query === "it" ? memory?.title : call.args.query) ?? t.proposed}</span>
+          <bdi>{call.args.title ?? (call.args.query === "it" ? memory?.title : call.args.query) ?? t.proposed}</bdi>
           {call.args.subject && call.args.subject !== "it" && <> · <bdi>{call.args.subject}</bdi></>}
-          {call.args.day && <> · <bdi>{call.args.day}</bdi></>}{call.args.time && <> · <bdi>{call.args.time}</bdi></>}
+          {call.args.day && <> · <bdi>{day(call.args.day)}</bdi></>}{call.args.time && <> · <bdi>{time(call.args.time)}</bdi></>}
           {call.args.duration && <> · <bdi>{call.args.duration}</bdi> {locale === "ar" ? "دقيقة" : "minutes"}</>}
         </li>)}</ul>
         <div className={styles.cardActions}><Button type="button" onClick={confirmAgent} disabled={pending}>{t.confirm}</Button>
@@ -259,7 +268,7 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
       {agentChoice && <div className={styles.card} role="group" aria-label={companionTone.clarify(locale)}>
         <h2>{companionTone.clarify(locale)}</h2>
         <div className={styles.cardActions}>{agentChoice.options.map(option => <button key={option.ref.id} type="button" className="lq-b lq-s" disabled={pending}
-          onClick={() => chooseAgent(option.ref)} dir="auto">{option.label}</button>)}</div>
+          onClick={() => chooseAgent(option.ref)}>{shown(option.label)}</button>)}</div>
       </div>}
       {offerNotification && <div className={styles.card}>
         <p>{t.notificationsAsk}</p><div className={styles.cardActions}>
@@ -277,7 +286,7 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
     </form> : <>
       {upcoming.length > 0 && <details className={styles.upcoming}>
         <summary>{locale === "ar" ? "التذكيرات القادمة" : "Upcoming reminders"}</summary>
-        <ul>{upcoming.map(item => <li key={item.id} dir="auto">{item.title} · {new Intl.DateTimeFormat(dates, { dateStyle: "short", timeStyle: "short", timeZone: zone }).format(new Date(item.remindAt))}</li>)}</ul>
+        <ul>{upcoming.map(item => <li key={item.id}><bdi>{item.title}</bdi> · {new Intl.DateTimeFormat(dates, { dateStyle: "short", timeStyle: "short", timeZone: zone }).format(new Date(item.remindAt))}</li>)}</ul>
       </details>}
       {!agentPending && !agentChoice && !plan && <div className={styles.quick}>
         <button type="button" className="lq-b lq-s" onClick={quickStudy} disabled={pending}>{t.studyNow}</button>

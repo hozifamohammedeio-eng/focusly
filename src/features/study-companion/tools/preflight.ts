@@ -1,3 +1,4 @@
+import { isolate } from "@/lib/format/bidi";
 import "server-only";
 import { dayInZone, localParts, validSubject } from "@/features/planning/logic";
 import { reminderFromLocal, type Locale } from "../model";
@@ -74,8 +75,8 @@ function check(call: AgentCall, snapshot: AgentSnapshot, locale: Locale, memory:
     if (total !== 1 || !validSubject(name, "#ee9627")) return { fail: missingSubject(locale, name) };
     return { calls: [{ tool: "create_subject", args: { title: name } },
       { tool: call.tool, args: { ...a, subject: name, title: a.title ?? name } }],
-      message: say(locale, `You don't have a subject called "${name}". Add it and the ${call.tool === "create_block" ? "session" : "task"}?`,
-        `لا توجد لديك مادة باسم «${name}». ${companionTone.confirm(locale, 2)}`) };
+      message: say(locale, `You don't have a subject called "${isolate(name)}". Add it and the ${call.tool === "create_block" ? "session" : "task"}?`,
+        `لا توجد لديك مادة باسم «${isolate(name)}». ${companionTone.confirm(locale, 2)}`) };
   };
 
   switch (call.tool) {
@@ -131,7 +132,7 @@ function check(call: AgentCall, snapshot: AgentSnapshot, locale: Locale, memory:
       if (named?.kind === "found") return { calls: [{ tool: call.tool, args: { ...a, subject: named.value.name } }] };
       return rows.length ? { fail: say(locale, "Which subject is this study session for?", "حدّد مادة جلسة الدراسة."),
         call: { tool: call.tool, args: { ...a, subject: "it" } },
-        choices: rows.slice(0, 8).map(row => ({ ref: refFor("subject", row), label: row.name })) }
+        choices: rows.slice(0, 8).map(row => ({ ref: refFor("subject", row), label: isolate(row.name) })) }
         : fail("Add a subject first, then I can schedule it.", "أضف مادة أولًا، ثم يمكنني وضعها في المخطط.");
     }
     default: return { calls: [call] };

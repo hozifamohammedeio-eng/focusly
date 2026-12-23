@@ -1,3 +1,4 @@
+import { isolate } from "@/lib/format/bidi";
 import type { Locale } from "./model";
 
 /** One place for conversational system copy; never pass provider or database errors through. */
@@ -22,12 +23,12 @@ export const companionTone = {
     ? count > 1 ? "هناك تغييران مقترحان. أكّدهما للتطبيق." : "يمكنني إجراء هذا التغيير. أكّده للمتابعة."
     : count > 1 ? `I found ${count} changes. Apply them?` : "I can make that change. Go ahead?",
   taskCreated: (locale: Locale, title: string, day: string, time?: string | null) => locale === "ar"
-    ? `أضفت «${title}» ليوم ${day}${time ? ` الساعة ${time} (موعد تسليم للمهمة، وليس جلسة في المخطط)` : ""}`
-    : `Done — ${title} is on your list for ${day}${time ? ` at ${time} (a due time on the task, not a Planner session)` : ""}`,
+    ? `أضفت «${isolate(title)}» ليوم ${day}${time ? ` الساعة ${time} (موعد تسليم للمهمة، وليس جلسة في المخطط)` : ""}`
+    : `Done — ${isolate(title)} is on your list for ${day}${time ? ` at ${time} (a due time on the task, not a Planner session)` : ""}`,
   blockPlaced: (locale: Locale, title: string, day: string, time: string) => locale === "ar"
-    ? `أصبح موعد «${title}» الساعة ${time} يوم ${day}.` : `Done — ${title} is at ${time} on ${day}.`,
+    ? `أصبح موعد «${isolate(title)}» الساعة ${time} يوم ${day}.` : `Done — ${isolate(title)} is at ${time} on ${day}.`,
   reminderSet: (locale: Locale, title: string, day: string, time: string) => locale === "ar"
-    ? `حسنًا، سأذكّرك بـ«${title}» الساعة ${time} يوم ${day}.` : `Got it — I'll remind you about ${title} at ${time} on ${day}.`,
+    ? `حسنًا، سأذكّرك بـ«${isolate(title)}» الساعة ${time} يوم ${day}.` : `Got it — I'll remind you about ${isolate(title)} at ${time} on ${day}.`,
   goalSet: (locale: Locale, minutes: number) => locale === "ar"
     ? `أصبح هدفك اليومي ${minutes} دقيقة` : `Your daily goal is now ${minutes} minutes`,
   notFound: (locale: Locale) => locale === "ar"

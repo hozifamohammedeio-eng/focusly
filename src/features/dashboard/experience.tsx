@@ -62,13 +62,13 @@ export function DashboardExperience({ data }: { data: DashboardData }) {
         "aria-valuenow": Math.min(focus.todaySeconds, data.goal * 60), "aria-valuetext": `${number(percent)}% · ${remaining}`,
       } : {})} />
       <div className={styles.now}>
-        <h1 className={styles.greeting}><span dir="auto">{data.name ? t.hello(greeting, data.name) : greeting}</span><span className="sr-only"> · {formatDay(data.today, locale, { dateStyle: "full" })}</span></h1>
+        <h1 className={styles.greeting}><span>{data.name ? t.hello(greeting, data.name) : greeting}</span><span className="sr-only"> · {formatDay(data.today, locale, { dateStyle: "full" })}</span></h1>
         <p id="dashboard-focus" className={styles.today}>
           <strong>{focus ? number(Math.floor(focus.todaySeconds / 60)) : "—"}</strong>
           <span>{focus ? t.ofGoal(number(data.goal)) : t.noData}</span>
         </p>
         {goal?.remaining === 0 && <p className={styles.softNote}>{remaining}</p>}
-        <Link className={`lq-b lq-p ${styles.start}`} href={suggest ? `/app/focus?task=${suggest.id}` : "/app/focus"}><span dir="auto">{suggest ? t.startTask(suggest.title) : focusLabel}</span></Link>
+        <Link className={`lq-b lq-p ${styles.start}`} href={suggest ? `/app/focus?task=${suggest.id}` : "/app/focus"}>{suggest ? <><span>{t.startTask}</span><bdi>{suggest.title}</bdi></> : <span>{focusLabel}</span>}</Link>
         {suggest && candidates.length > 1 && <button type="button" className="lq-b lq-s" onClick={() => setChoice(value => value + 1)}>{t.anotherTask}</button>}
         {suggest ? <p className={styles.softNote}>{periods[taskPeriod(suggest, data.today, data.zone)]} · {t.priority}: {t.priorities[suggest.priority]}
           {suggest.due_at && <> · {t.due} <bdi>{formatTime(suggest.due_at, locale, data.zone)}</bdi></>}
@@ -86,7 +86,7 @@ export function DashboardExperience({ data }: { data: DashboardData }) {
             const subject = data.subjects?.find(row => row.id === task.subject_id), done = task.status === "completed";
             return <li key={task.id}>
               <span className={styles.vessel} data-full={done || undefined} aria-hidden="true" />
-              <div><span className={done ? styles.done : undefined} dir="auto">{task.title}</span>
+              <div><bdi className={done ? styles.done : undefined}>{task.title}</bdi>
                 {(subject || task.due_at) && <small>{subject && <bdi>{subjectLabel(subjectText, subject.name)}</bdi>}{subject && task.due_at && " · "}{task.due_at && <>{t.due} {formatTime(task.due_at, locale, data.zone)}</>}</small>}</div>
               {done && <span className="sr-only">{t.complete}</span>}
             </li>;
@@ -125,7 +125,7 @@ export function DashboardExperience({ data }: { data: DashboardData }) {
       {waiting.length > 0 && <section className={styles.card} aria-labelledby="dashboard-next">
         <h2 id="dashboard-next">{t.otherTasks}</h2>
         {waiting.map(({ period, rows }) => <details key={period} className={styles.details}><summary>{periods[period]} · {number(rows.length)}</summary>
-          <ul className={styles.taskList}>{rows.map(task => <li key={task.id}><Link dir="auto" href={`/app/focus?task=${task.id}`}>{task.title}</Link>
+          <ul className={styles.taskList}>{rows.map(task => <li key={task.id}><Link href={`/app/focus?task=${task.id}`}><bdi>{task.title}</bdi></Link>
             <small><bdi>{formatDay(task.task_date, locale)}</bdi></small></li>)}</ul></details>)}
       </section>}
 

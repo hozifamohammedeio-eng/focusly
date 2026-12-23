@@ -98,7 +98,7 @@ export default function PlannerDialog({ subjects, weekStart, zone, onClose }: {
       <p className={styles.aiNotice}>{AI_NOTICE[locale]}</p>
       {!plan && step === 0 && <section className={styles.stack} aria-label={t.subjects}>
         {subjects.length === 0 ? <p>{t.noSubjects}</p> : subjects.map(subject => <div className={styles.subject} key={subject.id}>
-          <strong>{subjectLabel(subjectCopy, subject.name)}</strong>
+          <strong><bdi>{subjectLabel(subjectCopy, subject.name)}</bdi></strong>
           {field(t.subjectPrompt, `subject-${subject.id}`, input.workload[subject.id] ?? "", value => patch({ workload: { ...input.workload, [subject.id]: value } }), t.subjectPlaceholder)}
         </div>)}
       </section>}
@@ -125,7 +125,7 @@ export default function PlannerDialog({ subjects, weekStart, zone, onClose }: {
         {(["daysOff", "busyDays"] as const).map(key => <fieldset key={key}><legend>{t[key]}</legend><div className={styles.chips}>{week.map(day => <button className={styles.chip} type="button" aria-pressed={input[key].includes(day)} key={day} onClick={() => toggle(key, day)}>{formatDay(day, locale, { weekday: "short" })}</button>)}</div></fieldset>)}
       </section>}
       {!plan && step === 4 && <section className={styles.stack} aria-label={t.priorities}>
-        <fieldset><legend>{t.priorityPrompt}</legend><div className={styles.chips}>{subjects.map(s => <button className={styles.chip} type="button" aria-pressed={input.prioritySubjects.includes(s.id)} key={s.id} onClick={() => toggle("prioritySubjects", s.id)}>{subjectLabel(subjectCopy, s.name)}</button>)}</div></fieldset>
+        <fieldset><legend>{t.priorityPrompt}</legend><div className={styles.chips}>{subjects.map(s => <button className={styles.chip} type="button" aria-pressed={input.prioritySubjects.includes(s.id)} key={s.id} onClick={() => toggle("prioritySubjects", s.id)}><bdi>{subjectLabel(subjectCopy, s.name)}</bdi></button>)}</div></fieldset>
         {field(t.examPrompt, "exams", input.exams, value => patch({ exams: value }), t.examPlaceholder)}
         <fieldset><legend>{t.style}</legend><div className={styles.chips}>{stylesList.map(s => <button className={styles.chip} type="button" aria-pressed={input.style === s} key={s} onClick={() => patch({ style: s })}>{t[s]}</button>)}</div></fieldset>
       </section>}
@@ -138,10 +138,10 @@ export default function PlannerDialog({ subjects, weekStart, zone, onClose }: {
       {plan && <section className={styles.preview} aria-label={t.ready}>
         <p className={styles.hint}>{plan.summary}</p>
         {plan.shortfall && <div className={styles.shortfall} role="note"><strong>{t.shortfall}</strong>
-          <ul>{plan.shortfall.items.map((row, i) => <li key={i} dir="auto">{row.title} · <bdi>{row.minutes}</bdi> {t.minutes}</li>)}</ul></div>}
+          <ul>{plan.shortfall.items.map((row, i) => <li key={i}><bdi>{row.title}</bdi> · <bdi>{row.minutes}</bdi> {t.minutes}</li>)}</ul></div>}
         <div className={styles.days} role="group" aria-label={t.date}>{week.map(day => <button type="button" className={styles.chip} key={day} aria-pressed={selectedDay === day} onClick={() => setSelectedDay(day)}>{formatDay(day, locale, { weekday: "short", day: "numeric" })}</button>)}</div>
         <div className={styles.timeline}>{dayEntries.length === 0 ? <p className={styles.hint}>{t.emptyDay}</p> : dayEntries.map(entry => <article className={styles.timelineRow} key={entry.id}>
-          <bdi dir="ltr" className={styles.timelineTime}>{entry.start}–{entry.end}</bdi><div><strong>{subjectLabel(subjectCopy, subjects.find(s => s.id === entry.subjectId)?.name ?? "")}</strong><p>{entry.title}</p>
+          <bdi dir="ltr" className={styles.timelineTime}>{entry.start}–{entry.end}</bdi><div><strong><bdi>{subjectLabel(subjectCopy, subjects.find(s => s.id === entry.subjectId)?.name ?? "")}</bdi></strong><p><bdi>{entry.title}</bdi></p>
             {(entry.fixed || entry.backlog) && <small>{entry.fixed ? t.fixedLabel : t.backlogLabel}</small>}</div></article>)}</div>
         <details className={styles.why}><summary>{t.why}</summary><ul>{plan.reasoning.map((reason, i) => <li key={i}>{reason}</li>)}</ul></details>
         {field(t.adjustPrompt, "adjustment", adjustment, setAdjustment, t.adjustPlaceholder, 2)}

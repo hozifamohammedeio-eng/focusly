@@ -52,6 +52,7 @@ import {
   type View,
   type Occurrence,
 } from "./logic";
+import { isolate } from "@/lib/format/bidi";
 import { latinDigits } from "@/lib/format/latin";
 
 const FOCUSLY_DAILY_MOTIVATION = {
@@ -239,7 +240,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
               checked={task.status === "completed"}
               disabled={pending}
               onChange={() => complete(task)}
-              aria-label={`${task.status === "completed" ? t.markIncomplete : t.markComplete}: ${task.title}`}
+              aria-label={`${task.status === "completed" ? t.markIncomplete : t.markComplete}: ${isolate(task.title)}`}
             />
           </label>
           <div className="min-w-0 flex-1">
@@ -247,7 +248,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
               className="task-title text-start font-semibold"
               onClick={() => setEditor({ entity: "tasks", row: task })}
             >
-              {task.title}
+              <bdi>{task.title}</bdi>
             </button>
             <div className="muted mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
               <span className="inline-flex items-center gap-1.5">
@@ -255,7 +256,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
                   className="subject-dot"
                   style={{ background: subjectColor(task.subject_id) }}
                 />
-                {subjectName(task.subject_id)}
+                <bdi>{subjectName(task.subject_id)}</bdi>
               </span>
               <span>
                 {taskDay(task, zone)
@@ -272,7 +273,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
             <Button
               variant="ghost"
               onClick={() => setEditor({ entity: "tasks", row: task })}
-              aria-label={`${t.edit}: ${task.title}`}
+              aria-label={`${t.edit}: ${isolate(task.title)}`}
             >
               {t.edit}
             </Button>
@@ -281,7 +282,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
               onClick={() =>
                 setDeleting({ entity: "tasks", id: task.id, weekly: false })
               }
-              aria-label={`${t.remove}: ${task.title}`}
+              aria-label={`${t.remove}: ${isolate(task.title)}`}
             >
               {t.remove}
             </Button>
@@ -313,7 +314,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
                   task.status === "completed"
                     ? t.markIncomplete
                     : t.markComplete
-                }: ${task.title}`}
+                }: ${isolate(task.title)}`}
               />
             </label>
 
@@ -327,7 +328,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
                 })
               }
             >
-              {task.title}
+              <bdi>{task.title}</bdi>
             </button>
 
             <span className="priority-badge shrink-0">
@@ -358,7 +359,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
       style={{ borderInlineStartColor: subjectColor(occ.block.subject_id) }}
     >
       <span className="block break-words font-semibold">
-        {subjectName(occ.block.subject_id)}
+        <bdi>{subjectName(occ.block.subject_id)}</bdi>
       </span>
       <span className="muted mt-2 block text-sm">
         {formatTime(occ.starts, locale, zone)} ·{" "}
@@ -411,7 +412,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
   };
   const title =
     view === "home"
-      ? `${t.greeting}, ${data.profile.display_name || ""}.`
+      ? `${t.greeting}, ${isolate(data.profile.display_name || "")}.`
       : view === "planner"
         ? t.plannerTitle
         : t[view];
@@ -595,7 +596,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
                       className="subject-dot"
                       style={{ background: s.color }}
                     />
-                    {subjectLabel(p2, s.name)}
+                    <bdi>{subjectLabel(p2, s.name)}</bdi>
                   </span>
                 ))}
                 {!active.length && <p className="muted">{t.noSubjects}</p>}
@@ -630,7 +631,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
                       style={{ background: s.color }}
                     />
                     <h2 className="min-w-0 break-words text-xl font-semibold">
-                      {subjectLabel(p2, s.name)}
+                      <bdi>{subjectLabel(p2, s.name)}</bdi>
                     </h2>
                   </div>
                   <div className="flex flex-wrap justify-end gap-1">
@@ -655,7 +656,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
                           onClick={() =>
                             setEditor({ entity: "subjects", row: s })
                           }
-                          aria-label={`${t.edit}: ${s.name}`}
+                          aria-label={`${t.edit}: ${isolate(s.name)}`}
                         >
                           {t.edit}
                         </Button>
@@ -668,7 +669,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
                               weekly: false,
                             })
                           }
-                          aria-label={`${t.remove}: ${s.name}`}
+                          aria-label={`${t.remove}: ${isolate(s.name)}`}
                         >
                           {t.remove}
                         </Button>
@@ -733,11 +734,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
                     value={s.id}
                     key={s.id}
                   >
-                    {subjectLabel(p2, s.name)}
-
-                    {s.archived_at
-                      ? ` (${t.archived})`
-                      : ""}
+                    {s.archived_at ? `${isolate(subjectLabel(p2, s.name))} (${t.archived})` : subjectLabel(p2, s.name)}
                   </option>
                 ))}
               </select>

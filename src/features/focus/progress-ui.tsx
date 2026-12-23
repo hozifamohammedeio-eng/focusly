@@ -2,6 +2,7 @@
 import { studyMessages } from "@/features/study-continuity/motivation";
 import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { isolate } from "@/lib/format/bidi";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { dayWord } from "@/features/i18n/plural";
 import { useCopy } from "@/features/i18n/use-copy";
@@ -173,7 +174,7 @@ export function DashboardTasks({ tasks }: { tasks: Task[] }) {
               <Button
                 variant="ghost"
                 disabled={pending}
-                aria-label={`${t.completeTask}: ${x.title}`}
+                aria-label={`${t.completeTask}: ${isolate(x.title)}`}
                 onClick={() =>
                   start(async () => {
                     const f = new FormData();
@@ -190,7 +191,7 @@ export function DashboardTasks({ tasks }: { tasks: Task[] }) {
               >
                 ✓
               </Button>
-              <span className="min-w-0 break-words">{x.title}</span>
+              <bdi className="min-w-0 break-words">{x.title}</bdi>
             </li>
           ))}
         </ul>

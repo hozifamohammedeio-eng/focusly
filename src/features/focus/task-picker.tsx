@@ -1,4 +1,5 @@
 import { focusTaskChoices } from "./task-choices";
+import { textDirection } from "@/lib/format/bidi";
 import type { Task } from "@/features/planning/logic";
 
 type Props = {
@@ -16,10 +17,11 @@ export function FocusTaskPicker({ tasks, today, zone, value, onChange, subject, 
   const keep = [value, ...keepIds];
   const choices = focusTaskChoices(tasks, today, zone, keep).filter(task => !subject || task.subject_id === subject || keep.includes(task.id));
   const hasToday = choices.some(task => task.task_date === today && task.status !== "completed");
+  const chosen = choices.find(task => task.id === value)?.title;
   return (
     <label className={labelClassName}>
       <span>{labels.linked}</span>
-      <select className="field" value={value} disabled={disabled} {...(listSize ? { size: listSize } : {})} onChange={event => onChange(event.target.value)}>
+      <select className="field" dir={chosen ? textDirection(chosen) : undefined} value={value} disabled={disabled} {...(listSize ? { size: listSize } : {})} onChange={event => onChange(event.target.value)}>
         <option value="">{labels.noTask}</option>
         {choices.map(task => <option key={task.id} value={task.id}>{task.title}</option>)}
       </select>

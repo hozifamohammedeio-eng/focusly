@@ -10,6 +10,7 @@ import { formatDuration, type Progress } from "@/features/focus/logic";
 import { statisticsWeek, subjectShare } from "@/features/focus/statistics-view";
 import { dateAdd, formatDay, formatRange, type Subject } from "@/features/planning/logic";
 import styles from "./statistics.module.css";
+import { isolate } from "@/lib/format/bidi";
 import { latinDigits } from "@/lib/format/latin";
 
 export function StatisticsExperience({ progress, subjects }: { progress: Progress; subjects: Subject[] }) {
@@ -63,14 +64,14 @@ export function StatisticsExperience({ progress, subjects }: { progress: Progres
       <div className={styles.detailsGrid}>
         <section className={styles.card} aria-labelledby="statistics-subjects"><p className={styles.kicker}>{t.allTime}</p><h2 id="statistics-subjects">{t.subjectTitle}</h2><p className={styles.sectionHint}>{t.subjectHint}</p>
           {progress.subjects.length ? <ul className={styles.subjectList}>{progress.subjects.map(row => <li key={row.subject_id ?? "unassigned"}>
-            <div><strong>{subjectName(row.subject_id)}</strong><span>{duration(row.seconds)} · {number(subjectShare(row.seconds, progress.totalSeconds))}%</span></div>
-            <div className={styles.track} role="progressbar" aria-label={`${subjectName(row.subject_id)} ${t.share}`} aria-valuenow={subjectShare(row.seconds, progress.totalSeconds)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${subjectShare(row.seconds, progress.totalSeconds)}%` }} /></div>
+            <div><strong><bdi>{subjectName(row.subject_id)}</bdi></strong><span>{duration(row.seconds)} · {number(subjectShare(row.seconds, progress.totalSeconds))}%</span></div>
+            <div className={styles.track} role="progressbar" aria-label={`${isolate(subjectName(row.subject_id))} ${t.share}`} aria-valuenow={subjectShare(row.seconds, progress.totalSeconds)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${subjectShare(row.seconds, progress.totalSeconds)}%` }} /></div>
           </li>)}</ul> : <p className={styles.sectionHint}>{t.noSubjects}</p>}
         </section>
 
         <section className={styles.card} aria-labelledby="statistics-recent"><p className={styles.kicker}>{t.allTime}</p><h2 id="statistics-recent">{t.recent}</h2>
           <div className={styles.lifetime}><div><span>{t.allTime}</span><strong>{duration(progress.totalSeconds)}</strong></div><div><span>{t.totalSessions}</span><strong>{number(progress.totalSessions)}</strong></div></div>
-          {progress.recent.length ? <ol className={styles.recentList}>{progress.recent.map(session => <li key={session.id}><div><strong>{subjectName(session.subject_id)}</strong><small>{session.ended_at ? new Intl.DateTimeFormat(latinDigits(locale), { dateStyle: "medium", timeStyle: "short", timeZone: progress.zone }).format(new Date(session.ended_at)) : ""}</small></div><span>{duration(session.duration_seconds)}</span></li>)}</ol> : <p className={styles.sectionHint}>{t.noRecent}</p>}
+          {progress.recent.length ? <ol className={styles.recentList}>{progress.recent.map(session => <li key={session.id}><div><strong><bdi>{subjectName(session.subject_id)}</bdi></strong><small>{session.ended_at ? new Intl.DateTimeFormat(latinDigits(locale), { dateStyle: "medium", timeStyle: "short", timeZone: progress.zone }).format(new Date(session.ended_at)) : ""}</small></div><span>{duration(session.duration_seconds)}</span></li>)}</ol> : <p className={styles.sectionHint}>{t.noRecent}</p>}
         </section>
       </div>
     </>}

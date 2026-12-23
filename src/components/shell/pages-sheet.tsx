@@ -68,7 +68,7 @@ export function PagesSheet({ name, initial, level, assistant, onClose }: {
           <div className={styles.account}>
             <Link href="/app/profile" className="lq-b" aria-current={routeIsActive(path, "/app/profile") ? "page" : undefined} onClick={onClose}>
               <span className={styles.avatar} aria-hidden="true">{initial}</span>
-              <span className={styles.accountName}>{name || t.tabs.profile}</span>
+              <span className={styles.accountName}>{name ? <bdi className={styles.accountText}>{name}</bdi> : t.tabs.profile}</span>
               <small>{level !== null ? `${t.level} ${level}` : t.tabs.profile}</small>
             </Link>
             <Link href="/app/settings" className="lq-b lq-i" aria-label={t.settings} aria-current={routeIsActive(path, "/app/settings") ? "page" : undefined} onClick={onClose}>

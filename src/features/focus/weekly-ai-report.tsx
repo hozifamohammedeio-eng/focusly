@@ -198,9 +198,7 @@ function SubjectDistribution({
         {subjects.map((subject) => (
           <div key={subjectName(subject.name, ar)}>
             <div className="mb-2 flex items-center justify-between gap-4 text-sm">
-              <span className="font-medium">
-                {subjectName(subject.name, ar)}
-              </span>
+              <bdi className="font-medium">{subjectName(subject.name, ar)}</bdi>
 
               <span className="text-[var(--text-secondary)]">
                 {subject.percent}% ·{" "}
@@ -589,11 +587,7 @@ function PdfReport({
                           "6px",
                       }}
                     >
-                      <strong>
-                        {
-                          subjectName(subject.name, ar)
-                        }
-                      </strong>
+                      <strong><bdi>{subjectName(subject.name, ar)}</bdi></strong>
 
                       <span>
                         {
