@@ -38,7 +38,7 @@ test("completed-task review uses subject session without reopening completed tas
 });
 test("Arabic notes/review/appearance actions are localized and inputs have labels", () => {
   const html = render("ar", <><ReviewList rows={[row]} /><ReflectionEditor sessionId="b" /><ExperienceSettings /></>);
-  for (const copy of ["تقييمك لفهمك", "محتاج تدريب", "ملاحظة للجلسة الجاية", "مسح التفضيلات", "الخلفية", "طول رد المساعد"])
+  for (const copy of ["تقييمك لفهمك", "أحتاج إلى تدريب", "ملاحظة للجلسة التالية", "مسح التفضيلات", "الخلفية", "طول الرد"])
     assert.ok(html.includes(copy), copy);
   assert.doesNotMatch(html, /min="88"|عتامة الزجاج/); assert.match(html, /maxlength="1200"/i);
   assert.doesNotMatch(html, /Needs practice|No assessment|Delete preferences/);

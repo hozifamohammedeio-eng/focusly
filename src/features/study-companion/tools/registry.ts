@@ -65,10 +65,10 @@ const weekdays: Record<string, number> = { sunday: 0, monday: 1, tuesday: 2, wed
 export function resolveDay(raw: string | undefined, today: string): string | null {
   const term = (raw ?? "today").trim().toLowerCase();
   if (validDate(term)) return term;
-  if (["today", "النهاردة", "اليوم"].includes(term)) return today;
-  if (["tomorrow", "بكرة", "غدا", "غداً"].includes(term)) return dateAdd(today, 1);
-  if (["day after tomorrow", "بعد بكرة"].includes(term)) return dateAdd(today, 2);
-  const day = term.replace(/^(next |يوم )/u, "").replace(/ الجاي$/u, "");
+  if (["today", "النهاردة", "النهارده", "اليوم"].includes(term)) return today;
+  if (["tomorrow", "بكرة", "بكره", "غدا", "غداً", "غدًا"].includes(term)) return dateAdd(today, 1);
+  if (["day after tomorrow", "بعد بكرة", "بعد غد"].includes(term)) return dateAdd(today, 2);
+  const day = term.replace(/^(next |يوم )/u, "").replace(/ (?:الجاي|القادم|المقبل)$/u, "");
   const index = weekdays[day];
   if (index === undefined) return null;
   const delta = (index - weekday(today) + 7) % 7 || 7;
@@ -91,7 +91,7 @@ export function resolveTime(raw: string | undefined): string | null {
 }
 
 export function explicitCommand(message: string): boolean {
-  return /\b(add|create|move|reschedule|change|set|mark|complete|edit|update|remind|cancel|delete)\b|(?:ضيف|ضف|حط|انقل|نقل|خلي|غير|علّم|كمل|خلص|فكرني|امسح|احذف)/iu.test(message);
+  return /\b(add|create|move|reschedule|change|set|mark|complete|edit|update|remind|cancel|delete)\b|(?:ضيف|ضف|حط|انقل|نقل|خلي|غير|علّم|كمل|خلص|فكرني|ذك[ّ]?رني|اجعل|عد[ّ]?ل|أنشئ|امسح|احذف)/iu.test(message);
 }
 
 /** A model's explicit flag is insufficient: the student's words must match the proposed domain. */
@@ -103,9 +103,9 @@ export function directToolCommand(call: AgentCall, message: string): boolean {
     case "create_task": case "update_task": case "complete_task":
       return has(/\b(task|homework|assignment|to-do)\b|مهم[هة]|واجب|تاسك/u);
     case "create_block": case "move_block":
-      return has(/\b(study|session|block|planner)\b|مذاكر|جلس[هة]|مخطط/u);
+      return has(/\b(study|session|block|planner)\b|مذاكر|دراس|جلس[هة]|مخطط/u);
     case "create_reminder": case "edit_reminder":
-      return has(/\b(remind|reminder)\b|فكرني|تذكير/u);
+      return has(/\b(remind|reminder)\b|فكرني|ذك[ّ]?رني|تذكير/u);
     case "set_goal": return has(/\bgoal\b|هدف/u);
     case "create_subject": case "update_subject": return has(/\bsubject\b|ماد[هة]/u);
     case "set_locale": return has(/\b(language|arabic|english)\b|لغ[هة]|عربي|انجليزي/u);

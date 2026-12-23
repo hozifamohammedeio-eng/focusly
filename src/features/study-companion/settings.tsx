@@ -37,7 +37,7 @@ export function CompanionSettings() {
     });
   }
   return <Card>
-    <h2 className="mb-4 text-lg font-semibold">{locale === "ar" ? "رفيق المذاكرة" : "Study companion"}</h2>
+    <h2 className="mb-4 text-lg font-semibold">{locale === "ar" ? "رفيق الدراسة" : "Study companion"}</h2>
     <div className="grid gap-4">
       <label className="grid gap-2 text-sm font-semibold">{t.nameLabel}
         <input className="field" value={name} onChange={event => setName(event.target.value)} maxLength={40} dir="auto" />

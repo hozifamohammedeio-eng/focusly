@@ -128,11 +128,11 @@ test("2D city: the same card and actions as 3D: start a session, buy with the re
   const p = normalizeProgress({ floors: BUILDINGS.map(b => b.id === "lib" ? 3 : 0), upgrades: BUILDINGS.map(b => b.id === "lib" ? 1 : 0) });
   const card = (k: number, coins: number, extra = {}) => flat("ar", k, p, { upgradeCosts: costs, focusSeconds, coins, onUpgrade: () => {}, ...extra });
   assert.match(card(2, 0), /href="\/app\/focus\?building=arch"/);
-  assert.match(card(1, 40), /<button type="button" class="go">طوّره: حدايق معلّقة/);
-  assert.match(card(1, 40), /التكلفة 20 عملة\. رصيدك 40\./); assert.match(card(1, 40), /3 دقايق/);
-  assert.match(card(1, 14), /ناقصك 6\./); assert.match(card(1, 14), /class="go" disabled=""/);
-  assert.match(card(1, 40, { busy: true }), /disabled="">بنحفظ…/);
-  assert.match(card(0, 40), /disabled="">خلّص 1 من المباني عشان تبدأ البرج/);
+  assert.match(card(1, 40), /<button type="button" class="go">تطوير: حدائق معلّقة/);
+  assert.match(card(1, 40), /التكلفة 20 عملة\. رصيدك 40\./); assert.match(card(1, 40), /3 دقائق/);
+  assert.match(card(1, 14), /ينقصك 6\./); assert.match(card(1, 14), /class="go" disabled=""/);
+  assert.match(card(1, 40, { busy: true }), /disabled="">جارٍ الحفظ…/);
+  assert.match(card(0, 40), /disabled="">أكمل مبنى واحدًا لبدء البرج/);
   for (const file of ["city2d.tsx", "city3d-experience.tsx"]) assert.match(src(file), /<BuildingCard \{\.\.\.city\}/, file);
 });
 

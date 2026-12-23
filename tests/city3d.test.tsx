@@ -82,7 +82,7 @@ test("copy: both languages complete, approved English names, no prototype note, 
   }
   const all = src("../src/features/i18n/city3d.ts") + src("../src/features/city3d/city3d-experience.tsx");
   assert.doesNotMatch(all, /نموذج|تجريبية|prototype/i);
-  assert.equal(city3dCopy.ar.sessionsLeft(2), "جلستين");
+  assert.equal(city3dCopy.ar.sessionsLeft(2), "جلستان");
   assert.equal(city3dCopy.ar.minutes(150), "2.5 ساعة");
 });
 

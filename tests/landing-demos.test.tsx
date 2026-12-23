@@ -39,6 +39,6 @@ test("Arabic demos retain explanatory copy and the Companion action", () => {
   assert.match(timer, /تجربة توضيحية/);
   assert.match(companion, /جرّب التغيير التوضيحي/);
   assert.match(companion, /الهدف اليومي/);
-  assert.match(companion, /اضغط عشان تشوف رد الرفيق/);
-  assert.doesNotMatch(companion, /هدفك اليومي بقى ٩٠ دقيقة/);
+  assert.match(companion, /اضغط لرؤية رد الرفيق/);
+  assert.doesNotMatch(companion, /أصبح هدفك اليومي ٩٠ دقيقة/);
 });

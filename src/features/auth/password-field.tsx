@@ -19,7 +19,7 @@ export function PasswordField({ name, label, fresh = false, hint }: {
         onKeyUp={event => setCaps(event.getModifierState("CapsLock"))}
         onKeyDown={event => setCaps(event.getModifierState("CapsLock"))} onBlur={() => setCaps(false)} />
       <button type="button" aria-controls={name} aria-pressed={visible}
-        aria-label={ar ? "إظهار كلمة السر" : "Show password"} onClick={() => setVisible(value => !value)}>
+        aria-label={ar ? "إظهار كلمة المرور" : "Show password"} onClick={() => setVisible(value => !value)}>
         {visible ? ar ? "إخفاء" : "Hide" : ar ? "إظهار" : "Show"}
       </button>
     </div>

@@ -68,5 +68,5 @@ test("the engine never writes to an element React has not hydrated yet", () => {
 test("the new labels exist in both languages", () => {
   for (const copy of [shellCopy, dashboardCopy] as const) assert.deepEqual(Object.keys(copy.ar).sort(), Object.keys(copy.en).sort());
   for (const key of ["groups", "tiles", "lights"] as const) for (const [name, text] of Object.entries(shellCopy.ar[key])) assert.match(text, /[\u0600-\u06ff]/, `${key}.${name}`);
-  assert.equal(dashboardCopy.ar.ofGoal("120"), "دقيقة من 120 النهارده");
+  assert.equal(dashboardCopy.ar.ofGoal("120"), "دقيقة من 120 اليوم");
 });

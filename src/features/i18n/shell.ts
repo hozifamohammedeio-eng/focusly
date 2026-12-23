@@ -1,4 +1,4 @@
-/** Copy for the app shell (header, floating bar and the "All pages" sheet). Egyptian Arabic, as in the design boards. */
+/** Copy for the app shell (header, floating bar and the "All pages" sheet). Arabic copy is Modern Standard Arabic. */
 export const shellCopy = {
   en: {
     skip: "Skip to content",
@@ -39,7 +39,7 @@ export const shellCopy = {
     dock: "التنقل الرئيسي",
     topbar: "الحساب والإجراءات السريعة",
     logo: "الصفحة الرئيسية لـ Focusly",
-    assistant: "فتح مساعد المذاكرة",
+    assistant: "فتح مساعد الدراسة",
     streak: "أيام الاستمرار",
     coins: "العملات",
     level: "المستوى",
@@ -50,11 +50,11 @@ export const shellCopy = {
     groups: { day: "يومك", plan: "خطتك", wins: "إنجازك", account: "حسابك", light: "الإضاءة" },
     tiles: { focus: "التركيز", schedule: "الدروس", assistant: "المساعد" },
     lights: { system: "تلقائي", light: "نهار", dark: "ليل" },
-    lightFailed: "الإضاءة ماتحفظتش. جرّب تاني.",
+    lightFailed: "لم تُحفظ الإضاءة. حاول مرة أخرى.",
     displayTitle: "العرض",
-    displayHint: "بتتحفظ على الجهاز ده بس.",
+    displayHint: "تُحفظ على هذا الجهاز فقط.",
     reduceMotion: "تقليل الحركة",
-    reduceMotionHint: "بيوقف الحركات الزخرفية. وإعداد النظام بيتحترم دايمًا.",
+    reduceMotionHint: "يوقف الحركات الزخرفية. ويُراعى إعداد النظام دائمًا.",
     language: "اللغة",
     tabs: { tasks: "المهام", subjects: "المواد", planner: "الأسبوع", calendar: "التقويم", schedule: "جدول الدروس", progress: "التقدم", challenges: "التحديات", achievements: "الإنجازات", profile: "الملف الشخصي" },
   },

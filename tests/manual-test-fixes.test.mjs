@@ -24,9 +24,9 @@ test("the server log carries only the error kind and status", () => {
   assert.deepEqual(Object.keys(logged), ["name", "status"]); assert.equal(logged.status, 503);
   assert.doesNotMatch(JSON.stringify(logged), /secret/);
 });
-test("Arabic uses أيام only for 3 to 10", () => {
+test("Arabic uses أيام only for 3 to 10 and يومًا for 11 to 99", () => {
   const ar = [0, 1, 2, 3, 10, 11, 100, 103].map((n) => dayWord(n, "ar"));
-  assert.deepEqual(ar, ["يوم", "يوم", "يوم", "أيام", "أيام", "يوم", "يوم", "أيام"]);
+  assert.deepEqual(ar, ["يوم", "يوم", "يوم", "أيام", "أيام", "يومًا", "يوم", "أيام"]);
   assert.equal(dayWord(1, "en"), "day"); assert.equal(dayWord(2, "en"), "days");
 });
 test("the completion card and the reflection editor no longer share a React key", () => {

@@ -5,7 +5,7 @@ import { useLocale } from "@/features/i18n/locale-provider";
 
 const copy = {
   en: { title: "Page not found", text: "The page you requested does not exist.", home: "Return home" },
-  ar: { title: "الصفحة مش موجودة", text: "الصفحة اللي طلبتها مش موجودة.", home: "الصفحة الرئيسية" },
+  ar: { title: "الصفحة غير موجودة", text: "الصفحة التي طلبتها غير موجودة.", home: "الصفحة الرئيسية" },
 } as const;
 
 export default function NotFound() {

@@ -70,7 +70,7 @@ test("undo is limited and tone avoids raw technical errors", () => {
   assert.equal(validUndo({ kind: "goal", before: 900, after: 120 }), false);
   assert.equal(validUndo({ kind: "block", id: id(3), before: {}, after: {} }), false);
   assert.doesNotMatch(companionTone.understand("ar"), /SQL|RPC|JSON|database|Gemini/iu);
-  assert.match(companionTone.undoDone("ar"), /تمام/u);
+  assert.match(companionTone.undoDone("ar"), /تم التراجع/u);
   assert.doesNotMatch(safeConversationReply("en", "Done, I deleted it", false), /deleted/iu);
   assert.match(safeConversationReply("ar", "ولا يهمك، نبدأ بالأقصر؟", false), /نبدأ/u);
   const css = readFileSync(new URL("../src/features/study-companion/companion.module.css", import.meta.url), "utf8");

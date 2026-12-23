@@ -54,7 +54,7 @@ export function AuthForm({
                 ? e.resetTitle
                 : signingUp
                   ? t.signupTitle
-                  : locale === "ar" ? "نورت تاني 👋" : "Welcome back 👋"}
+                  : locale === "ar" ? "أهلًا بعودتك" : "Welcome back 👋"}
           </h1>
           <p className="muted mt-3 leading-6">
             {mode === "forgot"
@@ -63,7 +63,7 @@ export function AuthForm({
                 ? e.resetHint
                 : signingUp
                   ? t.signupSubtitle
-                  : locale === "ar" ? "يلا نكمّل من حيث وقفنا." : "Let’s get you back to your study plan."}
+                  : locale === "ar" ? "لنكمل من حيث توقفت." : "Let’s get you back to your study plan."}
           </p>
           {status &&
             ["confirmed", "changed", "invalidLink", "cancelled", "oauthError"].includes(status) && (
@@ -71,7 +71,7 @@ export function AuthForm({
                 {e[status as "confirmed" | "changed" | "invalidLink" | "cancelled" | "oauthError"]}
               </p>
             )}
-          {qaUnavailable && <div className="auth-info mt-5 grid gap-3" role="status"><p lang="ar" dir="rtl">تسجيل الدخول واستعادة كلمة المرور غير متاحين حتى تجهيز بيئة الاختبار. دي مش مشكلة في بريدك أو كلمة المرور.</p>{locale === "en" && <p>The test backend is not configured. Sign-in and password recovery are unavailable.</p>}<Link href="/qa" className="underline">{locale === "ar" ? "راجع الواجهات ببيانات تجريبية" : "Review interfaces with demo data"}</Link></div>}
+          {qaUnavailable && <div className="auth-info mt-5 grid gap-3" role="status"><p lang="ar" dir="rtl">تسجيل الدخول واستعادة كلمة المرور غير متاحين حتى تجهيز بيئة الاختبار. لا توجد مشكلة في بريدك أو كلمة المرور.</p>{locale === "en" && <p>The test backend is not configured. Sign-in and password recovery are unavailable.</p>}<Link href="/qa" className="underline">{locale === "ar" ? "راجع الواجهات ببيانات تجريبية" : "Review interfaces with demo data"}</Link></div>}
           {(mode === "login" || signingUp) && !qaUnavailable && <GoogleButton locale={locale} />}
           {state.success ? (
             <div role="status" className="mt-6">
@@ -89,7 +89,7 @@ export function AuthForm({
                 if (signingUp || mode === "reset") {
                   const password = form.elements.namedItem("password") as HTMLInputElement;
                   const confirm = form.elements.namedItem("confirm") as HTMLInputElement;
-                  confirm.setCustomValidity(password.value === confirm.value ? "" : locale === "ar" ? "كلمتا السر مش متطابقتين." : "Passwords don’t match.");
+                  confirm.setCustomValidity(password.value === confirm.value ? "" : locale === "ar" ? "كلمتا المرور غير متطابقتين." : "Passwords don’t match.");
                   if (!form.reportValidity()) { event.preventDefault(); return; }
                 }
                 submitting.current = true;
@@ -121,7 +121,7 @@ export function AuthForm({
                   />
                 )}
                 {mode !== "forgot" && (
-                  <PasswordField label={mode === "reset" ? locale === "ar" ? "كلمة السر الجديدة" : "New password" : t.password}
+                  <PasswordField label={mode === "reset" ? locale === "ar" ? "كلمة المرور الجديدة" : "New password" : t.password}
                     name="password" fresh={signingUp || mode === "reset"}
                     hint={signingUp || mode === "reset" ? t.passwordHint : undefined} />
                 )}
@@ -138,17 +138,17 @@ export function AuthForm({
               </fieldset>
               {state.error && !qaUnavailable && (
                 <p className="form-error" role="alert">
-                  {state.error === "unconfirmed" ? e.unconfirmed : state.error === "credentials" ? locale === "ar" ? "الإيميل أو كلمة السر مش صح." : "The email or password isn’t right." : t.errors[state.error]}
+                  {state.error === "unconfirmed" ? e.unconfirmed : state.error === "credentials" ? locale === "ar" ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : "The email or password isn’t right." : t.errors[state.error]}
                 </p>
               )}
               {state.error === "unconfirmed" && <div className="auth-info grid gap-3">
-                <p>{locale === "ar" ? "مش لاقيها؟ راجع Spam / Junk." : "Can’t find it? Check Spam / Junk."}</p>
+                <p>{locale === "ar" ? "إذا لم تجد الرسالة، فراجع مجلد Spam أو Junk." : "Can’t find it? Check Spam / Junk."}</p>
                 <Link className="underline" href="/confirm-email">{locale === "ar" ? "إعادة إرسال الرسالة" : "Resend confirmation email"}</Link>
-                <button type="button" className="text-start underline" onClick={() => { setEmail(""); document.getElementById("email")?.focus(); }}>{locale === "ar" ? "تغيير الإيميل" : "Change email"}</button>
+                <button type="button" className="text-start underline" onClick={() => { setEmail(""); document.getElementById("email")?.focus(); }}>{locale === "ar" ? "تغيير البريد" : "Change email"}</button>
               </div>}
               {signingUp && (
                 <p className="auth-consent muted text-sm leading-6">
-                  {locale === "ar" ? "بإنشاء الحساب إنت موافق على " : "By creating an account you agree to the "}
+                  {locale === "ar" ? "بإنشاء الحساب، فإنك توافق على " : "By creating an account you agree to the "}
                   <Link className="underline" href="/terms">{locale === "ar" ? "شروط الاستخدام" : "Terms of use"}</Link>
                   {locale === "ar" ? " و" : " and "}
                   <Link className="underline" href="/privacy">{locale === "ar" ? "سياسة الخصوصية" : "Privacy policy"}</Link>.

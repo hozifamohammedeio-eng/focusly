@@ -110,7 +110,7 @@ async function perform(calls: AgentCall[], locale: Locale, memory: AgentRef | nu
     if (index < calls.length - 1) {
       try { snapshot = await loadAgentSnapshot(student); }
       catch { return { ok: false, text: `${messages.join(" ")} ${say(locale,
-        "I couldn't check the next step, so I stopped there.", "معرفتش أتأكد من الخطوة اللي بعدها، فوقفت هنا.")}` }; }
+        "I couldn't check the next step, so I stopped there.", "تعذّر التحقق من الخطوة التالية، فتوقفت هنا.")}` }; }
     }
   }
   if (calls.some(call => writeTools.has(call.tool))) revalidatePath("/app", "layout");
@@ -131,15 +131,15 @@ export async function agentMessage(message: string, locale: Locale, recent: Rece
   if ((locale === "ar" || locale === "en") && typeof message === "string" && message.length > COMPANION_MAX_MESSAGE_CHARS)
     return { ok: false, text: companionTone.tooLong(locale, COMPANION_MAX_MESSAGE_CHARS) };
   if (!validInput(message, locale, recent, memory, requestId))
-    return fail(locale, "That request isn't clear yet.", "الطلب مش واضح كفاية.");
+    return fail(locale, "That request isn't clear yet.", "الطلب غير واضح.");
   try {
     const initial = await studentAndSnapshot();
-    if (!initial) return fail(locale, "Please sign in and enable your companion first.", "سجل دخولك وفعّل رفيق المذاكرة الأول.");
+    if (!initial) return fail(locale, "Please sign in and enable your companion first.", "سجّل الدخول وفعّل رفيق الدراسة أولًا.");
     const snapshot = initial.snapshot;
     const context = rawContext ? parseAgentContext(rawContext) : { page: "other" as const, memory: {} };
-    if (!context) return fail(locale, "That context expired. Please try again.", "السياق ده انتهى. جرّب تاني.");
+    if (!context) return fail(locale, "That context expired. Please try again.", "انتهت صلاحية هذا السياق. حاول مرة أخرى.");
     const session = context.memory;
-    if (/^(?:undo|undo that|رجعها|رجعه|رجعها زي (?:الاول|الأول)|لا رجع المعاد)$/iu.test(message.trim()))
+    if (/^(?:undo|undo that|تراجع|تراجع عن ذلك|رجعها|رجعه|رجعها زي (?:الاول|الأول)|لا رجع المعاد)$/iu.test(message.trim()))
       return undoAgentAction(session.undo, locale);
     const said = [message, ...recent.filter(item => item.role === "student").map(item => item.text)];
     const fast = fastDecision(message.trim(), snapshot, context);
@@ -166,12 +166,12 @@ export async function agentMessage(message: string, locale: Locale, recent: Rece
     const calls = decision.calls;
     if (calls.length === 1 && calls[0]!.tool === "plan_day") {
       const target = resolveDay(calls[0]!.args.day, snapshot.today);
-      if (!target) return fail(locale, "Which day should we plan?", "تحب نخطط لأنهي يوم؟");
+      if (!target) return fail(locale, "Which day should we plan?", "حدّد اليوم الذي تريد التخطيط له.");
       const proposed = plannedSlot(snapshot, target);
       if (!proposed) return fail(locale, "I couldn't find a suitable free slot for a subject task. Let's check Planner together.",
-        "ملقتش وقت مناسب لمهمة مرتبطة بمادة. خلينا نبص على المخطط سوا.");
+        "لم أجد وقتًا مناسبًا لمهمة مرتبطة بمادة. لنراجع المخطط معًا.");
       return propose([proposed], say(locale, `How about ${proposed.args.title} at ${proposed.args.time} on ${target}? Apply it?`,
-        `إيه رأيك نحط ${proposed.args.title} الساعة ${proposed.args.time} يوم ${target}؟ أطبّقها؟`),
+        `أقترح إضافة ${proposed.args.title} الساعة ${proposed.args.time} يوم ${target}. أكّد الاقتراح لتطبيقه.`),
         locale, memory, requestId, snapshot, session);
     }
     const confirm = calls.some(call => writeTools.has(call.tool)) &&
@@ -191,15 +191,15 @@ export async function confirmAgentCalls(rawCalls: unknown, locale: Locale, memor
   const calls = safeCalls(rawCalls);
   if (!calls?.length || calls.length > 2 || !UUID.test(requestId) || !["ar", "en"].includes(locale) ||
     memory && (!UUID.test(memory.id) || !["task", "subject", "block", "reminder"].includes(memory.kind)))
-    return fail(locale, "That proposal expired. Please ask again.", "الاقتراح ده انتهى. اسألني تاني.");
+    return fail(locale, "That proposal expired. Please ask again.", "انتهت صلاحية هذا الاقتراح. اطلبه مرة أخرى.");
   try {
     const initial = await studentAndSnapshot();
-    if (!initial) return fail(locale, "Please sign in again.", "سجل دخولك تاني.");
+    if (!initial) return fail(locale, "Please sign in again.", "سجّل الدخول مرة أخرى.");
     const context = rawContext ? parseAgentContext(rawContext) : { page: "other" as const, memory: {} };
-    if (!context) return fail(locale, "That proposal expired. Please ask again.", "الاقتراح ده انتهى. اسألني تاني.");
+    if (!context) return fail(locale, "That proposal expired. Please ask again.", "انتهت صلاحية هذا الاقتراح. اطلبه مرة أخرى.");
     return perform(calls, locale, memory, requestId, initial, context.memory);
   } catch {
-    return fail(locale, "I couldn't apply that. Please check the page before retrying.", "معرفتش أطبّق ده. راجع الصفحة قبل ما تجرب تاني.");
+    return fail(locale, "I couldn't apply that. Please check the page before retrying.", "تعذّر تطبيق التغيير. راجع الصفحة قبل المحاولة مرة أخرى.");
   }
 }
 
@@ -210,23 +210,23 @@ export async function chooseAgentCandidate(rawCall: unknown, rawRef: unknown, lo
   const ref = rawRef as AgentRef;
   if (!calls?.length || !UUID.test(requestId) || !ref || !UUID.test(ref.id) ||
     !["task", "subject", "block", "reminder"].includes(ref.kind) || typeof ref.title !== "string" || ref.title.length > 200)
-    return fail(locale, "That choice expired. Please ask again.", "الاختيار ده انتهى. اسألني تاني.");
+    return fail(locale, "That choice expired. Please ask again.", "انتهت صلاحية هذا الاختيار. اطلبه مرة أخرى.");
   const call = calls[0]!;
   const expectedKind = call.tool.includes("task") ? "task" : call.tool.includes("subject") ? "subject"
     : call.tool.includes("block") ? "block" : call.tool.includes("reminder") ? "reminder" : null;
   const subjectChoice = ref.kind === "subject" && !!call.args.subject &&
     ["create_task", "update_task", "create_block"].includes(call.tool);
   if (ref.kind !== expectedKind && !subjectChoice || !["query", "fromDay", "day", "subject"].some(key => key in call.args))
-    return fail(locale, "That choice doesn't match the request.", "الاختيار مش مطابق للطلب.");
+    return fail(locale, "That choice doesn't match the request.", "الاختيار لا يطابق الطلب.");
   try {
     const initial = await studentAndSnapshot();
-    if (!initial) return fail(locale, "Please sign in again.", "سجل دخولك تاني.");
+    if (!initial) return fail(locale, "Please sign in again.", "سجّل الدخول مرة أخرى.");
     const context = rawContext ? parseAgentContext(rawContext) : { page: "other" as const, memory: {} };
-    if (!context) return fail(locale, "That choice expired. Please ask again.", "الاختيار ده انتهى. اسألني تاني.");
+    if (!context) return fail(locale, "That choice expired. Please ask again.", "انتهت صلاحية هذا الاختيار. اطلبه مرة أخرى.");
     const rows = ref.kind === "task" ? initial.snapshot.tasks : ref.kind === "subject" ? initial.snapshot.subjects
       : ref.kind === "block" ? initial.snapshot.blocks : initial.snapshot.reminders;
     const owned = rows.find(row => row.id === ref.id);
-    if (!owned) return fail(locale, "I couldn't find that item anymore.", "مش لاقي الحاجة دي دلوقتي.");
+    if (!owned) return fail(locale, "I couldn't find that item anymore.", "لم أعد أجد هذا العنصر.");
     const day = ref.kind === "block" ? dayInZone((owned as { starts_at: string }).starts_at, initial.snapshot.zone)
       : ref.kind === "task" ? (owned as { day: string }).day : undefined;
     // Where the chosen item is now goes in the key that tool accepts for it.
@@ -241,7 +241,7 @@ export async function chooseAgentCandidate(rawCall: unknown, rawRef: unknown, lo
     }
     return perform([selected], locale, ref, requestId, initial, context.memory, ref);
   } catch {
-    return fail(locale, "I couldn't check that choice. Try again.", "معرفتش أتأكد من الاختيار. جرّب تاني.");
+    return fail(locale, "I couldn't check that choice. Try again.", "تعذّر التحقق من الاختيار. حاول مرة أخرى.");
   }
 }
 
@@ -251,7 +251,7 @@ export async function undoAgentAction(rawUndo: unknown, locale: Locale): Promise
   const undo: AgentUndo = rawUndo;
   try {
     const initial = await studentAndSnapshot();
-    if (!initial) return fail(locale, "Please sign in again.", "سجل دخولك تاني.");
+    if (!initial) return fail(locale, "Please sign in again.", "سجّل الدخول مرة أخرى.");
     if (undo.kind === "goal") {
       if (initial.snapshot.goal !== undo.after) return { ok: false, text: companionTone.undoUnavailable(locale) };
       const result = await initial.student.client.from("profiles").update({ daily_goal_minutes: undo.before })

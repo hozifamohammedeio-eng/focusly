@@ -27,7 +27,7 @@ test("bilingual copy contains every AI Planner label, with no English fallback i
   assert.equal(aiPlannerCopy.en.cta, "AI Weekly Planner");
   assert.equal(aiPlannerCopy.ar.cta, "أنشئ جدولك بالذكاء الاصطناعي");
   assert.equal(aiPlannerCopy.en.busy, "The AI service is busy right now. Please try again shortly.");
-  assert.equal(aiPlannerCopy.ar.busy, "الخدمة مزدحمة دلوقتي. جرّب كمان شوية.");
+  assert.equal(aiPlannerCopy.ar.busy, "الخدمة مزدحمة الآن. حاول مرة أخرى بعد قليل.");
   assert.ok(Object.values(aiPlannerCopy.ar).every(value => !!value.trim()));
 });
 test("input requires a real owned subject and meaningful workload", () => {

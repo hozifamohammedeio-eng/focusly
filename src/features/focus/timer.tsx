@@ -887,7 +887,7 @@ export function FocusTimer({
                     openSession
                       ? locale ===
                         "ar"
-                        ? "مذاكرة مفتوحة"
+                        ? "دراسة مفتوحة"
                         : "Open study"
                       : locale ===
                           "ar"
@@ -937,7 +937,7 @@ export function FocusTimer({
                   >
                     {locale ===
                     "ar"
-                      ? "الوقت يزيد من الصفر، والجلسة تستمر حتى تنهيها."
+                      ? "يزيد الوقت من الصفر، وتستمر الجلسة حتى تنهيها."
                       : "Time counts up from zero and keeps running until you end the session."}
                   </p>
                 ) : null}
@@ -1200,7 +1200,7 @@ export function FocusTimer({
                   >
                     {locale ===
                     "ar"
-                      ? "مذاكرة مفتوحة"
+                      ? "دراسة مفتوحة"
                       : "Open study"}
                   </button>
                 </div>
@@ -1363,7 +1363,7 @@ export function FocusTimer({
                       max={180}
                       step={1}
                       required
-                      onInvalid={event => event.currentTarget.setCustomValidity(locale === "ar" ? "اكتب مدة من 5 لـ 180 دقيقة." : "Enter a duration from 5 to 180 minutes.")}
+                      onInvalid={event => event.currentTarget.setCustomValidity(locale === "ar" ? "اكتب مدة من 5 إلى 180 دقيقة." : "Enter a duration from 5 to 180 minutes.")}
                       onInput={event => event.currentTarget.setCustomValidity("")}
                       value={
                         minutes
@@ -1393,14 +1393,14 @@ export function FocusTimer({
                     <strong>
                       {locale ===
                       "ar"
-                        ? "مذاكرة بدون وقت محدد"
+                        ? "دراسة بدون وقت محدد"
                         : "Study without a time limit"}
                     </strong>
 
                     <p className="muted">
                       {locale ===
                       "ar"
-                        ? "ابدأ من الصفر، وسيُحفظ وقت المذاكرة الفعلي عند إنهاء الجلسة."
+                        ? "يبدأ العدّاد من الصفر، ويُحفظ وقتك الفعلي عند إنهاء الجلسة."
                         : "Start from zero. Your actual study time is saved when you finish."}
                     </p>
                   </div>

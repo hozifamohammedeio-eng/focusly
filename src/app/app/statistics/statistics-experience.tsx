@@ -53,7 +53,7 @@ export function StatisticsExperience({ progress, subjects }: { progress: Progres
           {week.days.map(day => <div key={day.day} className={`${styles.day} ${day.day === progress.today ? styles.currentDay : ""}`} role="listitem"
             aria-label={`${formatDay(day.day, locale, { weekday: "long" })}: ${duration(day.seconds)}${day.day === progress.today ? `, ${t.today}` : ""}`}>
             <div className={styles.barArea}><span aria-hidden="true" style={{ height: `${day.seconds ? Math.max(7, day.seconds / maxDay * 100) : 3}%` }} /></div>
-            <span>{formatDay(day.day, locale, { weekday: "short" })}</span><strong>{duration(day.seconds)}</strong>
+            <span>{formatDay(day.day, locale, { weekday: locale === "ar" ? "narrow" : "short" })}</span><strong>{duration(day.seconds)}</strong>
             {day.day === progress.today && <small>{t.today}</small>}
           </div>)}
         </div>

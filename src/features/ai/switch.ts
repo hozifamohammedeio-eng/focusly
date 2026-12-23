@@ -39,5 +39,5 @@ export function requireAi(): void {
 /** The honest user-facing message (same text wherever an AI-only entry point is blocked). */
 export const AI_UNAVAILABLE_MESSAGE = {
   en: "The AI assistant isn't available right now.",
-  ar: "مساعد الذكاء الاصطناعي مش متاح دلوقتي.",
+  ar: "مساعد الذكاء الاصطناعي غير متاح الآن.",
 } as const;

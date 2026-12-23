@@ -131,7 +131,7 @@ test("Arabic, English, long content and active Focus have accessible responsive 
   const data = fixture({ tasks: [task("long", "2026-10-01", "pending", longTitle)], activeFocus: "paused" });
   const en = html(data), ar = html(data, "ar");
   assert.match(en, /dir="ltr"/); assert.match(ar, /dir="rtl"/);
-  assert.match(en, /Return to Focus/); assert.match(ar, /ارجع للتركيز/);
+  assert.match(en, /Return to Focus/); assert.match(ar, /العودة إلى التركيز/);
   assert.match(en, /aria-valuenow="1200"/);
   assert.match(en, /role="list"/);
   assert.match(en, /Long study task/);

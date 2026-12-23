@@ -56,7 +56,7 @@ test("unavailable historical evidence never becomes fake zero or duplicate sessi
 test("recovering an approved session renders saved state without celebration",()=>{
  const recovered={...state,active:null,recent:{sessionId:"s",key:"focus_tower" as const},activity:[{sessionId:"s",key:"focus_tower" as const,part:2,at:"2026-10-10T10:05:00Z"}]};
  const html=renderToStaticMarkup(<LocaleProvider initial="ar"><LivingCityPreview initial={recovered} session={{...session,timer_state:"completed",completed:true,duration_seconds:300}} elapsed={300}/></LocaleProvider>);
- assert.match(html,/اتحفظ جزء جديد/);assert.doesNotMatch(html,/بانتظار تأكيد/);
+ assert.match(html,/حُفظ جزء جديد/);assert.doesNotMatch(html,/بانتظار تأكيد/);
 });
 
 test("pre-start building selection is native and disappears during the pinned session",()=>{
@@ -66,7 +66,7 @@ test("pre-start building selection is native and disappears during the pinned se
 });
 test("completed reward pending state never claims confirmed construction",()=>{
  const html=renderToStaticMarkup(<LocaleProvider initial="ar"><LivingCityPreview initial={{...state,active:null,recent:{sessionId:"s",key:"focus_tower"},pending:"s"}} session={{...session,timer_state:"completed",completed:true,duration_seconds:300}} elapsed={300}/></LocaleProvider>);
- assert.match(html,/بانتظار تأكيد الحفظ/);assert.doesNotMatch(html,/اتحفظ جزء جديد/);
+ assert.match(html,/بانتظار تأكيد الحفظ/);assert.doesNotMatch(html,/حُفظ جزء جديد/);
 });
 test("saved hidden-preview preference omits the WebGL host",()=>{
  const html=renderToStaticMarkup(<LocaleProvider initial="en"><ExperienceProvider initial={{...experienceDefaults,city_preview:false}}><LivingCityPreview initial={state} session={session} elapsed={150}/></ExperienceProvider></LocaleProvider>);

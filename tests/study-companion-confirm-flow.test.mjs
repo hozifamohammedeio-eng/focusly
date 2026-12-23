@@ -100,7 +100,7 @@ const session5pm = subjectName => [{ tool: "create_block", args: { title: "مذ�
 test("a session for a subject the student does not have: the card adds both, and confirm writes both rows", async () => {
   const proposal = await propose(session5pm("الكيمياء"));
   assert.deepEqual(proposal.pending.calls.map(call => call.tool), ["create_subject", "create_block"]);
-  assert.match(proposal.text, /مفيش عندك مادة اسمها «الكيمياء»/);
+  assert.match(proposal.text, /لا توجد لديك مادة باسم «الكيمياء»/);
   assert.equal(db.study_blocks.length, 0, "nothing is written before the confirmation");
   const done = await confirm(proposal);
   assert.equal(done.ok, true, done.text);
@@ -238,7 +238,7 @@ test("a task with a time stores it as the task's due time and the reply says so,
   const done = await confirm(proposal);
   assert.equal(done.ok, true, done.text);
   assert.match(done.text, /17:00/);
-  assert.match(done.text, /مش جلسة في المخطط/);
+  assert.match(done.text, /وليس جلسة في المخطط/);
   assert.equal(db.tasks.length, 1);
   assert.equal(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(db.tasks[0].due_at)), "17:00");
   assert.equal(db.study_blocks.length, 0, "a task never becomes a session");

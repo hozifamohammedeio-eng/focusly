@@ -193,11 +193,11 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
     });
   }
 
-  return <section className={styles.panel} role="region" aria-label={displayName ?? (locale === "ar" ? "رفيق المذاكرة" : "Study companion")}>
+  return <section className={styles.panel} role="region" aria-label={displayName ?? (locale === "ar" ? "رفيق الدراسة" : "Study companion")}>
     <header className={styles.header}>
       <span className={styles.avatarWrap}><CompanionAvatar state={state} size={40} /></span>
-      <div className={styles.headerText}><strong dir="auto">{displayName ?? (locale === "ar" ? "رفيق المذاكرة" : "Study companion")}</strong>
-        <span>{pending ? companionTone.working(locale) : locale === "ar" ? "معاك في يومك الدراسي" : "Here for your study day"}</span></div>
+      <div className={styles.headerText}><strong dir="auto">{displayName ?? (locale === "ar" ? "رفيق الدراسة" : "Study companion")}</strong>
+        <span>{pending ? companionTone.working(locale) : locale === "ar" ? "معك في يومك الدراسي" : "Here for your study day"}</span></div>
       <button type="button" className={styles.close} onClick={onClose} aria-label={t.close}>×</button>
     </header>
     <div className={styles.messages} role="log" aria-live="polite" aria-relevant="additions">
@@ -264,13 +264,13 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
         <ul className="mt-2 grid gap-1">{upcoming.map(item => <li key={item.id} dir="auto">{item.title} · {new Intl.DateTimeFormat(latinDigits(locale) === "ar" ? "ar-EG-u-nu-latn" : "en-US", { dateStyle: "short", timeStyle: "short", timeZone: zone }).format(new Date(item.remindAt))}</li>)}</ul>
       </details>}
       {!agentPending && !agentChoice && !plan && <div className={styles.quick}>
-        <button type="button" disabled={pending} onClick={() => { setMemory(null); setSessionMemory({}); setAgentPending(undefined); setAgentChoice(undefined); setMessages([{ role: "companion", text: locale === "ar" ? "مسحت سياق المحادثة المؤقت. المهام الحالية بنجيبها من التطبيق." : "Temporary conversation context cleared. Current tasks come from the app." }]); }}>
+        <button type="button" disabled={pending} onClick={() => { setMemory(null); setSessionMemory({}); setAgentPending(undefined); setAgentChoice(undefined); setMessages([{ role: "companion", text: locale === "ar" ? "مُسح سياق المحادثة المؤقت. تأتي المهام الحالية من التطبيق." : "Temporary conversation context cleared. Current tasks come from the app." }]); }}>
           {locale === "ar" ? "مسح سياق المحادثة" : "Clear conversation context"}</button>
         <button type="button" onClick={quickStudy} disabled={pending}>{t.studyNow}</button>
         <button type="button" onClick={() => { setPlanMode(true); setPlan(null); setAgentPending(undefined); }} disabled={pending}>{t.planDay}</button>
-        <button type="button" onClick={() => quickMessage(page === "tasks" ? locale === "ar" ? "مهامي النهاردة" : "My tasks today"
-          : locale === "ar" ? "إيه اللي عندي بكرة؟" : "What do I have tomorrow?")} disabled={pending}>
-          {page === "tasks" ? locale === "ar" ? "مهام النهاردة" : "Today's tasks" : locale === "ar" ? "بكرة" : "Tomorrow"}</button>
+        <button type="button" onClick={() => quickMessage(page === "tasks" ? locale === "ar" ? "اعرض مهام اليوم" : "My tasks today"
+          : locale === "ar" ? "اعرض جدول الغد" : "What do I have tomorrow?")} disabled={pending}>
+          {page === "tasks" ? locale === "ar" ? "مهام اليوم" : "Today's tasks" : locale === "ar" ? "غدًا" : "Tomorrow"}</button>
         <button type="button" onClick={() => { say(t.reminderPrompt); inputRef.current?.focus(); }} disabled={pending}>{t.remind}</button>
       </div>}
       <p className={styles.aiNotice}>{AI_NOTICE[locale]}</p>
@@ -282,7 +282,7 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
           event.target.style.height = `${Math.min(event.target.scrollHeight, 120)}px`;
         }} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
           event.preventDefault(); event.currentTarget.form?.requestSubmit();
-        } }} placeholder={locale === "ar" ? "قولّي عايز تعمل إيه…" : "Ask me anything about your study day…"}
+        } }} placeholder={locale === "ar" ? "اكتب ما تريد إنجازه…" : "Ask me anything about your study day…"}
           maxLength={500} rows={1} disabled={pending} dir="auto" />
         <Button type="submit" disabled={pending || !draft.trim()} aria-label={t.send}>{t.send}</Button>
       </form>

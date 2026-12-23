@@ -90,7 +90,7 @@ test("resource explanation and bilingual RTL rendering stay lightweight", () => 
   assert.match(en, /href="\/app\/achievements"/);
   assert.match(en, /href="\/app\/city"/);
   assert.match(ar, /dir="rtl"/);
-  assert.match(ar, /وقت مذاكرتك حسب المادة/);
+  assert.match(ar, /وقت دراستك حسب المادة/);
   assert.match(ar, /عام \/ بدون مادة/);
 });
 

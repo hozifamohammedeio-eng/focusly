@@ -8,11 +8,11 @@ export const statisticsCopy = {
     progression: "How studying grows your world", progressionHint: "Completed study activity earns trusted rewards. They help unlock Achievements and grow your City automatically.", xp: "XP", xpHint: "Tracks your overall learning progress.", coins: "Coins", coinsHint: "Help fund automatic City construction.", points: "Construction Points", pointsHint: "Work with Coins to grow City buildings.", achievements: "See Achievements", city: "Explore City", minutes: "min", today: "Today",
   },
   ar: {
-    eyebrow: "FOCUSLY · تقدمك", title: "مجهودك بيتراكم.", intro: "نظرة واضحة على تركيزك وانتظامك ووقت مذاكرتك.",
-    week: "أسبوع مذاكرتك", weekHint: "من السبت للجمعة حسب المنطقة الزمنية المحفوظة.", focusTime: "التركيز هذا الأسبوع", sessions: "جلسات هذا الأسبوع", activeDays: "أيام المذاكرة", days: "أيام", streak: "سلسلة المذاكرة", streakHint: "أيام متتالية تنتهي اليوم أو أمس.",
-    subjectTitle: "وقت مذاكرتك حسب المادة", subjectHint: "نسبة وقت التركيز المكتمل منذ البداية.", unassigned: "عام / بدون مادة", missingSubject: "مادة محذوفة", share: "من وقت المذاكرة", noSubjects: "أكمل جلسة تركيز بمادة لتظهر تفاصيلها هنا.",
+    eyebrow: "FOCUSLY · تقدمك", title: "جهدك يتراكم.", intro: "نظرة واضحة على تركيزك وانتظامك ووقت دراستك.",
+    week: "أسبوعك الدراسي", weekHint: "من السبت إلى الجمعة حسب المنطقة الزمنية المحفوظة.", focusTime: "التركيز هذا الأسبوع", sessions: "جلسات هذا الأسبوع", activeDays: "أيام الدراسة", days: "أيام", streak: "سلسلة الدراسة", streakHint: "أيام متتالية تنتهي اليوم أو أمس.",
+    subjectTitle: "وقت دراستك حسب المادة", subjectHint: "نسبة وقت التركيز المكتمل منذ البداية.", unassigned: "عام / بدون مادة", missingSubject: "مادة محذوفة", share: "من وقت الدراسة", noSubjects: "أكمل جلسة تركيز بمادة لتظهر تفاصيلها هنا.",
     recent: "الجلسات الأخيرة", allTime: "إجمالي التركيز", totalSessions: "إجمالي الجلسات", noRecent: "ستظهر جلساتك المكتملة هنا.",
-    emptyTitle: "رحلتك تبدأ بجلسة واحدة.", emptyHint: "أكمل جلسة تركيز لتبدأ إحصاءات الأسبوع والمواد وأيام المذاكرة.", startFocus: "ابدأ التركيز", noWeek: "لا توجد جلسات تركيز هذا الأسبوع بعد.",
-    progression: "كيف تبني مذاكرتك عالمك", progressionHint: "نشاط المذاكرة المكتمل يمنح مكافآت مؤكدة تساعد في فتح الإنجازات ونمو المدينة تلقائيًا.", xp: "XP", xpHint: "يوضح تقدمك العام في المذاكرة.", coins: "العملات", coinsHint: "تساعد في تمويل بناء المدينة تلقائيًا.", points: "نقاط البناء", pointsHint: "تعمل مع العملات لتطوير مباني المدينة.", achievements: "شاهد الإنجازات", city: "استكشف المدينة", minutes: "د", today: "اليوم",
+    emptyTitle: "رحلتك تبدأ بجلسة واحدة.", emptyHint: "أكمل جلسة تركيز لتبدأ إحصاءات الأسبوع والمواد وأيام الدراسة.", startFocus: "ابدأ التركيز", noWeek: "لا توجد جلسات تركيز هذا الأسبوع بعد.",
+    progression: "كيف تبني دراستك عالمك", progressionHint: "نشاط الدراسة المكتمل يمنح مكافآت مؤكدة تساعد في فتح الإنجازات ونمو المدينة تلقائيًا.", xp: "XP", xpHint: "يوضح تقدمك العام في الدراسة.", coins: "العملات", coinsHint: "تساعد في تمويل بناء المدينة تلقائيًا.", points: "نقاط البناء", pointsHint: "تعمل مع العملات لتطوير مباني المدينة.", achievements: "شاهد الإنجازات", city: "استكشف المدينة", minutes: "د", today: "اليوم",
   },
 } as const;

@@ -21,6 +21,7 @@ import { useLocale } from "@/features/i18n/locale-provider";
 import { useCopy } from "@/features/i18n/use-copy";
 import { subjectLabel } from "@/features/i18n/phase2";
 import { phase3 } from "@/features/i18n/phase3";
+import { arabicCount } from "@/features/i18n/plural";
 import type { PlanningData } from "./data";
 import { mutate } from "./actions";
 import { ChallengeRewardToast } from "@/features/challenges/reward-toast";
@@ -57,13 +58,13 @@ const FOCUSLY_DAILY_MOTIVATION = {
   ar: [
     "ابدأ بالقليل، والاستمرار سيصنع الفرق.",
     "ساعة مركزة اليوم أفضل من خطة مثالية لم تبدأ.",
-    "كل جلسة مذاكرة تقرّبك خطوة من هدفك.",
+    "كل جلسة دراسة تقرّبك خطوة من هدفك.",
     "ركز على المهمة التي أمامك الآن، والباقي يأتي بعد ذلك.",
     "التقدم الهادئ ما زال تقدمًا.",
     "لا تحتاج إلى إنجاز كل شيء اليوم، فقط ابدأ بالأهم.",
     "اجعل هدف اليوم واضحًا، ثم ابدأ.",
     "الاستمرارية أقوى من الحماس المؤقت.",
-    "مجهود صغير ومتكرر يصنع نتيجة كبيرة.",
+    "جهد صغير ومتكرر يصنع نتيجة كبيرة.",
     "ابدأ حتى لو لم تشعر أنك مستعد تمامًا.",
     "كل خطوة صغيرة اليوم تسهّل عليك الغد.",
     "مهمتك ليست أن تكون مثاليًا، بل أن تتقدم.",
@@ -700,7 +701,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
             </div>
 
             <span className="muted text-sm">
-              {number(filtered.length)} {t.tasks}
+              {locale === "ar" ? arabicCount(filtered.length, { one: "مهمة واحدة", two: "مهمتان", few: "مهام", many: "مهمة" }) : `${number(filtered.length)} ${t.tasks}`}
             </span>
           </div>
 
@@ -904,7 +905,7 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
                           locale,
                         )}`}
                       >
-                        + {t.tasks}
+                        + {locale === "ar" ? t.newTask : t.tasks}
                       </Button>
                       <ButtonLink href={`/app/tasks?date=${d}`} variant="ghost">
                         {t.viewDay}

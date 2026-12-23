@@ -27,19 +27,19 @@ const copy = {
     cooldown: (seconds: number) => `Resend available in ${seconds}s`,
   },
   ar: {
-    title: "أكد إيميلك 📩",
+    title: "أكّد بريدك الإلكتروني",
     intro: "افتح رسالة Focusly واضغط على زر التأكيد.",
-    missing: "مش لاقي الرسالة؟ دور في Spam / الرسائل غير المرغوب فيها / Promotions.",
-    sentTo: "اترسلت إلى",
+    missing: "إذا لم تجد الرسالة، فابحث في مجلد Spam أو Promotions.",
+    sentTo: "أُرسلت إلى",
     gmail: "فتح Gmail",
     resend: "إعادة إرسال الرسالة",
     change: "تغيير البريد",
-    check: "أكدت البريد",
-    sent: "اتبعتت تاني ✅ ولو مش ظاهرة في Inbox، راجع Spam / Junk.",
-    rateLimit: "استنى شوية قبل ما تطلب رسالة تانية.",
-    unavailable: "مش قادرين نبعت الرسالة دلوقتي. جرّب كمان شوية.",
-    waiting: "لسه ما وصلناش تأكيد البريد. افتح الرابط في المتصفح ده أو جرّب كمان شوية.",
-    checking: "بنتأكد…",
+    check: "أكّدت البريد",
+    sent: "أُرسلت الرسالة مرة أخرى. إذا لم تظهر في Inbox، فراجع Spam أو Junk.",
+    rateLimit: "انتظر قليلًا قبل طلب رسالة أخرى.",
+    unavailable: "تعذّر إرسال الرسالة الآن. حاول مرة أخرى بعد قليل.",
+    waiting: "لم يصلنا تأكيد البريد بعد. افتح الرابط في هذا المتصفح أو حاول مرة أخرى بعد قليل.",
+    checking: "جارٍ التحقق…",
     cooldown: (seconds: number) => `إعادة الإرسال بعد ${seconds} ث`,
   },
 } as const;
@@ -83,12 +83,12 @@ export function ConfirmationScreen({ email, gmail, resendAt, initialNotice = fal
       <section className="auth-form max-w-xl" dir={locale === "ar" ? "rtl" : "ltr"}>
         <div className="auth-stack"><Logo size={44} wordmark /><LanguageChoice /></div>
         {notice ? <div>
-          <h1 className="text-3xl font-semibold tracking-tight">{locale === "ar" ? "رسالة التأكيد اتبعتت 📩" : "Confirmation email sent 📩"}</h1>
-          <p className="muted mt-4">{locale === "ar" ? "بعتنالك رسالة على:" : "We sent a confirmation email to:"}</p>
+          <h1 className="text-3xl font-semibold tracking-tight">{locale === "ar" ? "أُرسلت رسالة التأكيد" : "Confirmation email sent 📩"}</h1>
+          <p className="muted mt-4">{locale === "ar" ? "أرسلنا رسالة إلى:" : "We sent a confirmation email to:"}</p>
           <p className="auth-email mt-2" dir="ltr">{email}</p>
           <div className="auth-info mt-6" role="note">
-            <strong>{locale === "ar" ? "مهم 👀" : "Good to know"}</strong>
-            <p className="mt-2">{locale === "ar" ? "لو مش لاقي الرسالة قدامك في Inbox، افتح Spam أو Junk لأن رسالة التأكيد ممكن تظهر هناك." : "Can’t see it in your Inbox? Check Spam or Junk — confirmation emails can sometimes appear there."}</p>
+            <strong>{locale === "ar" ? "ملاحظة مهمة" : "Good to know"}</strong>
+            <p className="mt-2">{locale === "ar" ? "إذا لم تجد الرسالة في Inbox، فافتح Spam أو Junk، فقد تظهر رسالة التأكيد هناك." : "Can’t see it in your Inbox? Check Spam or Junk — confirmation emails can sometimes appear there."}</p>
           </div>
           <Button className="mt-6 min-h-12 w-full" onClick={() => { setNotice(false); window.history.replaceState(null, "", "/confirm-email"); window.requestAnimationFrame(() => title.current?.focus()); }}>{locale === "ar" ? "فهمت" : "Got it"}</Button>
         </div> : <>
@@ -106,7 +106,7 @@ export function ConfirmationScreen({ email, gmail, resendAt, initialNotice = fal
         </div>
         {state.status && <p className="mt-5 text-sm" role={state.status === "sent" ? "status" : "alert"}>{t[state.status === "missing" ? "unavailable" : state.status]}</p>}
         {checkMessage && <p className="mt-5 text-sm" role="status">{t[checkMessage]}</p>}
-        <p className="muted mt-6 text-sm"><Link href="/login" className="underline underline-offset-4">{locale === "ar" ? "العودة لتسجيل الدخول" : "Back to login"}</Link></p>
+        <p className="muted mt-6 text-sm"><Link href="/login" className="underline underline-offset-4">{locale === "ar" ? "العودة إلى تسجيل الدخول" : "Back to login"}</Link></p>
         </>}
       </section>
     </main>

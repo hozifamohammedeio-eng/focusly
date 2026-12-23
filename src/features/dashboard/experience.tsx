@@ -11,6 +11,7 @@ import { useLocale } from "@/features/i18n/locale-provider";
 import { useCopy } from "@/features/i18n/use-copy";
 import { subjectLabel } from "@/features/i18n/phase2";
 import { dashboardCopy } from "@/features/i18n/dashboard";
+import { dayWord } from "@/features/i18n/plural";
 import { city3dCopy } from "@/features/i18n/city3d";
 import { achievementCopy } from "@/features/i18n/achievements";
 import type { DashboardData } from "./data";
@@ -100,7 +101,7 @@ export function DashboardExperience({ data }: { data: DashboardData }) {
             <span className="lq-tube" aria-hidden="true">{day.seconds > 0 && <span style={{ blockSize: `${Math.max(8, Math.min(100, day.seconds / Math.max(3600, ...focus.days.map(item => item.seconds)) * 100))}%` }} />}</span>
             <small aria-hidden="true">{formatDay(day.day, locale, { weekday: "narrow" })}</small>
           </div>)}</div>
-          <p className={styles.softNote}>{focus.weekSeconds === 0 ? t.weekEmpty : <>{t.studyDays}: {number(focus.studyDays)} · {t.streak}: {number(focus.streak)} {t.days}</>}</p>
+          <p className={styles.softNote}>{focus.weekSeconds === 0 ? t.weekEmpty : <>{t.studyDays}: {number(focus.studyDays)} · {t.streak}: {number(focus.streak)} {dayWord(focus.streak, locale)}</>}</p>
         </>}
       </section>
 

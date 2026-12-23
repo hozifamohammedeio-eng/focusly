@@ -21,7 +21,7 @@ export async function consumeAiQuota(client: unknown, feature: AiFeature): Promi
 }
 
 export const AI_LIMIT_MESSAGE = {
-  day: { ar: "وصلت للحد اليومي للمساعد الذكي. جرّب تاني بكرة.", en: "You've reached today's AI limit. Please try again tomorrow." },
-  minute: { ar: "طلبات كتير ورا بعض. استنى دقيقة وجرّب تاني.", en: "Too many requests in a row. Wait a minute and try again." },
-  unavailable: { ar: "مساعد الذكاء الاصطناعي مش متاح دلوقتي.", en: "The AI assistant isn't available right now." },
+  day: { ar: "وصلت إلى الحد اليومي للمساعد الذكي. حاول مرة أخرى غدًا.", en: "You've reached today's AI limit. Please try again tomorrow." },
+  minute: { ar: "أرسلت طلبات كثيرة متتالية. انتظر دقيقة ثم حاول مرة أخرى.", en: "Too many requests in a row. Wait a minute and try again." },
+  unavailable: { ar: "مساعد الذكاء الاصطناعي غير متاح الآن.", en: "The AI assistant isn't available right now." },
 } as const;

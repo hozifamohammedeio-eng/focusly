@@ -85,7 +85,7 @@ function ProfileForm({
         {!validEducation(educationFrom(profile)) && (
           <p className="muted" role="status">
             {locale === "ar"
-              ? "كمّل بيانات نظامك الدراسي لتحصل على اقتراحات أدق. موادك وبياناتك السابقة محفوظة."
+              ? "أكمل بيانات نظامك الدراسي لتحصل على اقتراحات أدق. موادك وبياناتك السابقة محفوظة."
               : "Complete your education details for accurate suggestions. Your existing subjects and history are preserved."}
           </p>
         )}
@@ -391,7 +391,7 @@ export function ProfileView({
       <div className="profile-content">
         <section className="profile-facts" aria-labelledby="profile-study-title">
           <h2 id="profile-study-title" className="text-lg font-semibold">
-            {locale === "ar" ? "ملخص المذاكرة" : "Study at a glance"}
+            {locale === "ar" ? "ملخص الدراسة" : "Study at a glance"}
           </h2>
           <dl className="profile-facts-grid">
           {[

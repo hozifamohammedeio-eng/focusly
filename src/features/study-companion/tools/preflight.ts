@@ -57,8 +57,8 @@ function check(call: AgentCall, snapshot: AgentSnapshot, locale: Locale, memory:
   };
   const day = a.day ? resolveDay(a.day, snapshot.today) : null;
   const time = a.time ? resolveTime(a.time) : null;
-  if (a.day && !day) return fail("I need a clear day for that.", "محتاج أعرف اليوم بالضبط.");
-  if (a.time && !time) return fail("What time should I use?", "تحب الساعة كام؟");
+  if (a.day && !day) return fail("I need a clear day for that.", "أحتاج إلى معرفة اليوم بالتحديد.");
+  if (a.time && !time) return fail("What time should I use?", "حدّد الساعة المناسبة.");
   /** Use the exact name only when it leads back to the same row; otherwise keep what was asked. */
   const pin = <T extends { id: string }>(found: T, name: string, again: Match<T>) =>
     again.kind === "found" && again.value.id === found.id ? { query: name } : {};
@@ -75,7 +75,7 @@ function check(call: AgentCall, snapshot: AgentSnapshot, locale: Locale, memory:
     return { calls: [{ tool: "create_subject", args: { title: name } },
       { tool: call.tool, args: { ...a, subject: name, title: a.title ?? name } }],
       message: say(locale, `You don't have a subject called "${name}". Add it and the ${call.tool === "create_block" ? "session" : "task"}?`,
-        `مفيش عندك مادة اسمها «${name}». ${companionTone.confirm(locale, 2)}`) };
+        `لا توجد لديك مادة باسم «${name}». ${companionTone.confirm(locale, 2)}`) };
   };
 
   switch (call.tool) {
@@ -111,28 +111,28 @@ function check(call: AgentCall, snapshot: AgentSnapshot, locale: Locale, memory:
       return { calls: [{ tool: call.tool, args: { ...a, ...pin(item, item.title, reminderMatch(snapshot, item.title, null)) } }] };
     }
     case "create_reminder": {
-      if (!day) return fail("Which day should I remind you?", "تحب أفكرك في أنهي يوم؟");
-      if (!time) return fail("What time should I use?", "تحب الساعة كام؟");
+      if (!day) return fail("Which day should I remind you?", "حدّد يوم التذكير.");
+      if (!time) return fail("What time should I use?", "حدّد الساعة المناسبة.");
       return reminderFromLocal(a.title ?? "", day, time, snapshot.zone, Date.parse(snapshot.now), snapshot.owner)
-        ? { calls: [call] } : fail("That reminder needs a title and a future time.", "التذكير محتاج عنوان ووقت جاي.");
+        ? { calls: [call] } : fail("That reminder needs a title and a future time.", "يحتاج التذكير إلى عنوان ووقت قادم.");
     }
     case "create_task": {
-      if (!day) return fail("Which day should I put that task on?", "تحب أحط المهمة في أنهي يوم؟");
-      if (!a.title?.trim()) return fail("What should the task be called?", "المهمة اسمها إيه؟");
+      if (!day) return fail("Which day should I put that task on?", "حدّد اليوم الذي تريد وضع المهمة فيه.");
+      if (!a.title?.trim()) return fail("What should the task be called?", "اكتب اسم المهمة.");
       return a.subject ? withSubject(a.subject) : { calls: [call] };
     }
     case "create_block": {
-      if (!day) return fail("Which day should I add that session?", "تحب أضيف الجلسة في أنهي يوم؟");
-      if (!time) return fail("What time should I use?", "تحب الساعة كام؟");
+      if (!day) return fail("Which day should I add that session?", "حدّد اليوم الذي تريد إضافة الجلسة فيه.");
+      if (!time) return fail("What time should I use?", "حدّد الساعة المناسبة.");
       if (a.subject) return withSubject(a.subject);
       // A session needs a subject in Planner. Offer the student's own when none was named.
       const rows = snapshot.subjects.filter(subject => !subject.archived);
       const named = a.title ? subjectMatch(snapshot, a.title, null) : null;
       if (named?.kind === "found") return { calls: [{ tool: call.tool, args: { ...a, subject: named.value.name } }] };
-      return rows.length ? { fail: say(locale, "Which subject is this study session for?", "جلسة المذاكرة دي لأي مادة؟"),
+      return rows.length ? { fail: say(locale, "Which subject is this study session for?", "حدّد مادة جلسة الدراسة."),
         call: { tool: call.tool, args: { ...a, subject: "it" } },
         choices: rows.slice(0, 8).map(row => ({ ref: refFor("subject", row), label: row.name })) }
-        : fail("Add a subject first, then I can schedule it.", "ضيف مادة الأول، وبعدين أحطها في المخطط.");
+        : fail("Add a subject first, then I can schedule it.", "أضف مادة أولًا، ثم يمكنني وضعها في المخطط.");
     }
     default: return { calls: [call] };
   }

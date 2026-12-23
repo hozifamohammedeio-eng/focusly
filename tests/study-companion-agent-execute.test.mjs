@@ -57,7 +57,7 @@ test("task completion uses existing trusted mutation, not a fake reward write", 
   assert.equal(globalThis.__agentForm.entity,"tasks");
   assert.equal(globalThis.__agentForm.action,"complete");
   assert.equal(globalThis.__agentForm.completed,"true");
-  assert.match(result.message,/مكتملة/);
+  assert.match(result.message,/اكتملت المهمة/);
 });
 test("failed task completion never claims success", async () => {
   const {student} = fakeStudent();

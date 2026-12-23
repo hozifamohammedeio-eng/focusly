@@ -135,7 +135,7 @@ test("task receipt: coins for the new city with the flag on, today's answer with
 test("task receipt text: coins and balance, nothing about building", () => {
   for (const locale of ["ar", "en"] as const) {
     const html = renderToStaticMarkup(<LocaleProvider initial={locale}><CityCoinsToast coins={{ earned: 2, balance: 16 }} message="done!" onDismiss={() => {}} /></LocaleProvider>);
-    assert.ok(html.includes(city3dCopy[locale].taskCoins(2, 16))); assert.ok(html.includes("done!")); assert.equal(html.split("study-toast").length, 2, "one notice, nothing covers it"); assert.match(html, /href="\/app\/city"/); assert.doesNotMatch(html, /floor|اتبنى|كبرت/);
+    assert.ok(html.includes(city3dCopy[locale].taskCoins(2, 16))); assert.ok(html.includes("done!")); assert.equal(html.split("study-toast").length, 2, "one notice, nothing covers it"); assert.match(html, /href="\/app\/city"/); assert.doesNotMatch(html, /floor|بناء الطابق|توسّعت/);
   }
 });
 
@@ -164,8 +164,8 @@ test("assistant: reads the new city with the flag on, answers as today with it o
       "@/features/city/data": { getCityOverview: async () => ({ buildings: [{ level: 2 }, { level: 1 }], balances: { coins: 16, constructionPoints: 4 } }) }, "node:crypto": await import("node:crypto") });
     const result = await executeTool!({ tool, args: {} }, { locale, today: "2026-12-22", zone: "UTC", tasks: [], subjects: [], blocks: [], reminders: [] }, { client, user: { id: "owner" } }, locale, null, "request", 0);
     const message = String(result.message), t = city3dCopy[locale].assistant;
-    if (old(mode)) assert.match(message, tool === "read_city" ? locale === "ar" ? /^مدينتك فيها 3 مستويات مباني\. عندك 16 عملة و4 نقطة بناء\.$/ : /^Your City has 3 building levels\./ : locale === "ar" ? /و3 مستويات مدينة\.$/ : /and 3 City levels\.$/, mode);
-    else if (mode === "on") { const v = summary.cityV2Summary((stateModule.cityV2Read(answer()) as { state: import("../src/features/city3d/state").CityV2State }).state); assert.ok(message.includes(tool === "read_city" ? t.city(v) : t.floors(v)), message); assert.doesNotMatch(message, /مستويات|levels|نقطة بناء|construction/); }
+    if (old(mode)) assert.match(message, tool === "read_city" ? locale === "ar" ? /^مستويات مباني مدينتك: 3، والعملات: 16، ونقاط البناء: 4\.$/ : /^Your City has 3 building levels\./ : locale === "ar" ? /ومستويات المدينة: 3\.$/ : /and 3 City levels\.$/, mode);
+    else if (mode === "on") { const v = summary.cityV2Summary((stateModule.cityV2Read(answer()) as { state: import("../src/features/city3d/state").CityV2State }).state); assert.ok(message.includes(tool === "read_city" ? t.city(v) : t.floors(v)), message); assert.doesNotMatch(message, /مستويات|levels|نقاط البناء|construction/); }
     else assert.ok(message.includes(t.unavailable), message);
     assert.equal(calls.some(c => /upgrade|select_city|mark_city|claim/.test(c)), false); if (mode.startsWith("off")) assert.equal(calls.includes("get_city_v2"), false);
   }

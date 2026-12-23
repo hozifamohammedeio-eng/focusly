@@ -42,7 +42,7 @@ test("a message over the cap is rejected by the server action with a friendly EN
   assert.equal(en.ok, false); assert.equal(ar.ok, false);
   assert.match(en.text, /too long.*500 characters/);
   assert.match(ar.text, /طويلة.*500/);
-  assert.doesNotMatch(en.text + ar.text, /isn't clear|مش واضح/, "not the old generic message");
+  assert.doesNotMatch(en.text + ar.text, /isn't clear|غير واضح/, "not the old generic message");
   assert.equal(globalThis.__interpreted, 0); assert.deepEqual(globalThis.__executed, []);
   // Exactly at the cap is still accepted (and goes to the model).
   globalThis.__decision = { message: "ok", explicit: false, calls: [] };

@@ -107,7 +107,7 @@ export function ConstructionCity({ readOnly = false, timezone = "UTC", state, se
       <p className={styles.muted}>{t.frozen}</p><p className={styles.muted}>{t.rule}</p><p className={styles.muted}>{t.legacy}</p>
     </div>
     {!readOnly && <BuildingStoryCard key={selected} building={selected} locale={locale} timezone={timezone} />}
-    {!readOnly && state.target === selected && <Link href="/app/focus">{locale === "ar" ? "ابدأ جلسة للمبنى ده" : "Start a session for this building"}</Link>}
+    {!readOnly && state.target === selected && <Link href="/app/focus">{locale === "ar" ? "ابدأ جلسة لهذا المبنى" : "Start a session for this building"}</Link>}
     <h3 className={styles.muted} style={{ marginBlockStart: 18 }}>{t.activity}</h3>
     {state.activity.length ? <ol className={styles.activity}>{state.activity.map(a => <li key={a.sessionId}><span>{names[a.key]} · {t.labels[a.part - 1]}</span><time dateTime={a.at}>{new Intl.DateTimeFormat(latinDigits(locale), { dateStyle: "medium", timeZone: timezone }).format(new Date(a.at))}</time></li>)}</ol> : <p className={styles.muted}>{t.noActivity}</p>}
   </section>;

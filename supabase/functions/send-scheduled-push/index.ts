@@ -27,7 +27,7 @@ function reminderBody(
 ) {
   if (locale === "ar") {
     if (minutes === 0) {
-      return `موعد ${title} دلوقتي.`;
+      return `حان الآن موعد ${title}.`;
     }
 
     if (minutes === 60) {
@@ -39,7 +39,7 @@ function reminderBody(
     }
 
     if (minutes === 1440) {
-      return `موعد ${title} بكرة.`;
+      return `موعد ${title} غدًا.`;
     }
 
     return `موعد ${title} بعد ${minutes} دقيقة.`;

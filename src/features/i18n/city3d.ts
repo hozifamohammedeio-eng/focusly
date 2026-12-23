@@ -2,6 +2,7 @@ import type { BuildingId, Difficulty, Phase } from "@/features/city3d/model";
 import type { FloorOutcome } from "@/features/city3d/state";
 import type { CityV2Summary } from "@/features/city3d/summary";
 import type { Locale } from "./messages";
+import { arabicCount, arabicWord } from "./plural";
 
 type TourStep = { title: string; body: string; next: string };
 
@@ -46,81 +47,83 @@ export type City3DStrings = {
   why2D: Record<"no_webgl" | "software" | "weak" | "failed" | "slow" | "forced", string>;
 };
 
-const arSessions = (n: number) => n === 1 ? "جلسة واحدة" : n === 2 ? "جلستين" : n < 11 ? `${n} جلسات` : `${n} جلسة`;
-const arMinutes = (n: number) => n === 0 ? "0 دقيقة" : n === 1 ? "دقيقة واحدة" : n === 2 ? "دقيقتين" : n < 11 ? `${n} دقايق` : `${n} دقيقة`;
-const arCoins = (n: number) => n === 1 ? "عملة واحدة" : n === 2 ? "عملتين" : n > 2 && n < 11 ? `${n} عملات` : `${n} عملة`;
+const arSessions = (n: number, two = "جلستين") => arabicCount(n, { one: "جلسة واحدة", two, few: "جلسات", many: "جلسة" });
+const arMinutes = (n: number, two = "دقيقتين") => arabicCount(n, { one: "دقيقة واحدة", two, few: "دقائق", many: "دقيقة" });
+const arCoins = (n: number, two = "عملتين") => arabicCount(n, { one: "عملة واحدة", two, few: "عملات", many: "عملة" });
+const arFloors = (n: number) => arabicCount(n, { one: "طابق واحد", two: "طابقان", few: "طوابق", many: "طابقًا", other: "طابق" });
+const arFloorWord = (n: number) => arabicWord(n, { few: "طوابق", many: "طابقًا", other: "طابق" });
 const enCoins = (n: number) => n === 1 ? "1 coin" : `${n} coins`;
 const enMinutes = (n: number) => n === 1 ? "1 minute" : `${n} minutes`;
 
 export const city3dCopy: Record<Locale, City3DStrings> = {
   ar: {
-    title: "مدينتك", loading: "بنجهّز المدينة…", failed: "العرض 3D مش شغال على الجهاز ده دلوقتي.", retry: "جرّب تاني",
-    canvasLabel: "مدينة ثلاثية الأبعاد. اسحب للدوران، وقرّب بالعجلة أو بإصبعين، أو استخدم الأسهم. اختار مبنى من القايمة تحت عشان تشوف بياناته",
-    buildingsLabel: "المباني", close: "إغلاق البيانات", seeFinished: "شوف المدينة كاملة", skip: "تخطّي",
-    summary: (h, need, done, others) => `برج المواظبة: ${h} من ${need} دور · ${done} من ${others} مباني خلصت`,
+    title: "مدينتك", loading: "جارٍ تجهيز المدينة…", failed: "العرض 3D لا يعمل على هذا الجهاز الآن.", retry: "حاول مرة أخرى",
+    canvasLabel: "مدينة ثلاثية الأبعاد. اسحب للدوران، وقرّب بالعجلة أو بإصبعين، أو استخدم الأسهم. اختر مبنى من القائمة أدناه لعرض بياناته",
+    buildingsLabel: "المباني", close: "إغلاق البيانات", seeFinished: "عرض المدينة كاملة", skip: "تخطّي",
+    summary: (h, need, done, others) => `برج المواظبة: ${h} من ${need} ${arFloorWord(need)} · ${done} من ${others} مبنى مكتمل`,
     of: (n, need) => `${n} من ${need}`,
-    floorsOf: (need, full) => `من ${need} ${need < 11 ? "أدوار" : "دور"}${full ? "، خلص" : ""}`,
-    height: "الارتفاع", focusTime: "وقت التركيز", remaining: "الباقي", complete: "خلص",
-    metres: n => `${n} م`, minutes: m => m < 60 ? arMinutes(m) : `${+(m / 60).toFixed(1)} ساعة`,
-    sessionsLeft: arSessions,
-    startFocus: "جلسة تركيز = دور جديد", upgrade: name => `طوّره: ${name}`, maxed: "وصل لآخر تطوير",
-    locked: (left, started) => `خلّص ${left} من المباني عشان ${started ? "تكمّل" : "تبدأ"} البرج`,
+    floorsOf: (need, full) => `من ${need} ${arFloorWord(need)}${full ? "، مكتمل" : ""}`,
+    height: "الارتفاع", focusTime: "وقت التركيز", remaining: "المتبقي", complete: "مكتمل",
+    metres: n => `${n} م`, minutes: m => m < 60 ? arMinutes(m, "دقيقتان") : `${+(m / 60).toFixed(1)} ساعة`,
+    sessionsLeft: n => arSessions(n, "جلستان"),
+    startFocus: "ابدأ جلسة لبناء طابق", upgrade: name => `تطوير: ${name}`, maxed: "اكتملت كل التطويرات",
+    locked: (left, started) => `أكمل ${arabicCount(left, { one: "مبنى واحدًا", two: "مبنيين", few: "مبانٍ", many: "مبنى" })} ${started ? "لمتابعة البرج" : "لبدء البرج"}`,
     difficulty: { goal: "الهدف الأكبر", easy: "سهل", medium: "متوسط", hard: "صعب" },
-    upgrades: ["إضاءة الواجهة", "حدايق معلّقة", "تاج البرج"], upgradesDone: (n, total) => `التطويرات: ${n} من ${total}`,
+    upgrades: ["إضاءة الواجهة", "حدائق معلّقة", "تاج البرج"], upgradesDone: (n, total) => `التطويرات: ${n} من ${total}`,
     phases: { sunrise: "الشروق", day: "النهار", sunset: "المغرب", night: "الليل" },
-    names: { hero: "برج المواظبة", lib: "مكتبة الصبر", arch: "بوابة المستقبل", wave: "برج النَفَس الطويل", needle: "مرصد الهدف", deco: "برج البداية", hex: "برج التركيز", park: "حديقة الهدوء", sail: "برج الهمّة", twin: "برجين الصحبة", gem: "ورشة الإتقان", arena: "ساحة الإنجاز" },
-    descriptions: { hero: "أعلى برج في المدينة. كل اللي بتبنيه بيوصّلك له", lib: "طوابق متراكبة زي رصّة كتب", arch: "برجين بيتقابلوا فوق في بوابة", wave: "واجهة متموّجة زي الموج", needle: "برج مراقبة شايف المدينة كلها", deco: "ناطحة سحاب متدرّجة", hex: "كريستالة سداسية بحواف منوّرة", park: "قبة زجاج وأشجار مضيئة", sail: "شراع زجاج على وسط المدينة", twin: "برجين بينهم جسور معلّقة", gem: "برج بيضاوي بهيكل ماسي", arena: "استاد على البحر" },
+    names: { hero: "برج المواظبة", lib: "مكتبة الصبر", arch: "بوابة المستقبل", wave: "برج النَّفَس الطويل", needle: "مرصد الهدف", deco: "برج البداية", hex: "برج التركيز", park: "حديقة الهدوء", sail: "برج الهمّة", twin: "برجا الصحبة", gem: "ورشة الإتقان", arena: "ساحة الإنجاز" },
+    descriptions: { hero: "أعلى برج في المدينة. كل ما تبنيه يقرّبك منه", lib: "طوابق متراصّة مثل كومة كتب", arch: "برجان يلتقيان في الأعلى على شكل بوابة", wave: "واجهة متموّجة مثل أمواج البحر", needle: "برج مراقبة يطلّ على المدينة كلها", deco: "ناطحة سحاب متدرّجة", hex: "بلورة سداسية بحواف مضيئة", park: "قبة زجاجية وأشجار مضيئة", sail: "شراع زجاجي في وسط المدينة", twin: "برجان تصل بينهما جسور معلّقة", gem: "برج بيضاوي بهيكل ماسي", arena: "ملعب رياضي على البحر" },
     tour: [
-      { title: "دي مدينتك لما تخلص", body: "12 معلم بيتبنوا من مذاكرتك إنت. بص عليها وهي بتطلع قدامك.", next: "وإيه البرج الكبير ده؟" },
-      { title: "برج المواظبة هو هدفك", body: "أعلى برج في المدينة، 60 دور. كل مجموعة مباني تخلّصها بتفتح لك أدوار جديدة فيه.", next: "وبعد ما أخلص البناء؟" },
-      { title: "بعد البناء ييجي التطوير", body: "نوّر الواجهات، وازرع حدايق معلّقة، وحط تاج لكل برج.", next: "أنا جاهز" },
-      { title: "ودلوقتي دورك", body: "المدينة رجعت أرض فاضية. كل جلسة تركيز تخلّصها بتبني دور، وهنبدأ بمبنى سهل من 3 أدوار.", next: "ابدأ أول مبنى" },
+      { title: "هذه مدينتك عند اكتمالها", body: "12 معلمًا تُبنى من دراستك أنت. شاهدها وهي ترتفع أمامك.", next: "تعرّف على البرج الأكبر" },
+      { title: "برج المواظبة هو هدفك", body: "أعلى برج في المدينة، 60 طابقًا. كل مجموعة مبانٍ تكملها تفتح لك طوابق جديدة فيه.", next: "ما بعد البناء" },
+      { title: "بعد البناء يأتي التطوير", body: "أضئ الواجهات، وازرع حدائق معلّقة، وضع تاجًا لكل برج.", next: "أنا مستعد" },
+      { title: "والآن حان دورك", body: "عادت المدينة أرضًا خالية. كل جلسة تركيز تكملها تبني طابقًا، ونبدأ بمبنى سهل من 3 طوابق.", next: "ابدأ أول مبنى" },
     ],
-    tourBack: { body: "رجّعنا لك مدينتك زي ما سبتها. كل جلسة تركيز تخلّصها بتبني دور.", next: "ارجع لمدينتي" },
+    tourBack: { body: "أعدنا لك مدينتك كما تركتها. كل جلسة تركيز تكملها تبني طابقًا.", next: "العودة إلى مدينتي" },
     textAlternative: "حالة المباني",
-    unavailable: "مش قادرين نقرأ مدينتك دلوقتي. تقدمك محفوظ، ومذاكرتك ومكافآتك شغالين عادي.",
-    saving: "بنحفظ…", price: (cost, coins) => `التكلفة ${cost} عملة. رصيدك ${coins}.`, missing: n => `ناقصك ${n}.`,
-    upgraded: (name, up) => `${name}: اتضاف "${up}".`, notEnough: "رصيدك مش مكفّي التطوير ده.", changed: "المدينة اتغيّرت من مكان تاني. دي آخر حالة محفوظة.",
-    upgradeFailed: "التطوير ما اتأكدش. جرّب تاني، ومش هتدفع مرتين.",
-    recovered: n => n === 1 ? "حفظنا لك مكافأة جلسة قديمة ما كانتش وصلت." : `حفظنا لك مكافآت ${arSessions(n)} قديمة ما كانتش وصلت.`,
-    legacyNotice: "مدينتك بقت 3D وبتبدأ من الأول: كل جلسة تركيز كاملة بتبني دور. الـ XP والعملات بتوعك زي ما هم، ومبانيك القديمة محفوظة عندنا.", gotIt: "تمام",
+    unavailable: "تعذّرت قراءة مدينتك الآن. تقدّمك محفوظ، ودراستك ومكافآتك تعمل كالمعتاد.",
+    saving: "جارٍ الحفظ…", price: (cost, coins) => `التكلفة ${cost} عملة. رصيدك ${coins}.`, missing: n => `ينقصك ${n}.`,
+    upgraded: (name, up) => `${name}: أُضيف "${up}".`, notEnough: "رصيدك لا يكفي لهذا التطوير.", changed: "تغيّرت المدينة من مكان آخر. هذه آخر حالة محفوظة.",
+    upgradeFailed: "لم يتأكد التطوير. حاول مرة أخرى، ولن تدفع مرتين.",
+    recovered: n => n === 1 ? "حفظنا لك مكافأة جلسة سابقة لم تكن قد وصلت." : n === 2 ? "حفظنا لك مكافأتي جلستين سابقتين لم تكونا قد وصلتا." : `حفظنا لك مكافآت ${arSessions(n)} سابقة لم تكن قد وصلت.`,
+    legacyNotice: "أصبحت مدينتك 3D وتبدأ من البداية: كل جلسة تركيز كاملة تبني طابقًا. نقاط XP والعملات كما هي، ومبانيك القديمة محفوظة لدينا.", gotIt: "حسنًا",
     plan: {
-      will: "الجلسة دي هتبني دور", willOpen: m => `الجلسة دي هتبني دور لو كمّلت ${arMinutes(m)}`, wont: "الجلسة دي مش هتبني دور",
-      floor: (name, n, need, m) => `الدور ${n} من ${need} في ${name}. محتاج ${arMinutes(m)} تركيز على الأقل.`,
-      tooShort: m => `عشان تبني دور، اختار ${arMinutes(m)} أو أكتر. الـ XP والعملات هيتحسبوا عادي.`,
-      cap: n => `وصلت لحد النهارده: ${n} أدوار. الـ XP والعملات هيتحسبوا عادي.`,
-      none: "هتبدأ من غير بناء. الـ XP والعملات هيتحسبوا عادي.", allComplete: "كل المباني خلصت. الـ XP والعملات هيتحسبوا عادي.",
-      left: (n, cap) => `باقي لك النهارده ${n} من ${cap} أدوار`,
-      pick: "المبنى", without: "ابدأ من غير بناء",
-      wasComplete: name => `${name} خلص. اختار مبنى تاني أو ابدأ من غير بناء.`, wasLocked: name => `${name} لسه مقفول. اختار مبنى تاني أو ابدأ من غير بناء.`,
-      unavailable: "مش قادرين نقرأ حالة المدينة دلوقتي، فمش هنقدر نقول لك الجلسة هتبني دور ولا لأ. الـ XP والعملات شغالين عادي.",
-      unavailableAfter: "جلستك اتحفظت. مش قادرين نقرأ حالة المدينة دلوقتي.",
-      activeIn: (name, m) => `بتبني في ${name}. الدور بيتضاف لما تنهي الجلسة بعد ${arMinutes(m)} تركيز أو أكتر.`, activeNone: "الجلسة دي من غير بناء.",
-      grew: "مدينتك كبرت", see: "شوف مدينتك",
-      waiting: "جلستك اتحفظت، بس المكافأة لسه ما وصلتش. هنجرّب تاني لوحدنا.",
-      built: (name, n, need) => `اتبنى الدور ${n} من ${need} في ${name}.`,
-      outcome: { floor: "اتبنى دور جديد.", too_short: "الجلسة كانت أقصر من المطلوب، فما اتبناش دور.", daily_cap: "وصلت لحد أدوار النهارده، فما اتبناش دور.", no_building: "الجلسة دي كانت من غير بناء.", building_complete: "المبنى ده كان خلص، فما اتبناش دور.", building_locked: "المبنى ده كان مقفول، فما اتبناش دور.", started_before_v2: "الجلسة دي بدأت قبل المدينة الجديدة، فمش بتبني دور.", error: "حصلت مشكلة في المدينة وما اتبناش دور. الـ XP والعملات اتحفظوا." },
+      will: "ستبني هذه الجلسة طابقًا", willOpen: m => `ستبني هذه الجلسة طابقًا إذا أكملت ${arMinutes(m)}`, wont: "لن تبني هذه الجلسة طابقًا",
+      floor: (name, n, need, m) => `الطابق ${n} من ${need} في ${name}. يتطلب ${arMinutes(m)} تركيز على الأقل.`,
+      tooShort: m => `لبناء طابق، اختر ${arMinutes(m)} أو أكثر. وتُحتسب نقاط XP والعملات كالمعتاد.`,
+      cap: n => `وصلت إلى حد اليوم: ${arFloors(n)}. وتُحتسب نقاط XP والعملات كالمعتاد.`,
+      none: "ستبدأ بدون بناء، وتُحتسب نقاط XP والعملات كالمعتاد.", allComplete: "اكتملت كل المباني. وتُحتسب نقاط XP والعملات كالمعتاد.",
+      left: (n, cap) => `المتبقي اليوم: ${n} من ${cap} ${arFloorWord(cap)}`,
+      pick: "المبنى", without: "ابدأ بدون بناء",
+      wasComplete: name => `${name}: مكتمل. اختر مبنى آخر أو ابدأ بدون بناء.`, wasLocked: name => `${name}: مقفل حتى الآن. اختر مبنى آخر أو ابدأ بدون بناء.`,
+      unavailable: "تعذّرت قراءة حالة المدينة الآن، لذلك لا يمكننا تأكيد أن الجلسة ستبني طابقًا. وتُحتسب نقاط XP والعملات كالمعتاد.",
+      unavailableAfter: "حُفظت جلستك. تعذّرت قراءة حالة المدينة الآن.",
+      activeIn: (name, m) => `البناء في ${name}. يُضاف الطابق عند إنهاء الجلسة بعد ${arMinutes(m)} تركيز أو أكثر.`, activeNone: "هذه الجلسة بدون بناء.",
+      grew: "توسّعت مدينتك", see: "عرض مدينتك",
+      waiting: "حُفظت جلستك، لكن المكافأة لم تصل بعد. سنعيد المحاولة تلقائيًا.",
+      built: (name, n, need) => `اكتمل بناء الطابق ${n} من ${need} في ${name}.`,
+      outcome: { floor: "اكتمل بناء طابق جديد.", too_short: "كانت الجلسة أقصر من المطلوب، فلم يُبنَ طابق.", daily_cap: "وصلت إلى حد طوابق اليوم، فلم يُبنَ طابق.", no_building: "كانت هذه الجلسة بدون بناء.", building_complete: "كان هذا المبنى مكتملًا، فلم يُبنَ طابق.", building_locked: "كان هذا المبنى مقفلًا، فلم يُبنَ طابق.", started_before_v2: "بدأت هذه الجلسة قبل المدينة الجديدة، لذلك لا تبني طابقًا.", error: "حدثت مشكلة في المدينة ولم يُبنَ طابق. حُفظت نقاط XP والعملات." },
     },
-    home: { floors: "دور", buildings: (done, others) => `${done} من ${others} مباني خلصت`, next: (name, floors, need) => `الدور الجاي في ${name} · ${floors} من ${need}` },
-    taskCoins: (earned, balance) => `كسبت ${arCoins(earned)} من المهمة. رصيدك لتطوير المدينة ${balance}.`,
+    home: { floors: "طابقًا", buildings: (done, others) => `${done} من ${others} مبنى مكتمل`, next: (name, floors, need) => `الطابق التالي في ${name} · ${floors} من ${need}` },
+    taskCoins: (earned, balance) => `حصلت على ${arCoins(earned)} من المهمة. رصيدك لتطوير المدينة ${balance}.`,
     assistant: {
-      floors: s => `مدينتك فيها ${s.floors} من ${s.totalFloors} دور.`,
+      floors: s => `في مدينتك ${s.floors} من ${s.totalFloors} ${arFloorWord(s.totalFloors)}.`,
       // Short on purpose: the chat bubble cuts long answers, and the last sentence must always be seen.
-      city: s => [`مدينتك فيها ${s.floors} من ${s.totalFloors} دور، و${s.completed} من ${s.others} مباني خلصت.`, s.next ? `الدور الجاي في ${city3dCopy.ar.names[s.next.id]}.` : "",
-        `معاك ${arCoins(s.coins)}${s.upgrades[0] ? `، وأقرب تطوير تمنه ${s.upgrades[0].cost}` : ""}.`, "أنا بقرا المدينة بس: التطوير والاختيار بإيدك من صفحة المدينة."].filter(Boolean).join(" "),
-      unavailable: "مش قادر أقرا المدينة دلوقتي. تقدمك محفوظ.",
+      city: s => [`في مدينتك ${s.floors} من ${s.totalFloors} ${arFloorWord(s.totalFloors)}، واكتمل ${s.completed} من ${s.others} مبنى.`, s.next ? `الطابق التالي في ${city3dCopy.ar.names[s.next.id]}.` : "",
+        `لديك ${arCoins(s.coins, "عملتان")}${s.upgrades[0] ? `، وأقرب تطوير بتكلفة ${s.upgrades[0].cost}` : ""}.`, "يمكنني قراءة المدينة فقط: التطوير والاختيار من صفحة المدينة."].filter(Boolean).join(" "),
+      unavailable: "تعذّرت قراءة المدينة الآن. تقدّمك محفوظ.",
     },
-    view2D: "العرض الخفيف 2D", view3D: "العرض 3D", pickHint: "اختار مبنى عشان تشوف تفاصيله وتبدأ فيه.",
-    districts: ["وسط المدينة", "مباني متوسطة", "مباني صعبة"], lockedShort: "مقفول",
+    view2D: "العرض الخفيف 2D", view3D: "العرض 3D", pickHint: "اختر مبنى لعرض تفاصيله والبدء فيه.",
+    districts: ["وسط المدينة", "مبانٍ متوسطة", "مبانٍ صعبة"], lockedShort: "مقفل",
     why2D: {
-      no_webgl: "المتصفح ده مش بيدعم الـ 3D، فدي مدينتك في العرض الخفيف. كل حاجة شغالة فيه.",
-      software: "الـ 3D هيبقى بطيء على الجهاز ده، فدي مدينتك في العرض الخفيف. كل حاجة شغالة فيه.",
-      weak: "اخترنا لك العرض الخفيف عشان يبقى سريع على جهازك. كل حاجة شغالة فيه.",
-      failed: "الـ 3D وقف، فحوّلناك للعرض الخفيف. تقدمك محفوظ زي ما هو.",
-      slow: "الـ 3D كان بطيء على جهازك، فحوّلناك للعرض الخفيف. تقدمك محفوظ زي ما هو.",
-      forced: "وضع التجربة: بنعرض العرض الخفيف كأن الجهاز مش بيشغّل 3D.",
+      no_webgl: "لا يدعم هذا المتصفح العرض 3D، لذلك تظهر مدينتك في العرض الخفيف. كل شيء يعمل فيه.",
+      software: "سيكون العرض 3D بطيئًا على هذا الجهاز، لذلك تظهر مدينتك في العرض الخفيف. كل شيء يعمل فيه.",
+      weak: "اخترنا لك العرض الخفيف ليكون سريعًا على جهازك. كل شيء يعمل فيه.",
+      failed: "توقف العرض 3D، فانتقلنا إلى العرض الخفيف. تقدّمك محفوظ كما هو.",
+      slow: "كان العرض 3D بطيئًا على جهازك، فانتقلنا إلى العرض الخفيف. تقدّمك محفوظ كما هو.",
+      forced: "وضع التجربة: يظهر العرض الخفيف كما لو أن الجهاز لا يشغّل 3D.",
     },
-    buildingLine: (name, floors, need, up) => `${name}: ${floors} من ${need} دور${up ? `، ${up} من 3 تطويرات` : ""}`,
+    buildingLine: (name, floors, need, up) => `${name}: ${floors} من ${need} ${arFloorWord(need)}${up ? `، ${up} من 3 تطويرات` : ""}`,
   },
   en: {
     title: "Your city", loading: "Preparing your city…", failed: "The 3D view isn't working on this device right now.", retry: "Try again",

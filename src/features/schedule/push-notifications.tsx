@@ -200,7 +200,7 @@ export function PushNotifications({
 
       setMessage(
         isArabic
-          ? "تم ربط هذا الجهاز بإشعارات Focusly ✅"
+          ? "تم ربط هذا الجهاز بإشعارات Focusly"
           : "This device is connected to Focusly notifications ✅",
       );
     } catch (error) {
@@ -241,7 +241,7 @@ export function PushNotifications({
       if (userError || !user) {
         throw new Error(
           isArabic
-            ? "لازم تكون مسجل دخول."
+            ? "يجب تسجيل الدخول أولًا."
             : "You must be signed in.",
         );
       }
@@ -268,7 +268,7 @@ export function PushNotifications({
 
       setMessage(
         isArabic
-          ? "تم إرسال الإشعار التجريبي 🔔"
+          ? "تم إرسال الإشعار التجريبي"
           : "Test notification sent 🔔",
       );
     } catch (error) {
@@ -303,7 +303,7 @@ export function PushNotifications({
 
         <p className="muted text-sm">
           {isArabic
-            ? "المتصفح ده لا يدعم إشعارات الويب."
+            ? "لا يدعم هذا المتصفح إشعارات الويب."
             : "This browser does not support web notifications."}
         </p>
       </div>
@@ -321,7 +321,7 @@ export function PushNotifications({
 
         <p className="muted mt-1 text-sm">
           {isArabic
-            ? "فعّل الإشعارات علشان Focusly يقدر يفكرك بالدروس والمحاضرات."
+            ? "فعّل الإشعارات ليذكّرك Focusly بالدروس والمحاضرات."
             : "Enable notifications so Focusly can remind you about lessons and lectures."}
         </p>
       </div>
@@ -334,11 +334,11 @@ export function PushNotifications({
         >
           {loading
             ? isArabic
-              ? "جاري التفعيل..."
+              ? "جارٍ التفعيل..."
               : "Enabling..."
             : connected
               ? isArabic
-                ? "الإشعارات متصلة ✓"
+                ? "الإشعارات متصلة"
                 : "Notifications connected ✓"
               : permission === "granted"
                 ? isArabic
@@ -358,10 +358,10 @@ export function PushNotifications({
           >
             {testing
               ? isArabic
-                ? "جاري الإرسال..."
+                ? "جارٍ الإرسال..."
                 : "Sending..."
               : isArabic
-                ? "إرسال إشعار تجريبي 🔔"
+                ? "إرسال إشعار تجريبي"
                 : "Send test notification 🔔"}
           </Button>
         ) : null}

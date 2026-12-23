@@ -190,7 +190,7 @@ function SubjectDistribution({
     <section className="rounded-2xl border border-[var(--border)] p-5">
       <h3 className="font-semibold">
         {ar
-          ? "توزيع وقت المذاكرة"
+          ? "توزيع وقت الدراسة"
           : "Study time distribution"}
       </h3>
 
@@ -353,7 +353,7 @@ function PdfReport({
           }}
         >
           {ar
-            ? "التقرير الأسبوعي للمذاكرة"
+            ? "التقرير الأسبوعي للدراسة"
             : "Weekly Study Report"}
         </h1>
 
@@ -430,7 +430,7 @@ function PdfReport({
             <PdfMetric
               label={
                 ar
-                  ? "إجمالي المذاكرة"
+                  ? "إجمالي الدراسة"
                   : "Study time"
               }
               value={formatMinutes(
@@ -451,7 +451,7 @@ function PdfReport({
             <PdfMetric
               label={
                 ar
-                  ? "أيام المذاكرة"
+                  ? "أيام الدراسة"
                   : "Active study days"
               }
               value={`${metrics.active_days ?? 0} / 7`}
@@ -511,7 +511,7 @@ function PdfReport({
             <PdfMetric
               label={
                 ar
-                  ? "أعلى يوم مذاكرة"
+                  ? "أعلى يوم دراسة"
                   : "Strongest study day"
               }
               value={formatDate(
@@ -528,7 +528,7 @@ function PdfReport({
             <PdfMetric
               label={
                 ar
-                  ? "أقل يوم مذاكرة"
+                  ? "أقل يوم دراسة"
                   : "Lowest study day"
               }
               value={formatDate(
@@ -561,7 +561,7 @@ function PdfReport({
                 }}
               >
                 {ar
-                  ? "توزيع وقت المذاكرة"
+                  ? "توزيع وقت الدراسة"
                   : "Study time distribution"}
               </h3>
 
@@ -656,7 +656,7 @@ function PdfReport({
       <PdfList
         title={
           ar
-            ? "نقاط تحتاج انتباه"
+            ? "نقاط تحتاج إلى انتباه"
             : "Areas to watch"
         }
         items={content.attention}
@@ -717,7 +717,7 @@ function PdfReport({
         }}
       >
         {ar
-          ? "يعتمد هذا التقرير على بيانات المذاكرة المسجّلة داخل Focusly فقط، ولا يُستخدم لتقييم ذكاء الطالب أو مقارنته بطلاب آخرين."
+          ? "يعتمد هذا التقرير على بيانات الدراسة المسجّلة داخل Focusly فقط، ولا يُستخدم لتقييم ذكاء الطالب أو مقارنته بطلاب آخرين."
           : "This report is based only on study activity recorded in Focusly. It does not assess intelligence or compare the student with others."}
       </p>
     </div>
@@ -809,7 +809,7 @@ export function WeeklyAiReport({
       aiEnabled
         ? null
         : locale === "ar"
-          ? "مساعد الذكاء الاصطناعي مش متاح دلوقتي."
+          ? "مساعد الذكاء الاصطناعي غير متاح الآن."
           : "The AI assistant isn't available right now.",
     );
 
@@ -820,7 +820,7 @@ export function WeeklyAiReport({
 
   async function generateReport() {
     if (!aiEnabled) {
-      setError(ar ? "مساعد الذكاء الاصطناعي مش متاح دلوقتي." : "The AI assistant isn't available right now.");
+      setError(ar ? "مساعد الذكاء الاصطناعي غير متاح الآن." : "The AI assistant isn't available right now.");
       return;
     }
     setLoading(true);
@@ -861,7 +861,7 @@ export function WeeklyAiReport({
       if (!limited) console.error("Weekly report error", caught);
       setError(
         limited
-          ? (ar ? "وصلت للحد المسموح للتقارير. جرّب تاني بعدين." : "You've reached the report limit. Please try again later.")
+          ? (ar ? "وصلت إلى الحد المسموح للتقارير. حاول مرة أخرى لاحقًا." : "You've reached the report limit. Please try again later.")
           : ar
             ? "تعذر إنشاء التقرير الآن. حاول مرة أخرى بعد قليل."
             : "The report could not be generated right now. Please try again shortly.",
@@ -1108,7 +1108,7 @@ export function WeeklyAiReport({
 
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
               {ar
-                ? "تحليل مبني على نشاط المذاكرة المسجّل داخل Focusly خلال آخر 7 أيام، ومصمم ليكون واضحًا للطالب وولي الأمر."
+                ? "تحليل مبني على نشاط الدراسة المسجّل داخل Focusly خلال آخر 7 أيام، ومصمم ليكون واضحًا للطالب وولي الأمر."
                 : "An analysis based on the last 7 days of study activity recorded in Focusly, designed to be useful for both students and guardians."}
             </p>
           </div>
@@ -1128,7 +1128,7 @@ export function WeeklyAiReport({
               >
                 {downloading
                   ? ar
-                    ? "جاري تجهيز PDF..."
+                    ? "جارٍ تجهيز PDF..."
                     : "Preparing PDF..."
                   : ar
                     ? "تنزيل PDF"
@@ -1149,7 +1149,7 @@ export function WeeklyAiReport({
             >
               {loading
                 ? ar
-                  ? "جاري التحليل..."
+                  ? "جارٍ التحليل..."
                   : "Analyzing..."
                 : report
                   ? ar
@@ -1227,7 +1227,7 @@ export function WeeklyAiReport({
                     <MetricCard
                       label={
                         ar
-                          ? "إجمالي المذاكرة"
+                          ? "إجمالي الدراسة"
                           : "Study time"
                       }
                       value={formatMinutes(
@@ -1264,7 +1264,7 @@ export function WeeklyAiReport({
                     <MetricCard
                       label={
                         ar
-                          ? "أيام المذاكرة"
+                          ? "أيام الدراسة"
                           : "Active study days"
                       }
                       value={`${metrics.active_days ?? 0} / 7`}
@@ -1290,7 +1290,7 @@ export function WeeklyAiReport({
                   <section className="rounded-2xl border border-[var(--border)] p-5">
                     <p className="text-sm text-[var(--text-secondary)]">
                       {ar
-                        ? "أعلى يوم مذاكرة"
+                        ? "أعلى يوم دراسة"
                         : "Strongest study day"}
                     </p>
 
@@ -1314,7 +1314,7 @@ export function WeeklyAiReport({
                   <section className="rounded-2xl border border-[var(--border)] p-5">
                     <p className="text-sm text-[var(--text-secondary)]">
                       {ar
-                        ? "أقل يوم مذاكرة"
+                        ? "أقل يوم دراسة"
                         : "Lowest study day"}
                     </p>
 
@@ -1360,7 +1360,7 @@ export function WeeklyAiReport({
               <ReportList
                 title={
                   ar
-                    ? "نقاط تحتاج انتباه"
+                    ? "نقاط تحتاج إلى انتباه"
                     : "Areas to watch"
                 }
                 items={
@@ -1400,13 +1400,13 @@ export function WeeklyAiReport({
           <div className="mt-6 rounded-2xl border border-dashed border-[var(--border)] px-5 py-8 text-center">
             <p className="font-medium">
               {ar
-                ? "لسه مفيش تقرير أسبوعي."
+                ? "لا يوجد تقرير أسبوعي بعد."
                 : "No weekly report yet."}
             </p>
 
             <p className="mt-2 text-sm text-[var(--text-secondary)]">
               {ar
-                ? "اضغط إنشاء التقرير لتحليل آخر 7 أيام من المذاكرة."
+                ? "اضغط إنشاء التقرير لتحليل آخر 7 أيام من الدراسة."
                 : "Generate a report to analyze the last 7 days of study activity."}
             </p>
           </div>

@@ -9,7 +9,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("push", (event) => {
   let data = {
     title: "Focusly",
-    body: "عندك تذكير جديد للمذاكرة.",
+    body: "لديك تذكير دراسة جديد.",
     url: "/app/schedule",
   };
 
@@ -26,7 +26,7 @@ self.addEventListener("push", (event) => {
 
   event.waitUntil(
     self.registration.showNotification(data.title || "Focusly", {
-      body: data.body || "عندك تذكير جديد.",
+      body: data.body || "لديك تذكير جديد.",
       icon: "/icon-192.png",
       badge: "/icon-192.png",
       tag: data.tag || "focusly-study-reminder",

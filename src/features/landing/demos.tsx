@@ -22,7 +22,7 @@ export function TimerDemo({ ar }: { ar: boolean }) {
   return <div className={styles.timer}>
     <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" /><circle className={styles.ring} cx="50" cy="50" r="44" pathLength="1" strokeDasharray="1" strokeDashoffset={remaining === null ? 0 : 1 - remaining / 8} /></svg>
     <span className={styles.digits} dir="ltr">{remaining === null ? "25:00" : `00:0${remaining}`}</span>
-    <Button disabled={remaining !== null && remaining > 0} onClick={() => setRemaining(8)}>{remaining === 0 ? (ar ? "جرّب تاني" : "Try again") : (ar ? "ابدأ جلسة تركيز" : "Start Focus Session")}</Button>
+    <Button disabled={remaining !== null && remaining > 0} onClick={() => setRemaining(8)}>{remaining === 0 ? (ar ? "جرّب مرة أخرى" : "Try again") : (ar ? "ابدأ جلسة تركيز" : "Start Focus Session")}</Button>
     <small>{ar ? "تجربة توضيحية لمدة 8 ثوانٍ" : "An 8-second illustrative demo"}</small>
     <span role="status" className="sr-only">{remaining === 0 ? (ar ? "انتهت التجربة" : "Demo complete") : ""}</span>
   </div>;
@@ -40,7 +40,7 @@ export function CityDemo({ ar }: { ar: boolean }) {
   const [stage, setStage] = useState(0);
   const visibleBuildings = demoCityVisibleBuildings(stage);
   return <div className={styles.city}>
-    <svg viewBox="0 0 360 170" role="img" aria-label={ar ? "مدينة توضيحية بتكبر مع المذاكرة" : "An illustrative city growing with study"}>
+    <svg viewBox="0 0 360 170" role="img" aria-label={ar ? "مدينة توضيحية تتوسّع مع الدراسة" : "An illustrative city growing with study"}>
       <path d="M20 145 Q180 100 340 145 L340 160 L20 160Z" fill="var(--surface-subtle)" />
       {[0,1,2,3,4,5].map((building) => <g key={building} className={styles.building} opacity={building < visibleBuildings ? 1 : .15}>
         <rect x={36 + building * 49} y={115 - building % 3 * 22 - stage * 4} width="33" height={35 + building % 3 * 22 + stage * 4} rx="6" fill={building % 2 ? "var(--accent)" : "var(--foreground)"} />
@@ -49,7 +49,7 @@ export function CityDemo({ ar }: { ar: boolean }) {
       {[30,180,330].map(x => <g key={x}><path d={`M${x} 148v-15`} stroke="var(--muted)" strokeWidth="3" /><circle cx={x} cy="127" r={7 + stage * 2} fill="var(--accent)" /></g>)}
     </svg>
     <div className={styles.choices} role="group" aria-label={ar ? "مراحل المدينة التوضيحية" : "Illustrative city stages"}>{[1,5,10,20].map((hours,index) => <Button key={hours} variant={stage === index ? "primary" : "ghost"} aria-pressed={stage === index} onClick={() => setStage(index)}>{hours}{ar ? "س" : "h"}</Button>)}</div>
-    <p>{ar ? "توضيح بصري فقط — الساعات دي مش معادلة التقدّم الحقيقية." : "Illustration only — these hours are not the real progression formula."}</p>
+    <p>{ar ? "توضيح بصري فقط — هذه الساعات ليست معادلة التقدّم الحقيقية." : "Illustration only — these hours are not the real progression formula."}</p>
   </div>;
 }
 
@@ -80,7 +80,7 @@ export function CompanionDemo({ ar, children }: { ar: boolean; children: ReactNo
   }, [typing]);
   return <div className={styles.companion} data-played={played}>
     {children}
-    <span className={styles.typing} role="status" aria-live="polite">{typing ? (ar ? "الرفيق بيكتب…" : "Companion is typing…") : played ? (ar ? "تمام ✅ هدفك اليومي بقى 90 دقيقة." : "Done ✅ Your daily goal is 90 minutes.") : (ar ? "اضغط عشان تشوف رد الرفيق" : "Press to see the Companion respond")}</span>
+    <span className={styles.typing} role="status" aria-live="polite">{typing ? (ar ? "الرفيق يكتب…" : "Companion is typing…") : played ? (ar ? "أصبح هدفك اليومي 90 دقيقة." : "Done ✅ Your daily goal is 90 minutes.") : (ar ? "اضغط لرؤية رد الرفيق" : "Press to see the Companion respond")}</span>
     <p className={styles.goal} role="status">{ar ? "الهدف اليومي: " : "Daily goal: "}{played ? (ar ? "90 دقيقة" : "90 minutes") : (ar ? "3 ساعات" : "3 hours")}</p>
     <Button variant="ghost" disabled={typing} onClick={() => { setPlayed(false); setTyping(true); }}>{ar ? "جرّب التغيير التوضيحي" : "Try the illustrative change"}</Button>
   </div>;

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cityCopy } from "@/features/i18n/city";
+import { dayWord } from "@/features/i18n/plural";
 import type { papercutState } from "@/features/city/papercut";
 import styles from "./papercut-city.module.css";
 
@@ -30,8 +31,8 @@ export function PapercutCity({ scene, locale, fromLevel, onSelect }: {
   const stage = stageText[locale][visibleLevel];
   return <section className={styles.scene} data-ambient={scene.ambient} data-revealed={fromLevel !== null && visibleLevel === scene.level} aria-labelledby="papercut-title">
     <div className={styles.heading}>
-      <div><p className={styles.eyebrow}>{ar ? "النور هو التقدّم" : "LIGHT IS PROGRESS"}</p><h2 id="papercut-title">{ar ? "ذاكر، وابنِ، ونوّر مدينتك" : "Study, build, light up your city"}</h2></div>
-      <p>{ar ? "برج الاستمرار بيتبني بمكافآت مذاكرتك المؤكدة." : "Your Streak Tower grows from confirmed study rewards."}</p>
+      <div><p className={styles.eyebrow}>{ar ? "النور هو التقدّم" : "LIGHT IS PROGRESS"}</p><h2 id="papercut-title">{ar ? "ادرس، وابنِ، وأضئ مدينتك" : "Study, build, light up your city"}</h2></div>
+      <p>{ar ? "يُبنى برج الاستمرار بمكافآت دراستك المؤكدة." : "Your Streak Tower grows from confirmed study rewards."}</p>
     </div>
     <svg className={styles.art} viewBox="0 0 640 310" role="img" aria-label={`${cityCopy[locale].names.focus_tower}: ${stageText[locale][scene.level]}, ${ar ? "المستوى" : "level"} ${scene.level}`}>
       <path className={styles.sky} d="M0 0h640v310H0Z" />
@@ -57,8 +58,8 @@ export function PapercutCity({ scene, locale, fromLevel, onSelect }: {
     </svg>
     <div className={styles.info}>
       <div><p className={styles.eyebrow}>{cityCopy[locale].names.focus_tower}</p><strong>{stage}</strong><span>{cityCopy[locale].level} <bdi dir="ltr">{scene.level} / 3</bdi></span></div>
-      <div><p className={styles.eyebrow}>{ar ? "مذاكرة النهارده" : "TODAY'S FOCUS"}</p><strong><bdi dir="ltr">{scene.todayMinutes} / {scene.goalMinutes}</bdi> {ar ? "دقيقة" : "min"}</strong><span>{ar ? "من هدفك اليومي" : "of your daily goal"}</span></div>
-      <div><p className={styles.eyebrow}>{ar ? "الاستمرارية" : "CONSISTENCY"}</p><strong>{scene.streak} {ar ? "يوم" : scene.streak === 1 ? "day" : "days"}</strong><span>{ar ? "نوافذ منورة من تقدمك" : "Your progress lights the windows"}</span></div>
+      <div><p className={styles.eyebrow}>{ar ? "دراسة اليوم" : "TODAY'S FOCUS"}</p><strong><bdi dir="ltr">{scene.todayMinutes} / {scene.goalMinutes}</bdi> {ar ? "دقيقة" : "min"}</strong><span>{ar ? "من هدفك اليومي" : "of your daily goal"}</span></div>
+      <div><p className={styles.eyebrow}>{ar ? "الاستمرارية" : "CONSISTENCY"}</p><strong>{scene.streak} {dayWord(scene.streak, locale)}</strong><span>{ar ? "نوافذ يضيئها تقدّمك" : "Your progress lights the windows"}</span></div>
       <button type="button" onClick={onSelect} aria-controls="city-building-details">{ar ? "تفاصيل برج الاستمرار" : "Streak Tower details"}</button>
     </div>
   </section>;

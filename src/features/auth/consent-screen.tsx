@@ -14,8 +14,8 @@ import { acceptAgeConsent, type ConsentState } from "./consent-actions";
 const copy = {
   en: { title: "One more step", intro: "Before using Focusly, please confirm your age.", terms: "Terms of use", privacy: "Privacy policy", read: "Please read the", and: "and",
     go: "Confirm and continue", saving: "Saving…", required: "Tick the box to continue.", unavailable: "We couldn't save this right now. Please try again.", expired: "Your session expired. Sign in again.", leave: "If you don't agree, you can sign out:" },
-  ar: { title: "خطوة أخيرة", intro: "قبل ما تستخدم Focusly، محتاجين تأكيد سنك.", terms: "شروط الاستخدام", privacy: "سياسة الخصوصية", read: "اقرا", and: "و",
-    go: "تأكيد ومتابعة", saving: "بنحفظ…", required: "علّم على المربع علشان تكمل.", unavailable: "معرفناش نحفظ دلوقتي. جرّب تاني.", expired: "جلستك انتهت. سجّل دخولك تاني.", leave: "لو مش موافق، تقدر تخرج:" },
+  ar: { title: "خطوة أخيرة", intro: "قبل استخدام Focusly، نحتاج إلى تأكيد عمرك.", terms: "شروط الاستخدام", privacy: "سياسة الخصوصية", read: "اقرأ", and: "و",
+    go: "تأكيد ومتابعة", saving: "جارٍ الحفظ…", required: "ضع علامة في المربع للمتابعة.", unavailable: "تعذّر الحفظ الآن. حاول مرة أخرى.", expired: "انتهت جلستك. سجّل الدخول مرة أخرى.", leave: "إذا كنت لا توافق، يمكنك تسجيل الخروج:" },
 } as const;
 
 export function ConsentScreen() {

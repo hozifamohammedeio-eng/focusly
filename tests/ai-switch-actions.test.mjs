@@ -49,7 +49,7 @@ test("companion, FOCUSLY_AI_ENABLED=false: free text gets the honest message in 
       const result = await agentMessage("Please help me organize my chemistry revision this week", locale, [], null, request);
       assert.equal(result.ok, false);
       assert.equal(result.text, AI_UNAVAILABLE_MESSAGE[locale]);
-      assert.doesNotMatch(result.text, /didn't quite catch|مش ماسك/);
+      assert.doesNotMatch(result.text, /didn't quite catch|لم أفهم طلبك/);
     }
     assert.equal(globalThis.__interpreted, 0);
     assert.deepEqual(globalThis.__executed, []);

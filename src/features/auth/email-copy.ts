@@ -21,13 +21,13 @@ export const emailCopy = {
     oauthError: "We couldn't sign you in with Google. Please try again or use your email.",
   },
   ar: {
-    forgot: "نسيت كلمة المرور؟",
+    forgot: "نسيت كلمة المرور",
     forgotTitle: "إعادة تعيين كلمة المرور",
     forgotHint:
       "اكتب بريدك الإلكتروني لنرسل لك رابطًا آمنًا لإعادة تعيين كلمة المرور.",
     send: "إرسال رابط التعيين",
     resetTitle: "اختَر كلمة مرور جديدة",
-    resetHint: "اختَر كلمة مرور قوية لحسابك في فوكسلي.",
+    resetHint: "اختَر كلمة مرور قوية لحسابك في Focusly.",
     reset: "حفظ كلمة المرور الجديدة",
     check: "راجع بريدك الإلكتروني",
     confirmation:
@@ -39,7 +39,7 @@ export const emailCopy = {
     invalidLink:
       "الرابط غير صالح أو انتهت صلاحيته. اطلب رسالة جديدة وحاول مرة أخرى.",
     unconfirmed: "أكّد بريدك الإلكتروني قبل تسجيل الدخول.",
-    cancelled: "اتلغى الدخول بـ Google. تقدر تجرّب تاني أو تدخل بالإيميل.",
-    oauthError: "معرفناش ندخلك بـ Google. جرّب تاني أو استخدم الإيميل.",
+    cancelled: "أُلغي الدخول بـ Google. حاول مرة أخرى أو سجّل الدخول بالبريد الإلكتروني.",
+    oauthError: "تعذّر الدخول بـ Google. حاول مرة أخرى أو استخدم البريد الإلكتروني.",
   },
 } as const;

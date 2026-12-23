@@ -20,21 +20,21 @@ export async function Landing() {
   const ar = locale === "ar";
   return (
     <div className={styles.page} lang={locale} dir={ar ? "rtl" : "ltr"}>
-      <a className="skip-link" href="#main">{ar ? "انتقل للمحتوى" : "Skip to content"}</a>
+      <a className="skip-link" href="#main">{ar ? "انتقل إلى المحتوى" : "Skip to content"}</a>
       <header className={styles.header}>
         <Link href="/" className={styles.brand} dir="ltr" aria-label="Focusly"><Logo wordmark size={32} /></Link>
         <nav aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}>
-          <a href="#features">{ar ? "المميزات" : "Features"}</a><a href="#how-it-works">{ar ? "بنبدأ إزاي" : "How it works"}</a>
+          <a href="#features">{ar ? "المميزات" : "Features"}</a><a href="#how-it-works">{ar ? "كيفية البدء" : "How it works"}</a>
           <LandingControls ar={ar} />
-          {identity.kind === "authenticated" ? <Link href="/app">{ar ? "لوحة التحكم" : "Go to Dashboard"}</Link> : <><Link href="/login">{ar ? "دخول" : "Log in"}</Link><ButtonLink href="/signup">{ar ? "ابدأ دلوقتي" : "Get started"}</ButtonLink></>}
+          {identity.kind === "authenticated" ? <Link href="/app">{ar ? "لوحة التحكم" : "Go to Dashboard"}</Link> : <><Link href="/login">{ar ? "دخول" : "Log in"}</Link><ButtonLink href="/signup">{ar ? "ابدأ الآن" : "Get started"}</ButtonLink></>}
         </nav>
       </header>
       <main id="main" className="landing-page"><Reveal>
         <div className="landing-hero">
           <section className="landing-introduction">
             <p className="eyebrow">{t.built}</p>
-            <h1>{ar ? "مذاكرتك منظمة." : "Your study life."}<br /><span className="muted">{ar ? "تركيزك أعلى." : "Beautifully organized."}</span></h1>
-            <p className="muted landing-description">{ar ? "نظّم مهامك، خطط لأسبوعك، وحقق أهدافك الدراسية في مكان واحد." : "Plan smarter, stay focused, and turn your study goals into real progress — all in one place."}</p>
+            <h1>{ar ? "دراستك منظّمة." : "Your study life."}<br /><span className="muted">{ar ? "تركيزك أعلى." : "Beautifully organized."}</span></h1>
+            <p className="muted landing-description">{ar ? "نظّم مهامك، وخطّط لأسبوعك، وحقّق أهدافك الدراسية في مكان واحد." : "Plan smarter, stay focused, and turn your study goals into real progress — all in one place."}</p>
             <div className="mt-9 flex flex-wrap gap-3">
               <ButtonLink href="/signup" className="min-h-12 px-7">{ar ? "ابدأ مجانًا" : "Get Started Free"}</ButtonLink>
               <a href="#features" className="inline-flex min-h-12 items-center px-6 underline underline-offset-4">{ar ? "اكتشف المميزات" : "Explore features"}</a>
@@ -62,38 +62,38 @@ export async function Landing() {
           </figure>
         </div>
         <section id="features" className={styles.section} aria-labelledby="features-title">
-          <p className="eyebrow">{ar ? "تنقّل أقل. مذاكرة أكتر." : "Less switching. More studying."}</p>
-          <h2 id="features-title">{ar ? "كل اللي تحتاجه ليوم أكتر تركيزًا." : "Everything for a more focused day."}</h2>
+          <p className="eyebrow">{ar ? "تنقّل أقل. دراسة أكثر." : "Less switching. More studying."}</p>
+          <h2 id="features-title">{ar ? "كل ما تحتاج إليه ليوم أكثر تركيزًا." : "Everything for a more focused day."}</h2>
           <div className={styles.features}>{[
-            ["Smart Study Planning", "تخطيط ذكي للمذاكرة", "Organize your week yourself or draft a schedule with AI Weekly Planner. Review before saving.", "رتّب أسبوعك بنفسك أو اعمل مسودة بمخطط الأسبوع الذكي. راجعها قبل الحفظ."],
-            ["Tasks & Calendar", "المهام والتقويم", "Keep daily tasks, deadlines, and study sessions in one clear view.", "خلّي مهامك وتسليماتك وجلسات المذاكرة قدامك بوضوح."],
-            ["Focus Timer", "مؤقت التركيز", "Use Pomodoro or Open Study, take a break, and return with a clear head.", "استخدم بومودورو أو المذاكرة المفتوحة، خد استراحة، وارجع بذهن صافي."],
-            ["AI Study Companion", "رفيق المذاكرة الذكي", "Organize tasks, reminders, schedules, and goals through a natural conversation.", "نظّم المهام والتذكيرات والمواعيد والأهداف بكلام طبيعي مع رفيقك."],
-            ["Goals & Progress", "الأهداف والتقدّم", "Set a daily goal and see your focus time and study patterns in Statistics.", "حدد هدفك اليومي وتابع وقت تركيزك وعادات مذاكرتك في الإحصائيات."],
-            ["Challenges & Your City", "التحديات ومدينتك", "Take on challenges, unlock achievements, and grow your city through study progress.", "شارك في التحديات، افتح إنجازات، وشوف مدينتك بتكبر مع تقدّمك."]
+            ["Smart Study Planning", "تخطيط ذكي للدراسة", "Organize your week yourself or draft a schedule with AI Weekly Planner. Review before saving.", "رتّب أسبوعك بنفسك أو أنشئ مسودة بمخطط الأسبوع الذكي. راجعها قبل الحفظ."],
+            ["Tasks & Calendar", "المهام والتقويم", "Keep daily tasks, deadlines, and study sessions in one clear view.", "اجعل مهامك ومواعيد التسليم وجلسات الدراسة واضحة أمامك."],
+            ["Focus Timer", "مؤقت التركيز", "Use Pomodoro or Open Study, take a break, and return with a clear head.", "استخدم بومودورو أو الدراسة المفتوحة، وخذ استراحة، ثم عد بذهن صافٍ."],
+            ["AI Study Companion", "رفيق الدراسة الذكي", "Organize tasks, reminders, schedules, and goals through a natural conversation.", "نظّم المهام والتذكيرات والمواعيد والأهداف بكلمات طبيعية مع رفيقك."],
+            ["Goals & Progress", "الأهداف والتقدّم", "Set a daily goal and see your focus time and study patterns in Statistics.", "حدّد هدفك اليومي وتابع وقت تركيزك وعادات دراستك في الإحصائيات."],
+            ["Challenges & Your City", "التحديات ومدينتك", "Take on challenges, unlock achievements, and grow your city through study progress.", "شارك في التحديات، وافتح الإنجازات، وشاهد مدينتك تتوسّع مع تقدّمك."]
           ].map(([en, arabic, body, arabicBody], i) => <article key={en}><span className={styles.number}>0{i + 1}</span><h3>{ar ? arabic : en}</h3><p>{ar ? arabicBody : body}</p></article>)}</div>
           <div className={styles.cityShowcase}>
-            <div><p className="eyebrow">{ar ? "جرّب مراحل المدينة" : "EXPLORE THE CITY"}</p><h3>{ar ? "ذاكر ← اتقدّم ← ابنِ مدينتك" : "Study → Progress → Build your city"}</h3></div>
+            <div><p className="eyebrow">{ar ? "جرّب مراحل المدينة" : "EXPLORE THE CITY"}</p><h3>{ar ? "ادرس ← تقدّم ← ابنِ مدينتك" : "Study → Progress → Build your city"}</h3></div>
             <CityDemo ar={ar} />
           </div>
         </section>
         <section id="how-it-works" className={styles.section} aria-labelledby="steps-title">
-          <p className="eyebrow">{ar ? "على طريقتك" : "Make it yours"}</p><h2 id="steps-title">{ar ? "بداية جديدة في تلات خطوات." : "A fresh start in three steps."}</h2>
+          <p className="eyebrow">{ar ? "على طريقتك" : "Make it yours"}</p><h2 id="steps-title">{ar ? "بداية جديدة في ثلاث خطوات." : "A fresh start in three steps."}</h2>
           <ol className={styles.steps}>{[
-            ["Create your account", "اعمل حسابك", "Sign up with email and password, then confirm your email.", "سجّل بالإيميل وكلمة السر، وبعدها أكّد إيميلك."],
-            ["Find your rhythm", "اختار اللي يناسبك", "Choose subjects, study preferences, daily goals, and your favorite theme.", "اختار موادك وتفضيلاتك وهدفك اليومي والمظهر اللي تحبه."],
-            ["Start organizing", "ابدأ رتّب يومك", "Plan tasks, settle into a focus session, and follow your progress.", "خطط لمهامك، ابدأ جلسة تركيز، وتابع تقدّمك."]
+            ["Create your account", "أنشئ حسابك", "Sign up with email and password, then confirm your email.", "سجّل بالبريد الإلكتروني وكلمة المرور، ثم أكّد بريدك."],
+            ["Find your rhythm", "اختر ما يناسبك", "Choose subjects, study preferences, daily goals, and your favorite theme.", "اختر موادك وتفضيلاتك وهدفك اليومي والمظهر الذي تفضّله."],
+            ["Start organizing", "رتّب يومك", "Plan tasks, settle into a focus session, and follow your progress.", "خطّط لمهامك، وابدأ جلسة تركيز، وتابع تقدّمك."]
           ].map(([en, arabic, body, arabicBody], i) => <li key={en}><span className={styles.number}>0{i + 1}</span><h3>{ar ? arabic : en}</h3><p>{ar ? arabicBody : body}</p></li>)}</ol>
         </section>
         <section className={styles.companion} aria-labelledby="companion-title">
-          <div><p className="eyebrow">{ar ? "اتعرّف على رفيق المذاكرة" : "Meet your Study Companion"}</p><h2 id="companion-title">{ar ? "مساعدة بسيطة، في وقتها." : "A little help, right when you need it."}</h2><p>{ar ? "حوّل فكرتك لخطوة مترتبة. رفيقك يساعدك في المهام والتذكيرات والخطط والأهداف جوه Focusly." : "Turn a thought into an organized next step. Your Companion helps with tasks, reminders, plans, and goals across Focusly."}</p></div>
+          <div><p className="eyebrow">{ar ? "تعرّف على رفيق الدراسة" : "Meet your Study Companion"}</p><h2 id="companion-title">{ar ? "مساعدة بسيطة، في وقتها." : "A little help, right when you need it."}</h2><p>{ar ? "حوّل فكرتك إلى خطوة مرتّبة. يساعدك رفيقك في المهام والتذكيرات والخطط والأهداف داخل Focusly." : "Turn a thought into an organized next step. Your Companion helps with tasks, reminders, plans, and goals across Focusly."}</p></div>
           <CompanionDemo ar={ar}><figure className={styles.chat}><figcaption>{ar ? "جرّب المحادثة التوضيحية" : "TRY THE ILLUSTRATIVE CONVERSATION"}</figcaption>
-            <p className={styles.student}>{ar ? "انقل جلسة البرمجة بتاعة بكرة للساعة 7 مساءً." : "Move tomorrow’s programming session to 7 PM."}</p>
-            <p>{ar ? "تمام 👌 خلينا نتأكد إن الوقت فاضي." : "Sure 👌 Let’s check that the time is free."}</p>
-            <p className={styles.student}>{ar ? "وخلي هدفي اليومي 90 دقيقة." : "And set my daily goal to 90 minutes."}</p>
+            <p className={styles.student}>{ar ? "انقل جلسة البرمجة المقررة غدًا إلى الساعة 7 مساءً." : "Move tomorrow’s programming session to 7 PM."}</p>
+            <p>{ar ? "حسنًا، لنتأكد أولًا من أن الوقت متاح." : "Sure 👌 Let’s check that the time is free."}</p>
+            <p className={styles.student}>{ar ? "واجعل هدفي اليومي 90 دقيقة." : "And set my daily goal to 90 minutes."}</p>
           </figure></CompanionDemo>
         </section>
-        <section className={styles.final}><h2>{ar ? "جاهز تنظم مذاكرتك؟" : "Ready to make studying feel easier?"}</h2><p>{ar ? "ابدأ بخطوة بسيطة، وخلي كل يوم أقرب لهدفك." : "Build better study habits, one focused day at a time."}</p><ButtonLink href="/signup">{ar ? "ابدأ مع Focusly" : "Start Using Focusly"}</ButtonLink></section>
+        <section className={styles.final}><h2>{ar ? "نظّم دراستك من اليوم" : "Ready to make studying feel easier?"}</h2><p>{ar ? "ابدأ بخطوة بسيطة، واجعل كل يوم أقرب إلى هدفك." : "Build better study habits, one focused day at a time."}</p><ButtonLink href="/signup">{ar ? "ابدأ مع Focusly" : "Start Using Focusly"}</ButtonLink></section>
       </Reveal></main>
       <footer className={styles.footer}><div><span className={styles.brand} dir="ltr">focusly.</span><p>{ar ? "تخطيط وتركيز وتقدّم. في مكان واحد." : "Study planning, focus, and progress. Together."}</p></div><nav aria-label={ar ? "روابط إضافية" : "Footer"}><Link href="/login">{ar ? "تسجيل الدخول" : "Log in"}</Link><Link href="/signup">{ar ? "إنشاء حساب" : "Create account"}</Link><Link href="/privacy">{ar ? "سياسة الخصوصية" : "Privacy"}</Link><Link href="/terms">{ar ? "شروط الاستخدام" : "Terms"}</Link></nav></footer>
     </div>

@@ -74,26 +74,26 @@ const plan = (read: Read, choice: Parameters<typeof chosenBuilding>[1], minutes:
 test("before the session: will it build, where, and how many floors are left today, in both languages", () => {
   const read = cityV2Read(answer({ lib: 1 }));
   const yes = plan(read, "lib", 25);
-  for (const words of ["هتبني دور", "الدور 2 من 3 في مكتبة الصبر", "25 دقيقة", "باقي لك النهارده 6 من 8", "ابدأ من غير بناء"]) assert.ok(yes.includes(words), words);
+  for (const words of ["ستبني هذه الجلسة طابقًا", "الطابق 2 من 3 في مكتبة الصبر", "25 دقيقة", "المتبقي اليوم: 6 من 8", "ابدأ بدون بناء"]) assert.ok(yes.includes(words), words);
   assert.match(yes, /data-builds="true"/);
   assert.match(plan(read, "lib", 25, "en"), /This session will build a floor.*Floor 2 of 3 in Patience Library.*6 of 8 floors left today/);
-  for (const [c, m] of [["lib", 20], ["none", 25]] as const) { const html = plan(read, c, m); assert.match(html, /مش هتبني دور/); assert.match(html, /data-builds="false"/); assert.match(html, /باقي لك النهارده 6 من 8/); }
-  assert.match(plan(read, "lib", null), /لو كمّلت 25 دقيقة/);
-  assert.match(plan(cityV2Read(answer({ lib: 3 })), "lib", 25), /مكتبة الصبر خلص/);
-  assert.match(plan(read, "hero", 25), /برج المواظبة لسه مقفول/);
-  assert.match(plan({ kind: "error" }, null, 25), /مش هنقدر نقول لك/);
+  for (const [c, m] of [["lib", 20], ["none", 25]] as const) { const html = plan(read, c, m); assert.match(html, /لن تبني هذه الجلسة طابقًا/); assert.match(html, /data-builds="false"/); assert.match(html, /المتبقي اليوم: 6 من 8 طوابق/); }
+  assert.match(plan(read, "lib", null), /إذا أكملت 25 دقيقة/);
+  assert.match(plan(cityV2Read(answer({ lib: 3 })), "lib", 25), /مكتبة الصبر: مكتمل/);
+  assert.match(plan(read, "hero", 25), /برج المواظبة: مقفل حتى الآن/);
+  assert.match(plan({ kind: "error" }, null, 25), /لا يمكننا تأكيد/);
   assert.equal(plan({ kind: "legacy" }, null, 25), "");
 });
 
 test("during and after the session: only what the server saved", () => {
   const during = cityV2Read(answer({}, { active: { sessionId: A, key: "lib", tracked: true } }));
-  assert.match(renderToStaticMarkup(<FocusBuilding locale="ar" read={during} sessionId={A} />), /بتبني في مكتبة الصبر/);
+  assert.match(renderToStaticMarkup(<FocusBuilding locale="ar" read={during} sessionId={A} />), /البناء في مكتبة الصبر/);
   assert.equal(renderToStaticMarkup(<FocusBuilding locale="ar" read={during} sessionId={B} />), "");
   const after = (extra: Raw, id = A) => renderToStaticMarkup(<FocusOutcome locale="ar" read={cityV2Read(answer({ lib: 1 }, extra))} sessionId={id} pending={false} onRetry={() => {}} />);
   const built = { lastSession: { sessionId: A, key: "lib", outcome: "floor" }, recent: [{ sessionId: A, key: "lib", floor: 1, at: "2026-12-22T10:00:00Z" }] };
-  assert.match(after(built), /اتبنى الدور 1 من 3 في مكتبة الصبر/);
+  assert.match(after(built), /اكتمل بناء الطابق 1 من 3 في مكتبة الصبر/);
   assert.equal(after(built, B), "");
-  assert.match(after({ pendingReward: A }), /المكافأة لسه ما وصلتش/);
+  assert.match(after({ pendingReward: A }), /المكافأة لم تصل بعد/);
   for (const o of ["too_short", "daily_cap", "no_building", "error"] as const) assert.ok(after({ lastSession: { sessionId: A, key: null, outcome: o } }).includes(city3dCopy.ar.plan.outcome[o]));
 });
 

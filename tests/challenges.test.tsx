@@ -64,7 +64,7 @@ test("receipt toast is accessible, localized and shows only actual reward values
     assert.match(html, /aria-live="polite"/);
     assert.match(html, /\+200 XP/);
     assert.match(html, /\+40/);
-    assert.ok(html.includes(locale === "ar" ? "مدينتك تطورت" : "Your city grew"));
+    assert.ok(html.includes(locale === "ar" ? "تطوّرت مدينتك" : "Your city grew"));
   }
 });
 

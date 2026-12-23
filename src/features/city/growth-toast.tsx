@@ -17,7 +17,7 @@ export function CityGrowthToast({ growth, onDismiss, suppressAnnouncement = fals
   if (!growth || growth.source === "challenge" || suppressAnnouncement) return null;
   const ar = locale === "ar";
   return <Notice>
-    <div><p className="font-semibold">{ar ? "مدينتك كبرت بفضل مذاكرتك" : "Your study helped your city grow"}</p>
+    <div><p className="font-semibold">{ar ? "توسّعت مدينتك بفضل دراستك" : "Your study helped your city grow"}</p>
       <Link href="/app/city" className="mt-1 inline-block text-sm underline underline-offset-4">{ar ? "شاهد مدينتك" : "See your city"}</Link></div>
     <button type="button" className="min-h-11 shrink-0 px-2 font-semibold" onClick={onDismiss} aria-label={ar ? "إغلاق الإشعار" : "Dismiss notification"}>×</button>
   </Notice>;

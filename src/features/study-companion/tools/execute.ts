@@ -8,6 +8,7 @@ import { getCityOverview } from "@/features/city/data";
 import { readCityV2 } from "@/features/city3d/server";
 import { cityV2Summary } from "@/features/city3d/summary";
 import { city3dCopy } from "@/features/i18n/city3d";
+import { arabicCount } from "@/features/i18n/plural";
 import { dateAdd, dayInZone, localParts, overlaps, toInstant, validSubject, validTask, validText, validZone, weekday,
   type Block } from "@/features/planning/logic";
 import { saveCompanionName, saveCompanionPreferences, createStudyReminder } from "../actions";
@@ -26,6 +27,7 @@ export type ToolResult = { ok: boolean; message: string; ref?: AgentRef; ambiguo
   choices?: AgentChoice[]; card?: AgentCard; undo?: AgentUndo;
   /** True only when this call newly completed a task (never for "already complete" or putting a task back). */
   taskCompleted?: boolean };
+const arMinutes = (n: number) => arabicCount(n, { one: "دقيقة واحدة", two: "دقيقتين", few: "دقائق", many: "دقيقة" });
 const phrase = (locale: Locale, en: string, ar: string) => locale === "ar" ? ar : en;
 const error = (locale: Locale, en: string, ar: string): ToolResult => ({ ok: false, message: phrase(locale, en, ar) });
 const found = <T>(match: Match<T>, locale: Locale): match is { kind: "found"; value: T } => { void locale; return match.kind === "found"; };
@@ -33,7 +35,7 @@ export function missing<T extends { id: string; title?: string; name?: string; d
   match: Match<T>, locale: Locale, kind: AgentRef["kind"], zone?: string): ToolResult {
   if (match.kind === "ambiguous") return { ok: false, ambiguous: true,
     message: phrase(locale, `I found several matches: ${match.choices.map(row => `${row.title ?? row.name}${row.day ? ` (${row.day})` : ""}`).join("; ")}. Which one?`,
-      `لقيت أكتر من واحدة: ${match.choices.map(row => `${row.title ?? row.name}${row.day ? ` (${row.day})` : ""}`).join("؛ ")}. تقصد أنهي؟`),
+      `وجدت أكثر من عنصر: ${match.choices.map(row => `${row.title ?? row.name}${row.day ? ` (${row.day})` : ""}`).join("؛ ")}. حدّد العنصر المقصود.`),
     choices: match.choices.slice(0, 4).map(row => ({ ref: refFor(kind, row),
       label: [row.title ?? row.name, row.day ?? (zone && (row.starts_at ?? row.remindAt)
         ? `${localParts((row.starts_at ?? row.remindAt)!, zone).day} · ${localParts((row.starts_at ?? row.remindAt)!, zone).time}` : undefined)]
@@ -42,7 +44,7 @@ export function missing<T extends { id: string; title?: string; name?: string; d
 }
 export function missingSubject(locale: Locale, name: string): string {
   return phrase(locale, `You don't have a subject called "${name}". Add it in Subjects, or tell me which subject to use.`,
-    `مفيش عندك مادة اسمها «${name}». ضيفها من صفحة المواد، أو قولّي أنهي مادة.`);
+    `لا توجد لديك مادة باسم «${name}». أضفها من صفحة المواد، أو حدّد المادة التي تريدها.`);
 }
 function form(values: Record<string, string | number | null | undefined>): FormData {
   const result = new FormData();
@@ -55,18 +57,18 @@ function requestUuid(requestId: string, index: number): string {
 }
 function dayValue(raw: string | undefined, snapshot: AgentSnapshot, locale: Locale): string | ToolResult {
   const day = resolveDay(raw, snapshot.today);
-  return day ?? error(locale, "I need a clear day for that.", "محتاج أعرف اليوم بالضبط.");
+  return day ?? error(locale, "I need a clear day for that.", "أحتاج إلى معرفة اليوم بالتحديد.");
 }
 function timeValue(raw: string | undefined, locale: Locale): string | ToolResult {
   const time = resolveTime(raw);
-  return time ?? error(locale, "What time should I use?", "تحب الساعة كام؟");
+  return time ?? error(locale, "What time should I use?", "حدّد الساعة المناسبة.");
 }
 const isError = (value: string | ToolResult): value is ToolResult => typeof value !== "string";
 function confirmMutation(result: Awaited<ReturnType<typeof mutate>>, locale: Locale): ToolResult | null {
   if (result.success) return null;
   if (result.error === "overlap") return { ok: false, message: companionTone.overlap(locale) };
-  if (result.error === "expired") return error(locale, "Please sign in again before changing anything.", "سجل دخولك تاني قبل ما نغير حاجة.");
-  return error(locale, "I couldn't change that, so I left it as it was.", "معرفتش أغيرها، فسيبتها زي ما هي.");
+  if (result.error === "expired") return error(locale, "Please sign in again before changing anything.", "سجّل الدخول مرة أخرى قبل إجراء أي تغيير.");
+  return error(locale, "I couldn't change that, so I left it as it was.", "تعذّر إجراء التغيير، فبقي كل شيء كما هو.");
 }
 
 async function lessonConflict(student: Student, owner: string, start: string, end: string): Promise<boolean | null> {
@@ -112,7 +114,7 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         const lessons = results.flatMap(row => row.lessons.map(lesson => `${lesson.title} (${row.day} ${localParts(lesson.starts, snapshot.zone).time})`)).slice(0, 8);
         const parts = call.tool === "list_schedule" ? lessons : [...lessons, ...blocks, ...tasks];
         return okay(parts.length ? `${parts.join("; ")}.` : `Nothing scheduled for ${day}.`,
-          parts.length ? `${parts.join("؛ ")}.` : `مفيش حاجة متسجلة ليوم ${day}.`);
+          parts.length ? `${parts.join("؛ ")}.` : `لا يوجد شيء مسجّل ليوم ${day}.`);
       }
       case "list_tasks": {
         const day = a.day ? dayValue(a.day, snapshot, locale) : null; if (day && isError(day)) return day;
@@ -120,18 +122,18 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
           (!a.query || task.title.toLocaleLowerCase().includes(a.query.toLocaleLowerCase()))).slice(0, 8);
           const label = { today: "اليوم", overdue: "متأخرة", upcoming: "قادمة", completed: "مكتملة" };
           return okay(rows.length ? rows.map(task => `${task.title} (${task.day}, ${taskDayPeriod(task.day, task.status, snapshot.today)})`).join("; ") : "No matching tasks.",
-            rows.length ? rows.map(task => `${task.title} (${task.day}، ${label[taskDayPeriod(task.day, task.status, snapshot.today)]})`).join("؛ ") : "مفيش مهام مطابقة.");
+            rows.length ? rows.map(task => `${task.title} (${task.day}، ${label[taskDayPeriod(task.day, task.status, snapshot.today)]})`).join("؛ ") : "لا توجد مهام مطابقة.");
       }
       case "list_subjects": {
         const names = snapshot.subjects.filter(subject => !subject.archived).map(subject => subject.name).slice(0, 20);
-        return okay(names.length ? names.join(", ") : "You haven't added subjects yet.", names.length ? names.join("، ") : "لسه مفيش مواد متضافة.");
+        return okay(names.length ? names.join(", ") : "You haven't added subjects yet.", names.length ? names.join("، ") : "لا توجد مواد مضافة بعد.");
       }
       case "list_reminders": {
         const rows = snapshot.reminders.slice(0, 8).map(item => `${item.title} (${localParts(item.remindAt, snapshot.zone).day} ${localParts(item.remindAt, snapshot.zone).time})`);
-        return okay(rows.length ? rows.join("; ") : "No upcoming reminders.", rows.length ? rows.join("؛ ") : "مفيش تذكيرات جاية.");
+        return okay(rows.length ? rows.join("; ") : "No upcoming reminders.", rows.length ? rows.join("؛ ") : "لا توجد تذكيرات قادمة.");
       }
       case "read_settings": return okay(`Your daily goal is ${snapshot.goal} minutes. Language: ${snapshot.locale}; theme: ${snapshot.theme}; accent: ${snapshot.accent}. Auto greeting is ${snapshot.autoGreetingEnabled ? "on" : "off"}.`,
-        `هدفك اليومي ${snapshot.goal} دقيقة. اللغة ${snapshot.locale === "ar" ? "عربي" : "إنجليزي"}، والمظهر ${({ light: "فاتح", dark: "داكن", system: "حسب الجهاز" } as Record<string, string>)[snapshot.theme] ?? "غير معروف"}. الترحيب التلقائي ${snapshot.autoGreetingEnabled ? "شغال" : "متوقف"}.`);
+        `هدفك اليومي ${snapshot.goal} دقيقة. اللغة ${snapshot.locale === "ar" ? "العربية" : "الإنجليزية"}، والمظهر ${({ light: "فاتح", dark: "داكن", system: "حسب الجهاز" } as Record<string, string>)[snapshot.theme] ?? "غير معروف"}. الترحيب التلقائي ${snapshot.autoGreetingEnabled ? "يعمل" : "متوقف"}.`);
       case "read_focus": {
         const [sessions, focus, active] = await Promise.all([
           student.client.from("focus_sessions").select("duration_seconds,completed,started_at")
@@ -140,21 +142,21 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
           student.client.from("focus_sessions").select("timer_state,task_id").eq("user_id", owner)
             .in("timer_state", ["running", "paused"]).order("created_at", { ascending: false }).limit(1),
         ]);
-        if (sessions.error || focus.error || active.error) return error(locale, "Focus history isn't available right now.", "سجل التركيز مش متاح دلوقتي.");
+        if (sessions.error || focus.error || active.error) return error(locale, "Focus history isn't available right now.", "سجل التركيز غير متاح الآن.");
         const progress = focus.data && typeof focus.data === "object" ? focus.data as { today?: string; days?: { day: string; seconds: number }[] } : null;
         const minutes = progress?.today === snapshot.today && progress.days
           ? Math.floor((progress.days.find(day => day.day === snapshot.today)?.seconds ?? 0) / 60) : null;
         const timer = active.data[0]?.timer_state ?? null;
         const durations = sessions.data.filter(item => item.completed).map(item => Math.floor(item.duration_seconds / 60));
         const recentEn = durations.map(value => `${value} min`).join(", ");
-        const recentAr = durations.map(value => `${value} دقيقة`).join("، ");
-        const stateAr = timer === "paused" ? "متوقف مؤقتًا" : "شغال";
+        const recentAr = durations.map(value => arMinutes(value)).join("، ");
+        const stateAr = timer === "paused" ? "متوقف مؤقتًا" : "يعمل";
         return okay(timer ? `Your Focus timer is ${timer}. Recent sessions: ${recentEn || "none"}.`
           : minutes === null ? `Today's focus total isn't available. Recent sessions: ${recentEn || "none"}.`
             : `You've studied ${minutes} minutes today. Recent sessions: ${recentEn || "none"}.`,
-        timer ? `مؤقت التركيز ${stateAr}. آخر جلسات: ${recentAr || "مفيش"}.`
-          : minutes === null ? `إجمالي تركيز النهارده مش متاح. آخر جلسات: ${recentAr || "مفيش"}.`
-            : `ذاكرت ${minutes} دقيقة النهارده. آخر جلسات: ${recentAr || "مفيش"}.`);
+        timer ? `مؤقت التركيز ${stateAr}. آخر جلسات: ${recentAr || "لا توجد"}.`
+          : minutes === null ? `إجمالي تركيز اليوم غير متاح. آخر جلسات: ${recentAr || "لا توجد"}.`
+            : `درست اليوم ${arMinutes(minutes)}. آخر جلسات: ${recentAr || "لا توجد"}.`);
       }
       case "read_progress": {
         const newCity = await readCityV2(student.client);
@@ -164,28 +166,28 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
           newCity.kind === "legacy" ? student.client.from("user_city_buildings").select("level").eq("user_id", owner) : { data: [], error: null },
         ]);
         if (profile.error || !profile.data || achievements.error || city.error) return error(locale,
-          "Your progress is unavailable right now.", "بيانات تقدمك مش متاحة دلوقتي.");
+          "Your progress is unavailable right now.", "بيانات تقدّمك غير متاحة الآن.");
         if (newCity.kind !== "legacy") {
-          const base = (l: Locale) => l === "ar" ? `عندك ${profile.data!.total_xp} نقطة خبرة، و${profile.data!.coins} عملة، و${achievements.count ?? "؟"} إنجازات.`
+          const base = (l: Locale) => l === "ar" ? `نقاط XP: ${profile.data!.total_xp}، والعملات: ${profile.data!.coins}، والإنجازات: ${achievements.count ?? "؟"}.`
             : `You have ${profile.data!.total_xp} XP, ${profile.data!.coins} coins and ${achievements.count ?? "?"} achievements.`;
           const floors = (l: Locale) => newCity.kind === "v2" ? city3dCopy[l].assistant.floors(cityV2Summary(newCity.state)) : city3dCopy[l].assistant.unavailable;
           return okay(`${base("en")} ${floors("en")}`, `${base("ar")} ${floors("ar")}`);
         }
         const levels = city.data.reduce((sum, item) => sum + item.level, 0);
         return okay(`You have ${profile.data.total_xp} XP, ${profile.data.coins} coins, ${achievements.count ?? "?"} achievements and ${levels} City levels.`,
-          `عندك ${profile.data.total_xp} نقطة خبرة، و${profile.data.coins} عملة، و${achievements.count ?? "؟"} إنجازات، و${levels} مستويات مدينة.`);
+          `نقاط XP: ${profile.data.total_xp}، والعملات: ${profile.data.coins}، والإنجازات: ${achievements.count ?? "؟"}، ومستويات المدينة: ${levels}.`);
       }
       case "read_achievements": {
         const result = await getAchievements();
         return result.kind === "authenticated" ? okay(`You've unlocked ${result.unlocked.length} of ${result.catalog.length} achievements.`,
-          `فتحت ${result.unlocked.length} من ${result.catalog.length} إنجازات.`)
-          : error(locale, "Achievements aren't available right now.", "الإنجازات مش متاحة دلوقتي.");
+          `الإنجازات المكتملة: ${result.unlocked.length} من ${result.catalog.length}.`)
+          : error(locale, "Achievements aren't available right now.", "الإنجازات غير متاحة الآن.");
       }
       case "read_challenges": {
         const result = await getChallenges();
         return result.kind === "authenticated" ? okay(`You have ${result.challenges.length} current challenges. Open Challenges for their live progress.`,
-          `عندك ${result.challenges.length} تحديات حالية. افتح التحديات عشان تشوف التقدم.`)
-          : error(locale, "Challenges aren't available right now.", "التحديات مش متاحة دلوقتي.");
+          `التحديات الحالية: ${result.challenges.length}. افتح صفحة التحديات لمتابعة التقدّم.`)
+          : error(locale, "Challenges aren't available right now.", "التحديات غير متاحة الآن.");
       }
       case "read_city": {
         // Read only: the assistant has no tool that buys an upgrade, chooses a building or adds a floor.
@@ -197,11 +199,11 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         }
         const result = await getCityOverview();
         return result ? okay(`Your City has ${result.buildings.reduce((sum, item) => sum + item.level, 0)} building levels. You have ${result.balances.coins} coins and ${result.balances.constructionPoints} construction points.`,
-          `مدينتك فيها ${result.buildings.reduce((sum, item) => sum + item.level, 0)} مستويات مباني. عندك ${result.balances.coins} عملة و${result.balances.constructionPoints} نقطة بناء.`)
-          : error(locale, "City progress isn't available right now.", "تقدم المدينة مش متاح دلوقتي.");
+          `مستويات مباني مدينتك: ${result.buildings.reduce((sum, item) => sum + item.level, 0)}، والعملات: ${result.balances.coins}، ونقاط البناء: ${result.balances.constructionPoints}.`)
+          : error(locale, "City progress isn't available right now.", "تقدّم المدينة غير متاح الآن.");
       }
       case "create_task": {
-        if (!a.day) return error(locale, "Which day should I put that task on?", "تحب أحط المهمة في أنهي يوم؟");
+        if (!a.day) return error(locale, "Which day should I put that task on?", "حدّد اليوم الذي تريد وضع المهمة فيه.");
         const title = a.title?.trim() ?? "", day = dayValue(a.day, snapshot, locale);
         if (isError(day)) return day;
         const priority = a.priority ?? "medium";
@@ -211,19 +213,19 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         const time = a.time ? timeValue(a.time, locale) : null; if (time && isError(time)) return time;
         const dueAt = time ? toInstant(day, time, snapshot.zone) : null;
         if (time && !dueAt || !validTask({ title, notes: a.notes ?? "", priority, due_on: time ? null : day, due_at: dueAt }))
-          return error(locale, "I need a valid task title and date.", "محتاج عنوان ويوم مناسبين للمهمة.");
+          return error(locale, "I need a valid task title and date.", "أحتاج إلى عنوان ويوم مناسبين للمهمة.");
         const id = requestUuid(requestId, index);
         const row = { id, user_id: owner, title, notes: a.notes ?? null, priority: priority as "low" | "medium" | "high",
           subject_id: subject?.kind === "found" ? subject.value.id : null, task_date: day, due_on: time ? null : day, due_at: dueAt };
         const inserted = await student.client.from("tasks").insert(row).select("id").single();
         if (inserted.error) {
-          if (inserted.error.code !== "23505") return error(locale, "I couldn't add that task.", "معرفتش أضيف المهمة دي.");
+          if (inserted.error.code !== "23505") return error(locale, "I couldn't add that task.", "تعذّرت إضافة هذه المهمة.");
           const existing = await student.client.from("tasks").select("title,task_date,subject_id,priority,notes,due_on,due_at")
             .eq("user_id", owner).eq("id", id).maybeSingle();
           if (existing.error || existing.data?.title !== title || existing.data.task_date !== day ||
             existing.data.subject_id !== row.subject_id || existing.data.priority !== row.priority ||
             existing.data.notes !== row.notes || existing.data.due_on !== row.due_on || existing.data.due_at !== row.due_at)
-            return error(locale, "That request changed; I didn't add a duplicate.", "الطلب اتغير، فمضفتش نسخة تانية.");
+            return error(locale, "That request changed; I didn't add a duplicate.", "تغيّر الطلب، فلم أُضف نسخة أخرى.");
         }
         revalidatePath("/app", "layout");
         return { ok: true, message: companionTone.taskCreated(locale, title, day, time), ref: { kind: "task", id, title } as AgentRef,
@@ -235,19 +237,19 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         const task = match.value;
         if (call.tool === "delete_task") {
           const result = await mutate(form({ entity: "tasks", action: "delete", id: task.id }));
-          return confirmMutation(result, locale) ?? okay(`Removed ${task.title}.`, `مسحت «${task.title}».`);
+          return confirmMutation(result, locale) ?? okay(`Removed ${task.title}.`, `حذفت «${task.title}».`);
         }
         if (call.tool === "complete_task") {
           if (a.status && !["todo", "completed"].includes(a.status))
-            return error(locale, "Should I mark it complete or put it back on your list?", "أعلّمها مكتملة ولا أرجعها للمهام؟");
+            return error(locale, "Should I mark it complete or put it back on your list?", "حدّد حالة المهمة: مكتملة أو غير مكتملة.");
           const completed = a.status !== "todo";
           if (completed && task.status === "completed" || !completed && task.status !== "completed")
-            return okay(`That task is already ${completed ? "complete" : "open"}.`, `المهمة ${completed ? "مكتملة" : "لسه مفتوحة"} بالفعل.`, refFor("task", task));
+            return okay(`That task is already ${completed ? "complete" : "open"}.`, `المهمة ${completed ? "مكتملة" : "غير مكتملة"} بالفعل.`, refFor("task", task));
           const result = await mutate(form({ entity: "tasks", action: "complete", id: task.id, completed: String(completed) }));
           const failure = confirmMutation(result, locale);
           if (failure) return failure;
           return { ...okay(completed ? `${task.title}: ${studyMessages.en.task_completed}` : `${task.title} is back on your list.`,
-              completed ? `«${task.title}»: ${studyMessages.ar.task_completed}` : `رجّعت «${task.title}» للمهام.`, refFor("task", task)),
+              completed ? `«${task.title}»: ${studyMessages.ar.task_completed}` : `أعدت «${task.title}» إلى المهام.`, refFor("task", task)),
             ...(completed ? { taskCompleted: true } : {}) };
         }
         const day = dayValue(a.day ?? task.day, snapshot, locale); if (isError(day)) return day;
@@ -259,7 +261,7 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         const result = await mutate(form({ entity: "tasks", action: "save", id: task.id, title: a.title ?? task.title,
           date: day, time: time ?? "", priority: a.priority ?? task.priority, notes: a.notes ?? task.notes ?? "",
           subject_id: subject?.kind === "found" ? subject.value.id : task.subjectId }));
-        return confirmMutation(result, locale) ?? okay(`Done — I updated ${a.title ?? task.title}.`, `تمام، ظبطت «${a.title ?? task.title}» 👌`, refFor("task", task));
+        return confirmMutation(result, locale) ?? okay(`Done — I updated ${a.title ?? task.title}.`, `حدّثت «${a.title ?? task.title}» 👌`, refFor("task", task));
       }
       case "create_subject": case "update_subject": case "delete_subject": {
         const match = call.tool === "create_subject" ? null : subjectMatch(snapshot, a.query, memory);
@@ -267,12 +269,12 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         const subject = match?.kind === "found" ? match.value : null;
         if (call.tool === "delete_subject") {
           const result = await mutate(form({ entity: "subjects", action: "delete", id: subject?.id }));
-          return confirmMutation(result, locale) ?? okay(`${subject?.name} is off your active subjects.`, `شلت «${subject?.name}» من المواد النشطة.`);
+          return confirmMutation(result, locale) ?? okay(`${subject?.name} is off your active subjects.`, `أزلت «${subject?.name}» من المواد النشطة.`);
         }
         const title = a.title ?? subject?.name ?? "", color = a.color ?? subject?.color ?? "#ee9627";
-        if (!validSubject(title, color)) return error(locale, "I need a valid subject name and color.", "محتاج اسم ولون مناسبين للمادة.");
+        if (!validSubject(title, color)) return error(locale, "I need a valid subject name and color.", "أحتاج إلى اسم ولون مناسبين للمادة.");
         const result = await mutate(form({ entity: "subjects", action: "save", id: subject?.id, name: title, color }));
-        return confirmMutation(result, locale) ?? okay(`Done — ${title} is in your subjects.`, `تمام، «${title}» بقت في موادك 👌`, subject ? refFor("subject", subject) : undefined);
+        return confirmMutation(result, locale) ?? okay(`Done — ${title} is in your subjects.`, `أُضيفت «${title}» إلى موادك.`, subject ? refFor("subject", subject) : undefined);
       }
       case "create_block": case "move_block": case "delete_block": {
         const match = call.tool === "create_block" ? null : blockMatch(snapshot, a.query, call.tool === "move_block" ? a.fromDay : a.fromDay ?? a.day, a.fromTime, memory);
@@ -280,9 +282,9 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         const block = match?.kind === "found" ? match.value : null;
         if (call.tool === "delete_block") {
           const result = await mutate(form({ entity: "study_blocks", action: "delete", id: block?.id }));
-          return confirmMutation(result, locale) ?? okay(`Removed ${block?.title} from Planner.`, `شلت «${block?.title}» من المخطط.`);
+          return confirmMutation(result, locale) ?? okay(`Removed ${block?.title} from Planner.`, `أزلت «${block?.title}» من المخطط.`);
         }
-        if (!block && !a.day) return error(locale, "Which day should I add that session?", "تحب أضيف الجلسة في أنهي يوم؟");
+        if (!block && !a.day) return error(locale, "Which day should I add that session?", "حدّد اليوم الذي تريد إضافة الجلسة فيه.");
         const day = dayValue(a.day ?? (block ? dayInZone(block.starts_at, snapshot.zone) : undefined), snapshot, locale);
         if (isError(day)) return day;
         const time = timeValue(a.time ?? (block ? localParts(block.starts_at, snapshot.zone).time : undefined), locale);
@@ -292,36 +294,36 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
           ? { kind: "found" as const, value: existingSubject } : null;
         if (!subject || !found(subject, locale)) return subject ? subject.kind === "missing"
           ? { ok: false, message: missingSubject(locale, a.subject!) } : missing(subject, locale, "subject") : error(locale,
-          "Which subject is this study session for?", "جلسة المذاكرة دي لأي مادة؟");
+          "Which subject is this study session for?", "حدّد مادة جلسة الدراسة.");
         const duration = a.duration ?? (block ? Math.round((Date.parse(block.ends_at) - Date.parse(block.starts_at)) / 60000) : 25);
         if (!Number.isInteger(duration) || duration < 5 || duration > 720 || !validText(a.title ?? block?.title ?? subject.value.name, 200))
-          return error(locale, "I need a valid duration and title.", "محتاج مدة واسم مناسبين.");
+          return error(locale, "I need a valid duration and title.", "أحتاج إلى مدة واسم مناسبين.");
         const title = a.title ?? block?.title ?? subject.value.name;
         const start = toInstant(day, time, snapshot.zone);
-        if (!start) return error(locale, "That local time doesn't exist. Try another time.", "الوقت ده مش موجود في منطقتك الزمنية. جرّب وقت تاني.");
+        if (!start) return error(locale, "That local time doesn't exist. Try another time.", "هذا الوقت غير موجود في منطقتك الزمنية. جرّب وقتًا آخر.");
         const end = new Date(Date.parse(start) + duration * 60000).toISOString();
         const lesson = await lessonConflict(student, owner, start, end);
-        if (lesson === null) return error(locale, "I couldn't check your lessons, so nothing moved.", "معرفتش أتأكد من دروسك، فمغيرتش حاجة.");
-        if (lesson) return error(locale, "That overlaps a lesson. Want to try another time?", "الوقت ده متعارض مع درس. نجرب معاد تاني؟");
+        if (lesson === null) return error(locale, "I couldn't check your lessons, so nothing moved.", "تعذّر التحقق من دروسك، فلم أغيّر شيئًا.");
+        if (lesson) return error(locale, "That overlaps a lesson. Want to try another time?", "يتعارض هذا الوقت مع درس. جرّب موعدًا آخر.");
         if (!block) {
           const id = requestUuid(requestId, index);
           const existing = await student.client.from("study_blocks").select("title,subject_id,starts_at,ends_at")
             .eq("user_id", owner).eq("id", id).maybeSingle();
-          if (existing.error) return error(locale, "I couldn't check that session.", "معرفتش أتأكد من الجلسة دي.");
+          if (existing.error) return error(locale, "I couldn't check that session.", "تعذّر التحقق من هذه الجلسة.");
           if (existing.data) return existing.data.title === title && existing.data.subject_id === subject.value.id &&
             existing.data.starts_at === start && existing.data.ends_at === end
             ? okay(`That ${title} session is already in Planner.`, `جلسة «${title}» موجودة بالفعل في المخطط.`, { kind: "block", id, title })
-            : error(locale, "That request changed; I didn't add a duplicate.", "الطلب اتغير، فمضفتش نسخة تانية.");
+            : error(locale, "That request changed; I didn't add a duplicate.", "تغيّر الطلب، فلم أُضف نسخة أخرى.");
           const all = await allOwnedBlocks(student, owner);
-          if (!all) return error(locale, "I couldn't check Planner conflicts.", "معرفتش أتأكد من تعارضات المخطط.");
+          if (!all) return error(locale, "I couldn't check Planner conflicts.", "تعذّر التحقق من تعارضات المخطط.");
           const candidate: Block = { id, user_id: owner, title, subject_id: subject.value.id, task_id: null,
             starts_at: start, ends_at: end, repeat_weekly: false, time_zone: snapshot.zone, notes: null,
             created_at: start, updated_at: start };
-          if (overlaps(candidate, all)) return error(locale, "That overlaps another Planner block.", "الوقت ده متعارض مع جلسة تانية في المخطط.");
+          if (overlaps(candidate, all)) return error(locale, "That overlaps another Planner block.", "يتعارض هذا الوقت مع جلسة أخرى في المخطط.");
           const inserted = await student.client.from("study_blocks").insert({ id, user_id: owner, title,
             subject_id: subject.value.id, starts_at: start, ends_at: end, repeat_weekly: false,
             time_zone: snapshot.zone }).select("id").single();
-          if (inserted.error) return error(locale, "I couldn't add that study session.", "معرفتش أضيف جلسة المذاكرة دي.");
+          if (inserted.error) return error(locale, "I couldn't add that study session.", "تعذّرت إضافة جلسة الدراسة.");
           revalidatePath("/app", "layout");
           return { ok: true, message: companionTone.blockPlaced(locale, title, day, time), ref: { kind: "block", id, title } as AgentRef,
             card: { kind: "block", title, detail: `${day} · ${time}` } };
@@ -342,33 +344,33 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
         if (call.tool === "cancel_reminder") {
           const result = await student.client.from("study_reminders").update({ status: "cancelled" })
             .eq("user_id", owner).eq("id", reminder!.id).eq("status", "scheduled").select("id").single();
-          if (result.error) return error(locale, "I couldn't cancel that reminder.", "معرفتش ألغي التذكير ده.");
-          return okay(`Okay, I cancelled ${reminder!.title}.`, `تمام، لغيت تذكير «${reminder!.title}».`);
+          if (result.error) return error(locale, "I couldn't cancel that reminder.", "تعذّر إلغاء هذا التذكير.");
+          return okay(`Okay, I cancelled ${reminder!.title}.`, `ألغيت تذكير «${reminder!.title}».`);
         }
-        if (!reminder && !a.day) return error(locale, "Which day should I remind you?", "تحب أفكرك في أنهي يوم؟");
+        if (!reminder && !a.day) return error(locale, "Which day should I remind you?", "حدّد يوم التذكير.");
         const day = dayValue(a.day ?? (reminder ? dayInZone(reminder.remindAt, snapshot.zone) : undefined), snapshot, locale);
         if (isError(day)) return day;
         const time = timeValue(a.time ?? (reminder ? localParts(reminder.remindAt, snapshot.zone).time : undefined), locale);
         if (isError(time)) return time;
         const title = a.title ?? reminder?.title ?? "";
         const proposal = reminderFromLocal(title, day, time, snapshot.zone, Date.now(), requestUuid(requestId, index));
-        if (!proposal) return error(locale, "That reminder needs a future date and time.", "التذكير محتاج يوم ووقت جايين.");
+        if (!proposal) return error(locale, "That reminder needs a future date and time.", "يحتاج التذكير إلى يوم ووقت قادمين.");
         if (reminder) {
           const result = await student.client.from("study_reminders").update({ title: proposal.title, remind_at: proposal.remindAt })
             .eq("user_id", owner).eq("id", reminder.id).eq("status", "scheduled").select("id").single();
-          if (result.error) return error(locale, "I couldn't update that reminder.", "معرفتش أعدل التذكير ده.");
-          return okay(`Done — I'll remind you about ${title} at ${time} on ${day}.`, `تمام، هفكرك بـ«${title}» الساعة ${time} يوم ${day}.`, refFor("reminder", reminder));
+          if (result.error) return error(locale, "I couldn't update that reminder.", "تعذّر تعديل هذا التذكير.");
+          return okay(`Done — I'll remind you about ${title} at ${time} on ${day}.`, `حسنًا، سأذكّرك بـ«${title}» الساعة ${time} يوم ${day}.`, refFor("reminder", reminder));
         }
         const result = await createStudyReminder(proposal);
-        if (!result.ok) return error(locale, "I couldn't save that reminder.", "معرفتش أحفظ التذكير ده.");
+        if (!result.ok) return error(locale, "I couldn't save that reminder.", "تعذّر حفظ هذا التذكير.");
         return { ok: true, message: companionTone.reminderSet(locale, title, day, time),
           ref: { kind: "reminder", id: result.value.id, title }, card: { kind: "reminder", title, detail: `${day} · ${time}` } };
       }
       case "set_goal": {
         const goal = Number(a.value);
-        if (!Number.isInteger(goal) || goal < 5 || goal > 720) return error(locale, "Choose a goal between 5 and 720 minutes.", "اختار هدف بين 5 و720 دقيقة.");
+        if (!Number.isInteger(goal) || goal < 5 || goal > 720) return error(locale, "Choose a goal between 5 and 720 minutes.", "اختر هدفًا بين 5 و720 دقيقة.");
         const result = await student.client.from("profiles").update({ daily_goal_minutes: goal }).eq("id", owner).select("id").single();
-        if (result.error) return error(locale, "I couldn't change your goal.", "معرفتش أغير هدفك.");
+        if (result.error) return error(locale, "I couldn't change your goal.", "تعذّر تغيير هدفك.");
         revalidatePath("/app", "layout");
         return { ok: true, message: companionTone.goalSet(locale, goal),
           undo: { kind: "goal", before: snapshot.goal, after: goal } };
@@ -376,29 +378,29 @@ export async function executeTool(call: AgentCall, snapshot: AgentSnapshot, stud
       case "set_locale": case "set_theme": case "set_accent": case "set_display_name": {
         const key = call.tool === "set_locale" ? "locale" : call.tool === "set_theme" ? "theme" : call.tool === "set_accent" ? "accent" : "name";
         const value = a.value ?? "";
-        if (key === "name" && !validText(value, 80)) return error(locale, "I need a valid profile name.", "محتاج اسم مناسب للملف الشخصي.");
+        if (key === "name" && !validText(value, 80)) return error(locale, "I need a valid profile name.", "أحتاج إلى اسم مناسب للملف الشخصي.");
         const result = await mutate(form({ entity: "settings", action: "save", [key]: value,
           ...(key === "name" ? { locale: snapshot.locale } : {}) }));
-        return confirmMutation(result, locale) ?? okay(`Done — I changed your ${key}.`, `تمام، غيرت ${key === "name" ? "اسمك" : "الإعداد"} 👌`);
+        return confirmMutation(result, locale) ?? okay(`Done — I changed your ${key}.`, `غيّرت ${key === "name" ? "اسمك" : "الإعداد"} 👌`);
       }
       case "set_companion_name": {
-        if (!validCompanionName(a.value)) return error(locale, "What name would you like to use?", "تحب تسميني إيه؟");
+        if (!validCompanionName(a.value)) return error(locale, "What name would you like to use?", "اكتب الاسم الذي تفضّله لي.");
         const result = await saveCompanionName(a.value!);
-        return result.ok ? okay(`You can call me ${result.value.name} now ✨`, `من دلوقتي اسمي ${result.value.name} ✨`)
-          : error(locale, "I couldn't save that name.", "معرفتش أحفظ الاسم ده.");
+        return result.ok ? okay(`You can call me ${result.value.name} now ✨`, `اسمي من الآن ${result.value.name} ✨`)
+          : error(locale, "I couldn't save that name.", "تعذّر حفظ هذا الاسم.");
       }
       case "set_companion_enabled": case "set_auto_greeting": {
-        if (a.value !== "true" && a.value !== "false") return error(locale, "Should I turn it on or off?", "تحب أشغله ولا أوقفه؟");
+        if (a.value !== "true" && a.value !== "false") return error(locale, "Should I turn it on or off?", "حدّد التشغيل أو الإيقاف.");
         const enabled = a.value === "true";
         const result = await saveCompanionPreferences(call.tool === "set_companion_enabled" ? enabled : snapshot.companionEnabled,
           call.tool === "set_auto_greeting" ? enabled : snapshot.autoGreetingEnabled);
         return result.ok ? okay(`Okay, that companion setting is ${enabled ? "on" : "off"}.`,
-          `تمام، الإعداد ده ${enabled ? "اشتغل" : "اتوقف"}.`)
-          : error(locale, "I couldn't save that setting.", "معرفتش أحفظ الإعداد ده.");
+          `${enabled ? "تم تفعيل" : "تم إيقاف"} هذا الإعداد.`)
+          : error(locale, "I couldn't save that setting.", "تعذّر حفظ هذا الإعداد.");
       }
-      case "plan_day": return error(locale, "Let's review that day first, then choose a study slot together.", "خلينا نبص على اليوم الأول، وبعدين نختار وقت للمذاكرة سوا.");
+      case "plan_day": return error(locale, "Let's review that day first, then choose a study slot together.", "لنراجع ذلك اليوم أولًا، ثم نختار وقتًا للدراسة معًا.");
     }
   } catch {
-    return error(locale, "I couldn't finish that change, so please check the page before trying again.", "معرفتش أكمل التغيير، راجع الصفحة قبل ما نجرب تاني.");
+    return error(locale, "I couldn't finish that change, so please check the page before trying again.", "تعذّر إكمال التغيير. راجع الصفحة قبل المحاولة مرة أخرى.");
   }
 }

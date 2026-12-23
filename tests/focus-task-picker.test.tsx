@@ -78,7 +78,7 @@ test("empty state shows only 'No task' and the helper line, in English and Arabi
     assert.ok(html.includes(copy.noTasksToday), locale); assert.ok(!html.includes(copy.taskHintToday), locale);
   }
   assert.equal(phase4Copy.en.noTasksToday, "No tasks for today. Add one from Tasks or start without a task.");
-  assert.match(phase4Copy.ar.noTasksToday, /مفيش مهام النهارده/);
+  assert.match(phase4Copy.ar.noTasksToday, /لا توجد مهام اليوم/);
 });
 
 test("with tasks, the hint line (not the empty line) is shown; subject filter narrows today's list but not a kept task", () => {

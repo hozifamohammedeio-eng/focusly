@@ -11,14 +11,25 @@ const normalized = (text: string) => text.toLocaleLowerCase().normalize("NFKC")
 const timeFor = (raw: string, hour: number) => resolveTime(raw) ??
   (/^\d{1,2}(?::\d{2})?$/u.test(raw) && hour >= 12 ? resolveTime(`${raw} pm`) : null);
 
+const REMINDER_DAYS: Record<string, string> = { النهارده: "today", اليوم: "today", بكره: "tomorrow", غدا: "tomorrow" };
+/** The student's own spelling of a phrase that was matched on normalized text. */
+const written = (message: string, phrase: string) => {
+  const words = message.trim().split(/\s+/u), size = phrase.split(/\s+/u).length;
+  for (let from = 0; from + size <= words.length; from += 1) {
+    const part = words.slice(from, from + size).join(" ");
+    for (const text of [part, part.replace(/^ب/u, "")]) if (normalized(text) === phrase) return text;
+  }
+  return phrase;
+};
+
 /** Only narrow, unambiguous grammar goes through this path. All writes still use the normal server executor. */
 export function fastDecision(message: string, snapshot: AgentSnapshot, context: AgentContext): FastDecision | null {
   const text = normalized(message), memory = context.memory;
-  if (/^(what do i have tomorrow\??|ايه اللي عندي بكره[؟?]?|ايه عندي بكره[؟?]?|عندي ايه بكره[؟?]?)$/u.test(text))
+  if (/^(what do i have tomorrow\??|اعرض جدول الغد|جدول الغد|ماذا لدي غدا[؟?]?|ايه اللي عندي بكره[؟?]?|ايه عندي بكره[؟?]?|عندي ايه بكره[؟?]?)$/u.test(text))
     return call("read_day", { day: "tomorrow" });
-  if (/^(my tasks today|today.s tasks|مهامي النهارده|وريني مهامي النهارده)[؟?]?$/u.test(text))
+  if (/^(my tasks today|today.s tasks|اعرض مهام اليوم|مهام اليوم|مهامي اليوم|مهامي النهارده|وريني مهامي النهارده)[؟?]?$/u.test(text))
     return call("list_tasks", { day: "today" });
-  if (/^(what do i have this week\??|عندي ايه الاسبوع ده[؟?]?|ايه عندي الاسبوع ده[؟?]?)$/u.test(text))
+  if (/^(what do i have this week\??|اعرض جدول الاسبوع|ماذا لدي هذا الاسبوع[؟?]?|عندي ايه الاسبوع ده[؟?]?|ايه عندي الاسبوع ده[؟?]?)$/u.test(text))
     return call("read_week", { day: "today" });
   if (/^(and tomorrow\??|what about tomorrow\??|طب وبكره[؟?]?|طب بكره[؟?]?)$/u.test(text) &&
     ["read_day", "read_week", "list_schedule", "list_tasks"].includes(memory.lastIntent ?? ""))
@@ -38,11 +49,11 @@ export function fastDecision(message: string, snapshot: AgentSnapshot, context: 
 
   const complete = /^(?:mark|complete|finish) (?:my )?(.+?) (?:task|homework) (?:as )?(?:complete|completed|done)$|^(?:خلص|علم) (?:مهمه|واجب) (.+?)(?: مكتمل[هة])?$/u.exec(text);
   if (complete) return call("complete_task", { query: (complete[1] ?? complete[2])! });
-  const reminder = /^remind me (?:about |to )?(.+?) (today|tomorrow) at (\d{1,2}(?::\d{2})?\s*(?:am|pm))$|^فكرني ب?(.+?) (النهارده|بكره) (?:الساعه|على) (\d{1,2}(?::\d{2})?\s*(?:م|ص))$/u.exec(text);
+  const reminder = /^remind me (?:about |to )?(.+?) (today|tomorrow) at (\d{1,2}(?::\d{2})?\s*(?:am|pm))$|^(?:فكرني|ذكرني) ب?(.+?) (النهارده|بكره|اليوم|غدا) (?:الساعه|على) (\d{1,2}(?::\d{2})?\s*(?:مساء|صباحا|م|ص))$/u.exec(text);
   if (reminder) {
     const time = resolveTime((reminder[3] ?? reminder[6])!.trim());
-    if (time) return call("create_reminder", { title: (reminder[1] ?? reminder[4])!.trim(),
-      day: (reminder[2] ?? reminder[5])!, time });
+    if (time) return call("create_reminder", { title: written(message, (reminder[1] ?? reminder[4])!.trim()),
+      day: REMINDER_DAYS[reminder[5] ?? ""] ?? (reminder[2] ?? reminder[5])!, time });
   }
 
   const block = memory.refs?.block && snapshot.blocks.find(item => item.id === memory.refs?.block?.id);

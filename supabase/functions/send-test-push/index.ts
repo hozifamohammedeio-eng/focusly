@@ -72,7 +72,7 @@ Deno.serve(async (req: Request) => {
 
   const payload = JSON.stringify({
     title: "Focusly 🔔",
-    body: "الإشعارات شغالة! ده أول إشعار تجريبي من Focusly.",
+    body: "الإشعارات تعمل. هذا أول إشعار تجريبي من Focusly.",
     url: "/app/schedule",
     tag: "focusly-test-push",
   });

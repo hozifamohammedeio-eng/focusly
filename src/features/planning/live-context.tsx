@@ -56,6 +56,6 @@ export function LiveStudyContext({ owner, zone, today }: { owner: string; zone: 
     };
   }, [owner, zone, today, router]);
   return offline ? <p role="status" className="fixed bottom-4 start-4 z-40 max-w-xs rounded-2xl border bg-[var(--surface)] p-3 text-sm">
-    {locale === "ar" ? "الاتصال مقطوع. مدخلاتك الحالية موجودة؛ الحفظ والمكافآت محتاجين اتصال." : "Offline. Current inputs stay here; saving and rewards require a connection."}
+    {locale === "ar" ? "الاتصال مقطوع. مدخلاتك الحالية موجودة، ويحتاج الحفظ والمكافآت إلى اتصال." : "Offline. Current inputs stay here; saving and rewards require a connection."}
   </p> : null;
 }

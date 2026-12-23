@@ -212,7 +212,7 @@ test("'Adjust plan' refused by a rule shows that rule in the student's language,
     assert.ok(aiPlannerCopy.ar[error] && aiPlannerCopy.en[error]);
     assert.notEqual(aiPlannerCopy.ar[error], aiPlannerCopy.ar.provider);
   }
-  assert.match(aiPlannerCopy.ar.rule_past, /فات/);
+  assert.match(aiPlannerCopy.ar.rule_past, /مضى/);
 });
 
 test("a rule refusal is logged as a rule outcome, never as a provider failure", async () => {

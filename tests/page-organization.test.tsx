@@ -61,6 +61,6 @@ test("Profile presents one study summary before its secondary edit form in both 
     assert.equal((markup.match(/<dt /g) ?? []).length, 6);
     assert.ok(markup.indexOf('class="profile-facts"') < markup.indexOf('class="profile-editor"'));
     assert.match(markup, /<details class="profile-editor" open=""/);
-    assert.ok(markup.includes(locale === "ar" ? "ملخص المذاكرة" : "Study at a glance"));
+    assert.ok(markup.includes(locale === "ar" ? "ملخص الدراسة" : "Study at a glance"));
   }
 });

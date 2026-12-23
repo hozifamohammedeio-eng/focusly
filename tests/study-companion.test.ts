@@ -36,7 +36,7 @@ test("English and Arabic quick actions are localized and bounded", () => {
   assert.deepEqual([companionCopy.en.studyNow, companionCopy.en.planDay, companionCopy.en.remind],
     ["What should I study now?", "Plan my day", "Remind me"]);
   assert.deepEqual([companionCopy.ar.studyNow, companionCopy.ar.planDay, companionCopy.ar.remind],
-    ["ماذا أذاكر الآن؟", "خطط لي يومي", "فكرني بحاجة"]);
+    ["اقترح ما أبدأ به", "خطّط ليومي", "أضف تذكيرًا"]);
 });
 
 test("day plan preview respects fixed blocks and does not mutate the source", () => {
