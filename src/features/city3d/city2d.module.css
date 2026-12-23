@@ -75,3 +75,6 @@
 }
 @media (prefers-reduced-motion: reduce) { .city *, .city *::before, .city *::after { animation: none !important; transition: none !important; } }
 :global(html[data-motion="reduce"]) .city *, :global(html[data-motion="reduce"]) .city *::before, :global(html[data-motion="reduce"]) .city *::after { animation: none !important; transition: none !important; }
+
+/* Same as the 3D city: headings keep the city colour, not the light theme ink. */
+.city.city :is(h1, h2, h3) { color: inherit; }

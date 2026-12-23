@@ -106,3 +106,6 @@
 }
 :global(html[data-motion="reduce"]) .city *, :global(html[data-motion="reduce"]) .city *::before, :global(html[data-motion="reduce"]) .city *::after { animation: none !important; transition: none !important; }
 .card .price { margin: 0 0 10px; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* The app shell gives headings the theme ink, which is dark in the light theme; the city is dark in both. */
+.city.city :is(h1, h2, h3), .card.card :is(h1, h2, h3) { color: inherit; }

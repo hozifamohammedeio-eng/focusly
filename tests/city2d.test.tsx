@@ -167,3 +167,10 @@ test("the sky and its label always come from the same decision: clock, forced li
   assert.match(src("scene.ts"), /light\(TOUR_SKY\[2\]!/); assert.match(src("city3d-experience.tsx"), /skyAt\(now, TOUR_SKY\[tour\] \?\? todOverride\)/);
   for (const f of ["city2d.tsx", "city3d-experience.tsx"]) assert.doesNotMatch(src(f), /phase\(/, f);
 });
+
+test("light theme: the city stays dark, so its headings never take the theme's dark ink", () => {
+  for (const file of ["city3d", "city2d"]) {
+    const css = readFileSync(new URL(`../src/features/city3d/${file}.module.css`, import.meta.url), "utf8");
+    assert.match(css, /\.city\.city :is\(h1, h2, h3\)[^{]*\{ color: inherit; \}/, file);
+  }
+});
