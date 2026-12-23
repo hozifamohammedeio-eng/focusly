@@ -123,6 +123,8 @@
   user-select: none;
   -webkit-user-select: none;
 }
+/* A lens that is still at its old place (the screen was just turned) must not widen the page. The margin leaves room for its shadow. */
+@supports (overflow-clip-margin: 14px) { .lq-seg { overflow: clip; overflow-clip-margin: 14px; } }
 .lq-seg :is(ul, li) { display: contents; }
 .lq-seg [data-on] {
   position: relative;

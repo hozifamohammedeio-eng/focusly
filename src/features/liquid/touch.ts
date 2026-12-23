@@ -109,8 +109,9 @@ export class Touch {
 
   private release() { if (this.press) { this.press.el.style.transform = ""; delete this.press.el.dataset.press; this.press = null; } }
 
-  frame(dt: number, still: boolean, count: number, solid: boolean) {
-    document.querySelectorAll<HTMLElement>("[data-seg]").forEach((group) => this.slide(group, dt, still));
+  /** `jump`: the screen changed its size, so each lens takes its new place at once (gliding there would widen a phone's page). */
+  frame(dt: number, still: boolean, jump: boolean, count: number, solid: boolean) {
+    document.querySelectorAll<HTMLElement>("[data-seg]").forEach((group) => this.slide(group, dt, still || jump));
     this.squish(dt, still);
     const y = scrollY, root = document.documentElement;
     if (Math.abs(y - this.scrolled) > 6 || y < 14) {

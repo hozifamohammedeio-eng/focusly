@@ -16,7 +16,7 @@ export function startLiquid(page: HTMLElement, screen: HTMLElement): () => void 
   const root = document.documentElement, off = new AbortController(), touch = new Touch();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)"), opaque = matchMedia("(prefers-reduced-transparency: reduce)");
   const made: { renderer: DropRenderer; body: Body }[] = [];
-  let raf = 0, timer = 0, last = performance.now(), count = 0, failed = false;
+  let wide = innerWidth, raf = 0, timer = 0, last = performance.now(), count = 0, failed = false;
 
   const make = (layer: HTMLElement, face: boolean) => {
     const canvas = document.createElement("canvas");
@@ -59,14 +59,15 @@ export function startLiquid(page: HTMLElement, screen: HTMLElement): () => void 
   function tick(now: number) {
     const raw = now - last, dt = Math.min(0.034, raw / 1000);
     last = now; count++;
+    const jump = wide !== innerWidth; wide = innerWidth;
     const still = reduced.matches || root.dataset.motion === "reduce", { light, liquid } = currentLook();
-    touch.frame(dt, still, count, opaque.matches);
+    touch.frame(dt, still, jump, count, opaque.matches);
     if (!failed && main && face) {
       const states = [main.renderer.status, face.renderer.status];
       if (states.includes("failed")) fail();
       else if (!states.includes("wait")) {
         const stage = activeStage(), place = document.querySelector<HTMLElement>("[data-liquid-face]"), exit = place?.offsetWidth ? place : null; // hidden while a session runs
-        const shared = { dt, raw, light, liquid, mood: currentMood(), pointer: touch.pointer, pull: touch.pull, exit };
+        const shared = { dt, raw, jump, light, liquid, mood: currentMood(), pointer: touch.pointer, pull: touch.pull, exit };
         main.body.frame({ ...shared, still, target: stage?.element ?? null, values: stage?.values ?? null });
         const calm = still || location.pathname === CALM_PAGE;
         face.body.frame({ ...shared, still: calm, target: exit, values: null });

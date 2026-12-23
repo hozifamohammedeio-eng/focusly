@@ -19,7 +19,7 @@ const MIN_QUALITY = 0.8;
 
 export type Pull = { ox: number; oy: number; dx: number; dy: number };
 export type Frame = {
-  dt: number; raw: number; still: boolean; light: Light; liquid: Liquid; mood: CompanionState;
+  dt: number; raw: number; still: boolean; /** The screen changed its size: be at the new place at once. */ jump?: boolean; light: Light; liquid: Liquid; mood: CompanionState;
   /** Pointer in viewport coordinates. */
   pointer: { x: number; y: number }; pull: Pull | null;
   target: HTMLElement | null; values: StageValues | null;
@@ -54,11 +54,11 @@ export class Body {
   /** Forces the next still frame to be painted again. */
   refresh() { this.signature = ""; }
 
-  frame({ dt, raw, still, light, liquid, mood, pointer, pull: anyPull, target, values, exit }: Frame) {
+  frame({ dt, raw, still, jump, light, liquid, mood, pointer, pull: anyPull, target, values, exit }: Frame) {
     const { u, face, layer } = this, bounds = layer.getBoundingClientRect(), s = values;
     const goal = this.goal(target, exit, bounds);
     const first = !this.seen;
-    if (first || still) { this.place = { ...goal }; this.velocity = { x: 0, y: 0, s: 0 }; this.seen = !!target; }
+    if (first || still || jump) { this.place = { ...goal }; this.velocity = { x: 0, y: 0, s: 0 }; this.seen = !!target; }
     const before = this.velocity.x;
     for (const axis of ["x", "y", "s"] as const) {
       this.velocity[axis] += ((goal[axis] - this.place[axis]) * (target ? 95 : 130) - this.velocity[axis] * (target ? 14.5 : 21)) * dt;
