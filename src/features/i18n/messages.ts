@@ -38,12 +38,12 @@ export const messages: Record<Locale, Messages> = {
       themes: "Theme system",
       supabase: "Supabase clients and RLS",
     },
-    theme: { light: "Light", dark: "Dark", system: "System" },
+    theme: { light: "Day", dark: "Night", system: "Auto" },
     accent: {
-      violet: "Amber",
+      violet: "Emerald",
       blue: "Blue",
       green: "Green",
-      orange: "Orange",
+      orange: "Amber",
     },
   },
   ar: {
@@ -65,12 +65,12 @@ export const messages: Record<Locale, Messages> = {
       themes: "نظام السمات",
       supabase: "Supabase وسياسات الحماية",
     },
-    theme: { light: "فاتح", dark: "داكن", system: "النظام" },
+    theme: { light: "نهار", dark: "ليل", system: "تلقائي" },
     accent: {
-      violet: "كهرماني",
+      violet: "زمردي",
       blue: "أزرق",
       green: "أخضر",
-      orange: "برتقالي",
+      orange: "كهرماني",
     },
   },
 };

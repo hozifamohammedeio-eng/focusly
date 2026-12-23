@@ -1,41 +1,4 @@
-/* Section tabs: a RAISED pill group; the current tab is INSET with accent text. */
-.tabs { display: flex; justify-content: center; padding: var(--fx-space-2) var(--fx-space-4) 0; }
-.tabs ul {
-  display: inline-flex;
-  gap: 4px;
-  margin: 0;
-  padding: 5px;
-  list-style: none;
-  border: 1px solid var(--fx-edge);
-  border-radius: var(--fx-radius-pill);
-  background: var(--fx-raised);
-  box-shadow: var(--fx-shadow-sm), var(--fx-highlight);
-}
-.tabs a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: 20px;
-  border: 1px solid transparent;
-  border-radius: var(--fx-radius-pill);
-  color: var(--fx-muted);
-  font-weight: 600;
-  text-decoration: none;
-  transition: background var(--fx-dur) var(--fx-ease), color var(--fx-dur) var(--fx-ease), box-shadow var(--fx-dur) var(--fx-ease);
-}
-.tabs a:hover { color: var(--fx-ink); }
-.tabs a.active {
-  border-color: var(--fx-edge);
-  background: var(--fx-inset-bg);
-  color: var(--fx-accent-text);
-  box-shadow: var(--fx-shadow-in);
-}
-.tabs a:focus-visible { outline: 2px solid var(--fx-accent-text); outline-offset: 2px; }
-
-/* Narrow screens: tabs wrap onto a second row instead of overflowing. */
-.tabs ul { max-width: 100%; flex-wrap: wrap; justify-content: center; }
-@media (max-width: 560px) {
-  .tabs { padding-inline: var(--fx-space-3); }
-  .tabs ul { border-radius: var(--fx-radius-lg); }
-  .tabs a { padding-inline: 14px; font-size: 0.9rem; }
-}
+/* Section tabs: the shared segmented group (.lq-seg in src/styles/liquid.css), centred above the page. */
+.tabs { padding: var(--fx-space-2) 22px 0; }
+.tabs > div { max-inline-size: 560px; margin-inline: auto; }
+@media (max-width: 379px) { .tabs { padding-inline: 18px; } }

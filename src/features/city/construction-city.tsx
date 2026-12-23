@@ -59,9 +59,8 @@ export function ConstructionCity({ readOnly = false, timezone = "UTC", state, se
   }, [retry, readOnly]);
   useEffect(() => {
     const update = () => engine.current?.theme(night ?? (getComputedStyle(document.documentElement).colorScheme === "dark"));
-    update(); const observer = new MutationObserver(update); observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent", "style"] });
-    const media = matchMedia("(prefers-color-scheme: dark)"); media.addEventListener("change", update);
-    return () => { observer.disconnect(); media.removeEventListener("change", update); };
+    update(); const observer = new MutationObserver(update); observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-light", "data-accent", "style"] });
+    return () => observer.disconnect();
   }, [night, status]);
   useEffect(() => { engine.current?.setInteraction(touch); }, [touch, status]);
   useEffect(() => { engine.current?.setLife(preferences.city_life); }, [preferences.city_life, status]);

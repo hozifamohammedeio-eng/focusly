@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { companionBootstrap, companionContext, dueStudyReminders } from "./actions";
 import { CompanionAvatar } from "./avatar";
+import { setMood } from "@/features/liquid/state";
 import { useAmbientCompanionState } from "./use-companion-state";
 import { companionCopy } from "./copy";
 import type { CompanionPreference } from "./model";
@@ -31,6 +32,7 @@ export function CompanionHost({ zone, launcher = true }: { zone: string; launche
   const trigger = useRef<HTMLButtonElement>(null);
   const focusActive = useRef(true);
   const { ambient, setFocusRunning } = useAmbientCompanionState();
+  useEffect(() => setMood(ambient), [ambient]); // the face on the button is a drop drawn by the liquid engine
 
   useEffect(() => {
     const onSelection = (event: Event) => {
@@ -107,7 +109,7 @@ export function CompanionHost({ zone, launcher = true }: { zone: string; launche
     setOpen(false);
     window.requestAnimationFrame(() => trigger.current?.focus());
   };
-  return <div className={styles.host}>
+  return <div className={styles.host} data-open={open || undefined}>
     {notice.length > 0 && <div role="status" className={styles.notice}>
       <span className={styles.noticeAvatar}><CompanionAvatar state="happy" size={40} /></span>
       <div className="min-w-0"><ul className="grid gap-1">{notice.map((message, index) => <li key={index} dir="auto">{message}</li>)}</ul>
@@ -118,7 +120,7 @@ export function CompanionHost({ zone, launcher = true }: { zone: string; launche
         setBoot({ ...boot, preference: { companion_name: next, enabled: true, auto_greeting_enabled: true } });
         setGreeting(null);
       }} /></Suspense>}
-    {!open && launcher && <button ref={trigger} type="button" className={styles.bubble} aria-label={name ? `${companionCopy[locale].open}: ${name}` : companionCopy[locale].open}
-      onClick={() => { setGreeting(null); setOpen(true); }}><CompanionAvatar state={ambient} size={56} /></button>}
+    {!open && launcher && <button ref={trigger} type="button" className={`lq-glass ${styles.bubble}`} data-liquid-face="" aria-label={name ? `${companionCopy[locale].open}: ${name}` : companionCopy[locale].open}
+      onClick={() => { setGreeting(null); setOpen(true); }}></button>}
   </div>;
 }

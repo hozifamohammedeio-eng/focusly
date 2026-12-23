@@ -48,3 +48,27 @@ export const tabGroups: Record<TabGroup, ReadonlyArray<{ key: TabKey; href: stri
     { key: "schedule", href: "/app/schedule" },
   ],
 };
+
+export type PageKey = Exclude<TabKey, "profile"> | "home" | "focus" | "city";
+type PageIcon = "home" | "focus" | "tasks" | "subjects" | "week" | "planner" | "schedule" | "city" | "progress" | "challenges" | "achievements";
+
+/** "All pages": every screen in three groups. The assistant is the plan group's fourth tile when it is enabled. */
+export const pageGroups: ReadonlyArray<{ key: "day" | "plan" | "wins"; pages: ReadonlyArray<{ key: PageKey; href: string; icon: PageIcon }> }> = [
+  { key: "day", pages: [
+    { key: "home", href: "/app", icon: "home" },
+    { key: "focus", href: "/app/focus", icon: "focus" },
+    { key: "tasks", href: "/app/tasks", icon: "tasks" },
+    { key: "subjects", href: "/app/subjects", icon: "subjects" },
+  ] },
+  { key: "plan", pages: [
+    { key: "planner", href: "/app/planner", icon: "week" },
+    { key: "calendar", href: "/app/calendar", icon: "planner" },
+    { key: "schedule", href: "/app/schedule", icon: "schedule" },
+  ] },
+  { key: "wins", pages: [
+    { key: "city", href: "/app/city", icon: "city" },
+    { key: "progress", href: "/app/statistics", icon: "progress" },
+    { key: "challenges", href: "/app/challenges", icon: "challenges" },
+    { key: "achievements", href: "/app/achievements", icon: "achievements" },
+  ] },
+];

@@ -23,6 +23,7 @@ import {
 } from "@/features/education/config";
 import { EducationFields } from "@/features/education/fields";
 import { useTheme } from "@/features/theme/theme-provider";
+import { ACCENT_CHOICES, accentChoice } from "@/features/theme/theme-types";
 import { useInstallFocusly } from "@/features/pwa/install-provider";
 import { CompanionSettings } from "@/features/study-companion/settings";
 import { ExperienceSettings } from "@/features/study-continuity/experience-settings";
@@ -199,14 +200,14 @@ function AppearanceSettings() {
         </label>
         <fieldset>
           <legend className="mb-3 text-sm font-semibold">{p3.accent}</legend>
-          <div className="grid grid-cols-2 gap-3">
-            {(["violet", "blue", "green", "orange"] as const).map((value) => (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {ACCENT_CHOICES.map((value) => (
               <label className="choice" key={value}>
                 <input
                   type="radio"
                   name="accent"
                   value={value}
-                  checked={accent === value}
+                  checked={accentChoice(accent) === value}
                   onChange={() => save("accent", value)}
                 />
                 <span

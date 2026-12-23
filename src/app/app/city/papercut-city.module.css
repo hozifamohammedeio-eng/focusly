@@ -28,7 +28,7 @@
 .scene[data-ambient="golden"] { --sky-a: #f6cfa3; --sky-b: #fdeccd; --sun: #fff2c2; --hill-back: #e5c79a; --hill-front: #a9bb86; --sun-glow: rgb(255 242 194 / 0.8); }
 
 /* Dusk palette for the dark theme (explicit choice, or the system when nothing is chosen). */
-:global(:root[data-theme="dark"]) .scene {
+:global(:root:is([data-light="dusk"], [data-light="night"])) .scene {
   --sky-a: #1c1f45; --sky-b: #3a2e5c; --sun: #f2e6c4; --hill-back: #2b3358; --hill-front: #2a4a52; --sun-glow: rgb(242 230 196 / 0.35);
   --art-path: #5a5870; --art-plaza: #6b6a86; --art-trunk: #9a96b0; --art-crown: #3e7f78;
   --art-shadow: #000000; --art-shadow-opacity: 0.35;
@@ -37,21 +37,8 @@
   --art-arch: #3e5a63; --art-window: #55708a; --art-window-line: #c9bdaa;
   --art-roof: #6c7690; --art-roof-line: #d4c8b8;
 }
-:global(:root[data-theme="dark"]) .scene[data-ambient="morning"] { --sky-a: #17294f; --sky-b: #284a63; --sun: #f6e2a8; --hill-back: #25466a; --hill-front: #276060; --sun-glow: rgb(246 226 168 / 0.35); }
-:global(:root[data-theme="dark"]) .scene[data-ambient="golden"] { --sky-a: #3b2a55; --sky-b: #7a4a5a; --sun: #ffd9a0; --hill-back: #5a4263; --hill-front: #3c6054; --sun-glow: rgb(255 217 160 / 0.45); }
-@media (prefers-color-scheme: dark) {
-  :global(:root:not([data-theme="light"])) .scene {
-    --sky-a: #1c1f45; --sky-b: #3a2e5c; --sun: #f2e6c4; --hill-back: #2b3358; --hill-front: #2a4a52; --sun-glow: rgb(242 230 196 / 0.35);
-    --art-path: #5a5870; --art-plaza: #6b6a86; --art-trunk: #9a96b0; --art-crown: #3e7f78;
-    --art-shadow: #000000; --art-shadow-opacity: 0.35;
-    --art-foundation: #7f93a3; --art-foundation-line: #aab8c6; --art-scaffold: #d6b894;
-    --art-wall: #e3d7c3; --art-wall-line: #c9bdaa; --art-wall-side: #a99a90;
-    --art-arch: #3e5a63; --art-window: #55708a; --art-window-line: #c9bdaa;
-    --art-roof: #6c7690; --art-roof-line: #d4c8b8;
-  }
-  :global(:root:not([data-theme="light"])) .scene[data-ambient="morning"] { --sky-a: #17294f; --sky-b: #284a63; --sun: #f6e2a8; --hill-back: #25466a; --hill-front: #276060; --sun-glow: rgb(246 226 168 / 0.35); }
-  :global(:root:not([data-theme="light"])) .scene[data-ambient="golden"] { --sky-a: #3b2a55; --sky-b: #7a4a5a; --sun: #ffd9a0; --hill-back: #5a4263; --hill-front: #3c6054; --sun-glow: rgb(255 217 160 / 0.45); }
-}
+:global(:root:is([data-light="dusk"], [data-light="night"])) .scene[data-ambient="morning"] { --sky-a: #17294f; --sky-b: #284a63; --sun: #f6e2a8; --hill-back: #25466a; --hill-front: #276060; --sun-glow: rgb(246 226 168 / 0.35); }
+:global(:root:is([data-light="dusk"], [data-light="night"])) .scene[data-ambient="golden"] { --sky-a: #3b2a55; --sky-b: #7a4a5a; --sun: #ffd9a0; --hill-back: #5a4263; --hill-front: #3c6054; --sun-glow: rgb(255 217 160 / 0.45); }
 
 /* Heading */
 .heading { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--fx-space-4); padding-block-start: var(--fx-space-6); padding-inline: var(--fx-space-6); }

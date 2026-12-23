@@ -1,4 +1,5 @@
 "use client";
+import { ACCENT_CHOICES, accentChoice } from "@/features/theme/theme-types";
 import { announceStudyChange } from "./live-context";
 import { COMPANION_TASK_COMPLETED_EVENT } from "@/features/study-companion/state";
 import { studyMessages } from "@/features/study-continuity/motivation";
@@ -1161,9 +1162,9 @@ export function Workspace({ data, view }: { data: PlanningData; view: View }) {
                 <select
                   className="field"
                   name="accent"
-                  defaultValue={data.settings.accent}
+                  defaultValue={accentChoice(data.settings.accent)}
                 >
-                  {(["violet", "blue", "green", "orange"] as const).map((k) => (
+                  {ACCENT_CHOICES.map((k) => (
                     <option key={k} value={k}>
                       {t[k]}
                     </option>

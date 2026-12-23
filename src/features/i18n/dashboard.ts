@@ -16,6 +16,9 @@ type Copy = {
   studyDays: string; streak: string; days: string; minutes: string; noData: string;
   viewAll: string; openTasks: string; openChallenges: string;
   openAchievements: string; openCity: string; openStatistics: string;
+  hello: (greeting: string, name: string) => string; ofGoal: (goal: string) => string; startTask: (title: string) => string;
+  anotherTask: string; otherTasks: string; overdue: string; upcoming: string; priority: string; priorities: Record<"high" | "medium" | "low", string>;
+  details: string;
 };
 
 export const dashboardCopy: Record<Locale, Copy> = {
@@ -42,6 +45,9 @@ export const dashboardCopy: Record<Locale, Copy> = {
     noData: "Unavailable", viewAll: "View all", openTasks: "Open Tasks",
     openChallenges: "Open Challenges", openAchievements: "Open Achievements", openCity: "Open City",
     openStatistics: "Open Statistics",
+    hello: (greeting, name) => `${greeting}, ${name}`, ofGoal: (goal) => `minutes of ${goal} today`, startTask: (title) => `Start ${title}`,
+    anotherTask: "Choose another task", otherTasks: "Other tasks", overdue: "Overdue", upcoming: "Upcoming", priority: "Priority",
+    priorities: { high: "high", medium: "medium", low: "low" }, details: "Details",
   },
   ar: {
     morning: "صباح الخير", afternoon: "مساء الخير", evening: "مساء الخير",
@@ -66,5 +72,8 @@ export const dashboardCopy: Record<Locale, Copy> = {
     noData: "غير متاح", viewAll: "عرض الكل", openTasks: "افتح المهام",
     openChallenges: "افتح التحديات", openAchievements: "افتح الإنجازات", openCity: "افتح المدينة",
     openStatistics: "افتح الإحصاءات",
+    hello: (greeting, name) => `${greeting} يا ${name}`, ofGoal: (goal) => `دقيقة من ${goal} النهارده`, startTask: (title) => `ابدأ ${title}`,
+    anotherTask: "اختار مهمة تانية", otherTasks: "مهام تانية", overdue: "متأخرة", upcoming: "قادمة", priority: "الأولوية",
+    priorities: { high: "عالية", medium: "متوسطة", low: "منخفضة" }, details: "التفاصيل",
   },
 };

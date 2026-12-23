@@ -9,11 +9,11 @@ const city = read("../src/app/app/city/city.module.css");
 test("the Papercut fallback scene uses the design tokens, with light and dark palettes", () => {
   for (const token of ["--fx-raised", "--fx-edge", "--fx-ink", "--fx-muted", "--fx-accent-text", "--fx-font-display"]) assert.ok(scene.includes(`var(${token})`), token);
   for (const ambient of ["dawn", "morning", "golden"]) {
-    // dawn is the default; morning and golden override it in light, explicit dark and system dark.
-    if (ambient !== "dawn") assert.equal((scene.match(new RegExp(`data-ambient="${ambient}"`, "g")) ?? []).length, 3, ambient);
+    // dawn is the default; morning and golden override it by day, and once for dusk and night.
+    if (ambient !== "dawn") assert.equal((scene.match(new RegExp(`data-ambient="${ambient}"`, "g")) ?? []).length, 2, ambient);
   }
-  assert.match(scene, /:global\(:root\[data-theme="dark"\]\) \.scene/);
-  assert.match(scene, /@media \(prefers-color-scheme: dark\)[\s\S]*:global\(:root:not\(\[data-theme="light"\]\)\) \.scene/);
+  assert.match(scene, /:global\(:root:is\(\[data-light="dusk"\], \[data-light="night"\]\)\) \.scene/);
+  assert.doesNotMatch(scene + city, /prefers-color-scheme|data-theme/, "the city page follows the app's light, not the device");
 });
 
 test("the Papercut scene stays accessible: reduced motion, focus ring, 44px target, no physical-direction layout", () => {
@@ -32,7 +32,7 @@ test("the City details card sits beside the map in the fallback and as a sheet o
   assert.match(city, /\.workspace:has\(> \.mapPanel\) \.details \{ position: sticky; inset-block-start/);
   assert.match(city, /\.workspace:not\(:has\(> \.mapPanel\)\) \{ grid-template-columns: minmax\(0, 1fr\) !important; \}/);
   assert.match(city, /\.districtGround \{ fill: #d3e8de/);
-  assert.match(city, /:global\(:root\[data-theme="dark"\]\) \.districtGround/);
+  assert.match(city, /:global\(:root:is\(\[data-light="dusk"\], \[data-light="night"\]\)\) \.districtGround/);
 });
 
 test("the QA City page can render the frozen fallback (construction=null) with a tower stage", () => {
@@ -46,15 +46,14 @@ test("contrast pass: the scene button uses the control-edge token, not the decor
   assert.match(scene, /\.info button \{[^}]*border: 1px solid var\(--fx-control-edge\)/);
 });
 
-test("contrast pass: in dark the level chip and the status pill sit on --fx-surface (explicit and system dark)", () => {
-  assert.match(city, /:global\(:root\[data-theme="dark"\]\) \.buildingLevel,\s*:global\(:root\[data-theme="dark"\]\) \.city \.status \{ background: var\(--fx-surface\); \}/);
-  assert.match(city, /@media \(prefers-color-scheme: dark\) \{\s*:global\(:root:not\(\[data-theme="light"\]\)\) \.buildingLevel,\s*:global\(:root:not\(\[data-theme="light"\]\)\) \.city \.status \{ background: var\(--fx-surface\); \}/);
+test("contrast pass: in dark the level chip and the status pill sit on --fx-surface (dusk and night)", () => {
+  assert.match(city, /:global\(:root:is\(\[data-light="dusk"\], \[data-light="night"\]\)\) \.buildingLevel,\s*:global\(:root:is\(\[data-light="dusk"\], \[data-light="night"\]\)\) \.city \.status \{ background: var\(--fx-surface\); \}/);
 });
 
 test("contrast pass: light trees are #a6cdb2 and dark trees are unchanged", () => {
   assert.match(city, /\n\.districtTrees \{ fill: #a6cdb2; stroke: #eaf5e6; \}/);
   assert.doesNotMatch(city, /fill: #7fb08f/);
-  assert.match(city, /:global\(:root\[data-theme="dark"\]\) \.districtTrees \{ fill: #3e7f78; stroke: #1d3a3a; \}/);
+  assert.match(city, /:global\(:root:is\(\[data-light="dusk"\], \[data-light="night"\]\)\) \.districtTrees \{ fill: #3e7f78; stroke: #1d3a3a; \}/);
 });
 
 test("contrast pass: the selected building ring is the full-alpha link color, also for a maxed building", () => {

@@ -10,9 +10,9 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "any",
-    // The Tactile dark background, so the splash screen matches the app icon.
-    background_color: "#171a20",
-    theme_color: "#171a20",
+    // The night page colour (--fx-bg), so the splash screen flows into the app.
+    background_color: "#060809",
+    theme_color: "#060809",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },

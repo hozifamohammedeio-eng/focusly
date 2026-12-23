@@ -84,7 +84,7 @@ test("home tile: floors of the new city; the old tile's markup when the flag is 
   assert.deepEqual([v2.floors, v2.totalFloors, v2.completed, v2.next, v2.upgrades], [5, TOTAL_FLOORS, 1, { id: "deco", floors: 2, need: 8 }, [{ id: "lib", tier: 1, cost: 20 }]]);
   for (const locale of ["ar", "en"] as const) {
     const t = city3dCopy[locale], html = home(locale, { city: null, cityV2: v2 });
-    assert.ok(html.includes(`5 / ${TOTAL_FLOORS}</bdi> <span>${t.home.floors}`)); assert.ok(html.includes(t.home.buildings(1, 11))); assert.ok(html.includes(t.home.next(t.names.deco, 2, 8)));
+    assert.ok(html.includes(`5 / ${TOTAL_FLOORS}</bdi> ${t.home.floors}`)); assert.ok(html.includes(t.home.buildings(1, 11))); assert.ok(html.includes(t.home.next(t.names.deco, 2, 8)));
     const before = home(locale, { city: { completedLevels: 3, totalLevels: 18, built: 2, totalBuildings: 6 } });
     assert.match(before, /3 \/ 18<\/bdi>/); assert.equal(before.includes(t.home.buildings(1, 11)), false);
     assert.equal(home(locale, { city: null, cityV2: null }), home(locale, { city: null }), "unreadable = the same 'unavailable' note as today");

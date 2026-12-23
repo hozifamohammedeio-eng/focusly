@@ -76,7 +76,7 @@ test("rendered: the notice is absent when the gate is false (Supabase configured
 test("auth pages show ONE logo and ONE language switch, both inside the card; the page header is bare", () => {
   for (const mode of ["login", "signup", "forgot", "reset"] as const) for (const locale of ["en", "ar"] as const) {
     const html = render(locale, <AuthForm mode={mode} />);
-    assert.equal((html.match(/viewBox="0 0 48 48"/g) ?? []).length, 1, `${mode}/${locale}: one logo`);
+    assert.equal((html.match(/viewBox="0 0 100 100"/g) ?? []).length, 1, `${mode}/${locale}: one logo`);
     assert.equal((html.match(/<header/g) ?? []).length, 0, `${mode}/${locale}: no page header`);
     assert.equal((html.match(/role="group"/g) ?? []).length, 1, `${mode}/${locale}: one segmented switch`);
     assert.equal((html.match(/<button[^>]*lang="(ar|en)"/g) ?? []).length, 2, `${mode}/${locale}: the switch has exactly two language buttons`);
@@ -100,7 +100,7 @@ test("switching language keeps the current route: it only updates the cookie, lo
 
 test("the full site header (landing-style and onboarding pages) still has its logo and language switch", () => {
   const html = render("en", <SiteHeader />);
-  assert.match(html, /<header/); assert.match(html, /viewBox="0 0 48 48"/); assert.match(html, />العربية</);
+  assert.match(html, /<header/); assert.match(html, /viewBox="0 0 100 100"/); assert.match(html, />العربية</);
   assert.doesNotMatch(render("en", <SiteHeader bare />), /<header/);
 });
 
@@ -109,18 +109,12 @@ const hex = (value: string): [number, number, number] => [1, 3, 5].map(i => pars
 const luminance = ([r, g, b]: number[]) => { const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r!) + 0.7152 * f(g!) + 0.0722 * f(b!); };
 const contrast = (a: number[], b: number[]) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 
-test("inset field edges reach 3:1 against BOTH ends of the raised card gradient, in light and dark", () => {
-  const tokens = read("../src/styles/tokens.css");
-  const light = tokens.slice(0, tokens.indexOf('html[data-theme="dark"]'));
-  const dark = tokens.slice(tokens.indexOf('html[data-theme="dark"]'), tokens.indexOf("@media (prefers-color-scheme: dark)"));
-  for (const [name, block] of [["light", light], ["dark", dark]] as const) {
-    const edge = hex(block.match(/--fx-field-edge: (#[0-9a-f]{6});/i)![1]!);
-    const stops = block.match(/--fx-raised: linear-gradient\(145deg, (#[0-9a-f]{6}), (#[0-9a-f]{6})\)/i)!.slice(1, 3).map(hex);
-    for (const stop of stops) assert.ok(contrast(edge, stop) >= 3, `${name}: field edge vs card stop = ${contrast(edge, stop).toFixed(2)}`);
+test("field edges reach 3:1 against the card, the field and the page, by day, at dusk and at night", () => {
+  const tokens = read("../src/styles/tokens.css").replace(/\r\n/g, "\n");
+  for (const [name, start] of [["day", ":root {"], ["dusk", 'html[data-light="dusk"] {'], ["night", 'html[data-light="night"] {']] as const) {
+    const from = tokens.indexOf("\n" + start), body = tokens.slice(from, tokens.indexOf("\n}", from));
+    const get = (key: string) => hex(new RegExp(`--fx-${key}: (#[0-9a-f]{6});`, "i").exec(body)![1]!);
+    for (const back of ["raised", "field-bg", "bg"]) { const ratio = contrast(get("field-edge"), get(back)); assert.ok(ratio >= 3, `${name} field edge on ${back}: ${ratio.toFixed(2)}:1`); }
   }
-  assert.ok(tokens.includes("html[data-theme=\"system\"]") && /prefers-color-scheme: dark[\s\S]*--fx-field-edge: #8e8b85/.test(tokens), "system-dark uses the dark edge");
-  const app = read("../src/styles/tactile-app.css");
-  assert.match(app, /:is\(\.field, input\.field, select\.field, textarea\.field\) \{\s*min-height: 54px;\s*border: 1px solid var\(--fx-field-edge\) !important;/);
-  // Only fields changed: the shared edge token every other surface uses is untouched.
-  assert.ok(light.includes("--fx-edge: rgb(110 95 70 / 0.16);") && dark.includes("--fx-edge: rgb(255 255 255 / 0.08);"));
+  assert.match(read("../src/styles/tactile-app.css"), /textarea\.field\) \{[^}]*border: 1px solid var\(--fx-field-edge\) !important;/);
 });

@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { lightFor } from "./light";
 import { ACCENTS, THEMES, type Accent, type Theme } from "./theme-types";
 
 const THEME_KEY = "focusly-theme";
@@ -47,6 +48,12 @@ function subscribeTo(eventName: string, callback: () => void) {
   };
 }
 
+/** Day, dusk or night for the current theme and clock. The first value comes from the script in light.ts. */
+function applyLight() {
+  const root = document.documentElement, light = lightFor(root.dataset.theme, new Date());
+  if (root.dataset.light !== light) root.dataset.light = light;
+}
+
 function getThemeSnapshot(): Theme {
   const value = document.documentElement.dataset.theme ?? null;
   return includes(THEMES, value) ? value : "system";
@@ -73,6 +80,7 @@ function setStoredValue<T extends string>(
 // Stable setters also update the root immediately, before the next React render.
 function setTheme(value: Theme) {
   document.documentElement.dataset.theme = value;
+  applyLight();
   document.cookie = `focusly-theme=${value}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
   setStoredValue(THEME_KEY, THEME_EVENT, value);
 }
@@ -102,6 +110,12 @@ export function ThemeProvider({
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    applyLight();
+    if (theme !== "system") return;
+    // Auto follows the clock while the page stays open, and catches up after the device slept.
+    const timer = window.setInterval(applyLight, 60_000);
+    document.addEventListener("visibilitychange", applyLight);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", applyLight); };
   }, [theme]);
 
   useEffect(() => {

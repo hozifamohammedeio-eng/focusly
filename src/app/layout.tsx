@@ -8,6 +8,9 @@ import {
   type Theme,
 } from "@/features/theme/theme-types";
 
+import { LIGHT_SCRIPT } from "@/features/theme/light";
+import { LiquidHost } from "@/features/liquid/liquid-host";
+
 import type {
   Metadata,
   Viewport,
@@ -18,8 +21,7 @@ import type {
 } from "react";
 
 import {
-  Marhey,
-  Readex_Pro,
+  Alexandria,
 } from "next/font/google";
 
 import {
@@ -29,16 +31,11 @@ import {
 import "./globals.css";
 
 /*
- * Focusly Typography ("Tactile" design system)
- *
- * Display: Marhey. Body: Readex Pro. Both cover Arabic and Latin, so one
- * pair serves both languages. They are variable fonts handled by Next.js
- * font optimization. The legacy --font-focusly-en/-ar names are re-pointed
- * to these in src/styles/tokens.css so existing CSS keeps working.
+ * Typography: Alexandria for everything, Arabic and Latin, as one variable font (the design
+ * uses weights 200 to 600). src/styles/tokens.css points every font token to it.
  */
-
-const readexPro =
-  Readex_Pro({
+const alexandria =
+  Alexandria({
     subsets: [
       "arabic",
       "latin",
@@ -46,20 +43,6 @@ const readexPro =
 
     variable:
       "--font-fx-body",
-
-    display:
-      "swap",
-  });
-
-const marhey =
-  Marhey({
-    subsets: [
-      "arabic",
-      "latin",
-    ],
-
-    variable:
-      "--font-fx-display",
 
     display:
       "swap",
@@ -107,7 +90,7 @@ export const viewport:
           "(prefers-color-scheme: light)",
 
         color:
-          "#e6e1d8",
+          "#ecf0ef",
       },
 
       {
@@ -115,7 +98,7 @@ export const viewport:
           "(prefers-color-scheme: dark)",
 
         color:
-          "#171a20",
+          "#060809",
       },
     ],
   };
@@ -195,9 +178,7 @@ export default async function RootLayout({
           : "ltr"
       }
       className={
-        readexPro.variable +
-        " " +
-        marhey.variable
+        alexandria.variable
       }
       data-motion={
         preferences.get("focusly-motion")?.value === "reduce"
@@ -212,7 +193,12 @@ export default async function RootLayout({
       }
       suppressHydrationWarning
     >
+      <head>
+        {/* Day, dusk or night before the first paint: only the browser knows the visitor's clock. */}
+        <script dangerouslySetInnerHTML={{ __html: LIGHT_SCRIPT }} />
+      </head>
       <body data-fx-shell>
+        <LiquidHost />
         <AppProviders
           initial={
             initial

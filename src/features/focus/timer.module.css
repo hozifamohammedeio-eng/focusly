@@ -1267,19 +1267,19 @@ input[name="duration"] {
 /* Light theme gets its own native menu palette */
 
 :global(
-  html[data-theme="light"]
+  html:not([data-light="dusk"], [data-light="night"])
 )
 .selectLabel select,
 
 :global(
-  html[data-theme="light"]
+  html:not([data-light="dusk"], [data-light="night"])
 )
 .selectLabel select option {
   color-scheme: light;
 }
 
 :global(
-  html[data-theme="light"]
+  html:not([data-light="dusk"], [data-light="night"])
 )
 .selectLabel select option {
   color:
@@ -1289,34 +1289,6 @@ input[name="duration"] {
     var(--fx-inset-bg);
 }
 
-/* System theme light fallback */
-
-@media (
-  prefers-color-scheme: light
-) {
-  :global(
-    html[data-theme="system"]
-  )
-  .selectLabel select,
-
-  :global(
-    html[data-theme="system"]
-  )
-  .selectLabel select option {
-    color-scheme: light;
-  }
-
-  :global(
-    html[data-theme="system"]
-  )
-  .selectLabel select option {
-    color:
-      var(--fx-ink);
-
-    background-color:
-      var(--fx-inset-bg);
-  }
-}
 
 /* Small screens */
 

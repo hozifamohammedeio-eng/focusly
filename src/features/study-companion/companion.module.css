@@ -1,9 +1,9 @@
-.host { position: fixed; inset-inline-start: calc(var(--fx-rail-width, 0px) + 24px); inset-block-end: 24px; z-index: 60; max-width: calc(100vw - 1.5rem); }
-.bubble { display: grid; place-items: center; width: 4rem; height: 4rem; margin-inline-end: auto; border: 1px solid var(--fx-edge); border-radius: 999px; background: var(--fx-raised); box-shadow: var(--fx-shadow-sm), var(--fx-highlight); cursor: pointer; transition: box-shadow .15s ease; }
-.bubble:hover { box-shadow: var(--fx-shadow), var(--fx-highlight); }
-.bubble:active { box-shadow: var(--fx-shadow-in); background: var(--fx-inset-bg); }
+/* The assistant sits at the end side of the bar; above the drop layer (42) only while its panel is open. */
+.host { position: fixed; inset-inline-end: 16px; inset-block-end: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 41; max-width: calc(100vw - 32px); }
+.host[data-open] { z-index: 60; }
+.bubble { display: block; inline-size: 68px; block-size: 68px; margin-inline-start: auto; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
 .bubble:focus-visible, .close:focus-visible, .panel button:focus-visible, .panel input:focus-visible, .panel textarea:focus-visible, .panel summary:focus-visible { outline: 2px solid var(--fx-accent-text); outline-offset: 2px; }
-.panel { display: flex; flex-direction: column; width: min(420px, calc(100vw - 1.5rem)); max-height: min(690px, calc(100dvh - 5rem)); overflow: hidden; border: 1px solid var(--fx-edge); border-radius: 1.6rem; background: var(--fx-raised); box-shadow: var(--fx-shadow), var(--fx-highlight); animation: appear .3s cubic-bezier(.2,.7,.2,1) both; }
+.panel { margin-inline-start: auto; display: flex; flex-direction: column; width: min(420px, calc(100vw - 1.5rem)); max-height: min(690px, calc(100dvh - 5rem)); overflow: hidden; border: 1px solid var(--fx-edge); border-radius: 1.6rem; background: var(--fx-raised); box-shadow: var(--fx-shadow), var(--fx-highlight); animation: appear .3s cubic-bezier(.2,.7,.2,1) both; }
 .header { display: flex; align-items: center; gap: .7rem; min-height: 4.6rem; padding: .7rem .85rem; border-bottom: 1px solid var(--fx-edge); }
 .avatarWrap { flex: none; display: grid; place-items: center; width: 2.85rem; height: 2.85rem; }
 .hero { display: grid; place-items: center; padding-block: .25rem .5rem; }
@@ -46,7 +46,9 @@
 @keyframes speech { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes pulse { to { opacity: .4; transform: scale(.75); } }
 @keyframes reveal { from { visibility: hidden; } to { visibility: visible; } }
-@media (max-width: 768px) { .host { inset-inline-start: 16px; inset-inline-end: auto; inset-block-end: calc(var(--fx-bottom-bar, 92px) + env(safe-area-inset-bottom, 0px) + 16px); max-width: calc(100vw - 32px); } .panel { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - var(--fx-bottom-bar, 92px) - 3rem); border-radius: 1.5rem; } .bubble { width: 3.5rem; height: 3.5rem; } .messages { min-height: 4rem; } }
+@media (max-width: 768px) { .panel { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - var(--fx-bottom-bar, 92px) - 3rem); border-radius: 1.5rem; } .messages { min-height: 4rem; } }
+@media (min-width: 680px) { .host { inset-inline-end: calc(50% - 282px); } .host[data-open] { inset-inline-end: 28px; } }
+@media (min-width: 1024px), (min-width: 680px) and (orientation: landscape) { .host, .host[data-open] { inset-inline-end: 28px; inset-block-end: 26px; } .bubble { inline-size: 84px; block-size: 84px; } }
 @media (prefers-reduced-motion: reduce) { .panel, .welcome, .speech, .workingDot { animation: none; } .bubble, .quick button { transition: none; } .messages { scroll-behavior: auto; } }
 
 .aiNotice { margin: 0; padding: .25rem .9rem 0; color: var(--fx-muted, var(--muted)); font-size: .75rem; line-height: 1.5; }

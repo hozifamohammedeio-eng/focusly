@@ -1,252 +1,131 @@
 /*
- * Tactile app shell: a docked RAISED rail (desktop) or bottom bar (phone), and a
- * quiet header. Tokens come from src/styles/tokens.css. Logical properties only,
- * so the rail sits on the right in RTL without a separate rule.
+ * App shell: a floating glass bar (bottom on phones and tablets, top centre on wide screens), a
+ * quiet header that steps aside while scrolling down, and the "All pages" sheet. Glass recipes are
+ * in src/styles/liquid.css, tokens in src/styles/tokens.css. Logical properties only, so RTL and
+ * LTR share every rule.
  */
 
 .root {
   position: relative;
-  min-height: 100dvh;
-  background: var(--fx-bg);
+  min-block-size: 100dvh;
   color: var(--fx-ink);
   font-family: var(--fx-font-body);
 }
 
-/* The decorative background layer no longer exists; the markup stays hidden until it is removed. */
+/* ---- header ---- */
+.topbar {
+  position: fixed;
+  z-index: 40;
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  block-size: var(--fx-topbar-height);
+  padding-inline: 20px;
+  pointer-events: none;
+  transition: transform 0.7s var(--fx-ease), opacity 0.5s;
+}
+.topbar > * { pointer-events: auto; }
+.logo { display: inline-flex; align-items: center; min-block-size: 44px; text-decoration: none; }
+.actions { display: flex; align-items: center; gap: 10px; }
+.stats { gap: 13px; padding: 0; padding-inline: 18px 5px; font-size: 14px; }
+.stat { display: flex; align-items: center; gap: 5px; }
+.stats:not(:has(.stat)) { padding-inline: 5px; }
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--fx-liq), var(--fx-liq2));
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.7);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+}
+/* Scrolling down hides the header; the keyboard always brings it back. */
+:global(html[data-scrolled="1"]) .topbar:not(:focus-within) { transform: translateY(-90px); opacity: 0; }
+:global(html[data-scrolled="1"]) .topbar:not(:focus-within) > * { pointer-events: none; }
 
-/* ---- navigation: one <nav>, two layouts ---- */
+/* ---- the bar ---- */
 .dock {
   position: fixed;
   z-index: 40;
-  inset-block: 0;
-  inset-inline-start: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--fx-space-5);
-  inline-size: var(--fx-rail-width);
-  padding: var(--fx-space-5) var(--fx-space-3);
-  border-inline-end: 1px solid var(--fx-edge);
-  background: var(--fx-raised);
-  box-shadow: var(--fx-shadow), var(--fx-highlight);
-}
-.logo {
-  display: grid;
-  place-items: center;
-  min-block-size: 56px;
-  border-radius: var(--fx-radius-lg);
-  color: var(--fx-ink);
-  text-decoration: none;
-}
-.dock ul {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fx-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.dockLink {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 4px;
-  min-block-size: 72px;
-  padding: var(--fx-space-2);
-  border: 1px solid transparent;
-  border-radius: var(--fx-radius-lg);
-  color: var(--fx-muted);
-  text-decoration: none;
-  transition: box-shadow var(--fx-dur) var(--fx-ease), background var(--fx-dur) var(--fx-ease), color var(--fx-dur) var(--fx-ease);
-}
-.dockLink:hover { color: var(--fx-ink); box-shadow: var(--fx-shadow-sm), var(--fx-highlight); border-color: var(--fx-edge); }
-/* Active item: INSET, accent text. */
-.dockActive,
-.dockActive:hover {
-  border-color: var(--fx-edge);
-  background: var(--fx-inset-bg);
-  box-shadow: var(--fx-shadow-in);
-  color: var(--fx-accent-text);
-}
-.dockIcon { display: grid; place-items: center; }
-.dockLabel { font-size: var(--fx-text-label); font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
-.centerItem { margin: 0; }
-.dockCenter { min-inline-size: 0; }
-
-/* ---- page frame ---- */
-.main {
-  min-inline-size: 0;
-  margin-inline-start: var(--fx-rail-width);
-}
-.topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--fx-space-4) var(--fx-space-6);
-  max-inline-size: var(--fx-content-max);
-  min-block-size: var(--fx-topbar-height);
+  inset-block-end: calc(16px + env(safe-area-inset-bottom, 0px));
+  inset-inline: 16px 94px; /* the assistant's drop sits at the end side: see .host in companion.module.css */
+  max-inline-size: 480px;
   margin-inline: auto;
-  padding: var(--fx-space-6) var(--fx-space-6) var(--fx-space-2);
+  border-radius: 34px;
 }
-.greeting { min-inline-size: 0; }
-.hello { margin: 0; font-family: var(--fx-font-display); font-size: var(--fx-text-title); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
-.sub { margin: 2px 0 0; color: var(--fx-muted); font-size: var(--fx-text-label); line-height: 1.5; }
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--fx-space-3);
+.dock > div { block-size: 68px; padding: 5px; background: none; }
+.dock a[data-on] { flex-direction: column; gap: 3px; min-block-size: 0; padding: 0; border-radius: 29px; font-size: 11px; -webkit-user-drag: none; }
+.dock [data-lens] { inset-block: 5px; border-radius: 29px; }
+.dock [data-lens],
+.dock > div:not([data-live]) [data-on="1"] { background: var(--fx-lens); }
+.dock svg { transition: transform 0.5s var(--fx-ease-spring); }
+.dock [data-on="1"] svg { transform: scale(1.13); }
+
+/* The page fades out under the bar instead of being cut by it. */
+.floor {
+  position: fixed;
+  z-index: 30;
+  inset: auto 0 0;
+  block-size: 56px;
+  background: linear-gradient(0deg, var(--fx-bg) 25%, transparent);
+  pointer-events: none;
 }
+
+/* ---- page frame: nothing starts under the header or ends behind the bar ---- */
 .content {
   position: relative;
   min-inline-size: 0;
-  max-inline-size: var(--fx-content-max);
+  max-inline-size: calc(var(--fx-content-max) + 96px);
   margin-inline: auto;
-  padding-block-end: var(--fx-space-8);
+  padding-block: var(--fx-topbar-height) calc(var(--fx-bottom-bar) + env(safe-area-inset-bottom, 0px) + var(--fx-space-6));
 }
 
-/* Stat pills: RAISED, three only (level, coins, streak). */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-block-size: 44px;
-  padding-inline: 16px;
-  border: 1px solid var(--fx-edge);
-  border-radius: var(--fx-radius-pill);
-  background: var(--fx-raised);
-  box-shadow: var(--fx-shadow-sm), var(--fx-highlight);
-  color: var(--fx-ink);
-  font-weight: 650;
-  font-size: var(--fx-text-body);
+/* ---- "All pages" ---- */
+.sheet { padding: 0; }
+.sheetBody { display: flex; flex-direction: column; gap: 18px; padding: 26px 22px 22px; }
+.sheetHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheetHead h2 { margin: 0; font-size: 26px; font-weight: 300 !important; line-height: 1.35; }
+.sheet section { display: grid; gap: 10px; }
+.sheet h3 { margin: 0; color: var(--fx-muted); font-size: 14px; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tiles li { display: grid; }
+.tiles li > * { flex-direction: column; gap: 7px; min-block-size: 84px; padding: 0 2px; font-size: 13px; line-height: 1.3; }
+.tiles svg { color: var(--fx-accent-text); }
+.tiles [aria-current="page"] svg { color: inherit; }
+/* English page names are longer ("Achievements"): narrower gaps and a slightly smaller label keep four in a row on phones. */
+@media (max-width: 480px) {
+  .sheetBody:lang(en) { padding-inline: 16px; }
+  .tiles:lang(en) { gap: 6px; }
+  .tiles:lang(en) li > * { min-inline-size: 0; padding: 0; font-size: 2.65vw; letter-spacing: -0.02em; }
 }
-.chip svg { color: var(--fx-accent-text); }
-.chipCoral, .chipSun, .chipMint { background: var(--fx-raised); }
-.num { font-variant-numeric: tabular-nums; }
-.levelLabel { font-size: var(--fx-text-label); color: var(--fx-accent-text); font-weight: 700; opacity: 1; }
+.account { display: flex; gap: 10px; }
+.account > * { min-block-size: 58px; border-radius: 30px !important; }
+.account > :first-child { flex: 1; min-inline-size: 0; justify-content: flex-start; gap: 12px; padding: 0; padding-inline: 10px 20px; }
+.account > :last-child { inline-size: 58px; }
+.account small { color: var(--fx-muted); }
+.accountName { flex: 1; min-inline-size: 0; overflow: hidden; text-align: start; text-overflow: ellipsis; font-weight: 500; }
 
-.iconButton {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 48px;
-  block-size: 48px;
-  padding: 0;
-  border: 1px solid var(--fx-edge);
-  border-radius: var(--fx-radius-pill);
-  background: var(--fx-raised);
-  box-shadow: var(--fx-shadow-sm), var(--fx-highlight);
-  color: var(--fx-ink);
-  cursor: pointer;
-  transition: box-shadow var(--fx-dur) var(--fx-ease), background var(--fx-dur) var(--fx-ease);
+@media (min-width: 680px) {
+  .topbar { padding-inline: 34px; }
+  .dock { inset-inline-end: 100px; }
+  .dock a[data-on] { font-size: 12px; }
 }
-.iconButton:active,
-.iconButton[aria-expanded="true"] { background: var(--fx-inset-bg); box-shadow: var(--fx-shadow-in); color: var(--fx-accent-text); }
-.navButton { text-decoration: none; }
-
-.avatar {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 48px;
-  block-size: 48px;
-  border: 1px solid var(--fx-edge);
-  border-radius: var(--fx-radius-pill);
-  background: var(--fx-accent-fill);
-  box-shadow: var(--fx-shadow-accent);
-  color: var(--fx-accent-ink);
-  font-family: var(--fx-font-display);
-  font-weight: 700;
-  text-decoration: none;
+@media (min-width: 1024px), (min-width: 680px) and (orientation: landscape) {
+  .dock { inset-inline: 16px; inset-block: 12px auto; }
+  .floor { display: none; }
 }
-.avatar[aria-current="page"] { box-shadow: var(--fx-shadow-in); }
-
-/* "More" menu: everything that used to crowd the header. */
-.moreWrap { position: relative; }
-.menu {
-  position: absolute;
-  z-index: 60;
-  inset-block-start: calc(100% + 10px);
-  inset-inline-end: 0;
-  display: grid;
-  gap: var(--fx-space-2);
-  min-inline-size: 240px;
-  margin: 0;
-  padding: var(--fx-space-3);
-  list-style: none;
-  border: 1px solid var(--fx-edge);
-  border-radius: var(--fx-radius-xl);
-  background: var(--fx-raised);
-  box-shadow: var(--fx-shadow), var(--fx-highlight);
+/* A narrow landscape screen: the header keeps the mark, the avatar and the menu button beside the bar. */
+@media (min-width: 680px) and (max-width: 1023px) and (orientation: landscape) {
+  .dock { max-inline-size: 372px; }
+  .stat, .logo [data-wordmark] { display: none; }
+  .stats { padding-inline: 5px; }
 }
-.menuItem {
-  display: flex;
-  align-items: center;
-  gap: var(--fx-space-3);
-  inline-size: 100%;
-  min-block-size: 48px;
-  padding: 0 var(--fx-space-4);
-  border: 1px solid transparent;
-  border-radius: var(--fx-radius-pill);
-  background: transparent;
-  color: var(--fx-ink);
-  font: inherit;
-  font-size: var(--fx-text-body);
-  font-weight: 600;
-  text-align: start;
-  text-decoration: none;
-  cursor: pointer;
-}
-.menuItem:hover { border-color: var(--fx-edge); background: var(--fx-inset-bg); box-shadow: var(--fx-shadow-in); }
-.menuItem[aria-current="page"] { color: var(--fx-accent-text); }
-
-/* ---- keyboard focus: one 2px accent ring on everything interactive ---- */
-.logo:focus-visible,
-.dockLink:focus-visible,
-.iconButton:focus-visible,
-.avatar:focus-visible,
-.menuItem:focus-visible {
-  outline: 2px solid var(--fx-accent-text);
-  outline-offset: 2px;
-}
-
-/* Theme icon follows the active theme through CSS, so there is no icon flash before hydration:
-   moon while light (switch to dark), sun while dark (switch to light). */
-.iconSun { display: none; }
-:global(html[data-theme="dark"]) .iconSun { display: inline; }
-:global(html[data-theme="dark"]) .iconMoon { display: none; }
-@media (prefers-color-scheme: dark) {
-  :global(html[data-theme="system"]) .iconSun { display: inline; }
-  :global(html[data-theme="system"]) .iconMoon { display: none; }
-}
-
-/* ---- phone: the rail becomes a bottom bar docked flush to the screen edge ---- */
-@media (max-width: 768px) {
-  .dock {
-    inset-block: auto 0;
-    inset-inline: 0;
-    flex-direction: row;
-    gap: 0;
-    inline-size: auto;
-    block-size: calc(var(--fx-bottom-bar) + env(safe-area-inset-bottom, 0px));
-    padding: var(--fx-space-2) var(--fx-space-2) env(safe-area-inset-bottom, 0px);
-    border-inline-end: 0;
-    border-block-start: 1px solid var(--fx-edge);
-    border-radius: 0;
-  }
-  .logo { display: none; }
-  .dock ul { flex: 1; flex-direction: row; gap: 4px; }
-  .dock li { flex: 1; min-inline-size: 0; }
-  .dockLink { min-block-size: 68px; padding: var(--fx-space-1); }
-  .dockLabel { font-size: 12px; }
-  .main { margin-inline-start: 0; }
-  /* Nothing is ever hidden behind the bar: content gets the bar's height plus the safe area plus a gap. */
-  .content { padding-block-end: calc(var(--fx-bottom-bar) + env(safe-area-inset-bottom, 0px) + var(--fx-space-6)); }
-  .topbar { padding: var(--fx-space-4) var(--fx-space-4) var(--fx-space-2); }
-  .chip { min-block-size: 44px; padding-inline: 12px; font-size: var(--fx-text-label); }
-  .iconButton, .avatar { inline-size: 44px; block-size: 44px; }
-}
-@media (max-width: 420px) {
-  .actions { gap: var(--fx-space-2); }
-  .chip { padding-inline: 10px; }
-}
+@media (max-width: 379px) { .logo [data-wordmark] { display: none; } }
+@media (prefers-reduced-motion: reduce) { .topbar, .dock svg { transition: none; } }

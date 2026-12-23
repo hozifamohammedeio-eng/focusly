@@ -111,7 +111,9 @@ test("the old avatar is gone and the new one is wired: host provides the ambient
   assert.doesNotMatch(avatar, /mood|var\(--foreground|8874c9|study lamp/i);
   const host = read("../src/features/study-companion/host.tsx");
   assert.ok(host.includes("useAmbientCompanionState()") && host.includes("ambient={ambient}"));
-  assert.ok(host.includes("<CompanionAvatar state={ambient} size={56} />"), "launcher");
+  assert.ok(host.includes("useEffect(() => setMood(ambient), [ambient]);") && /className=\{`lq-glass \$\{styles\.bubble\}`\} data-liquid-face=""/.test(host), "launcher: the drop wears the ambient face");
+  const runtime = read("../src/features/liquid/runtime.ts");
+  assert.ok(runtime.includes("mood: currentMood()") && runtime.includes('"[data-liquid-face]"'));
   assert.ok(host.includes('<CompanionAvatar state="happy" size={40} />'), "notice toast");
   assert.ok(host.includes("const [open, setOpen] = useState(false);"), "starts collapsed");
   assert.doesNotMatch(host, /useEffect\([^)]*setOpen\(true\)/, "never auto-opens");

@@ -18,8 +18,8 @@
 .sky { position: absolute; inset: 0 0 auto; height: 300px; z-index: -1; }
 .sky i { position: absolute; border-radius: 50%; }
 .sky i:first-child { width: 74px; height: 74px; top: 96px; inset-inline-end: 47%; background: var(--glow); box-shadow: 0 0 60px 24px color-mix(in srgb, var(--glow) 45%, transparent); }
-[data-light="night"] .sky i:first-child { width: 44px; height: 44px; top: 80px; background: #e8ecff; }
-[data-light="night"] .sky i:last-child { width: 2px; height: 2px; top: 30px; left: 12%; background: #fff; box-shadow: 60px 34px #fffc, 130px 8px #fff9, 210px 60px #fffb, 300px 22px #fff8, 390px 76px #fff9, 470px 14px #fffc, 560px 50px #fff8, 650px 26px #fffa, 740px 70px #fff7; }
+.city[data-light="night"] .sky i:first-child { width: 44px; height: 44px; top: 80px; background: #e8ecff; }
+.city[data-light="night"] .sky i:last-child { width: 2px; height: 2px; top: 30px; left: 12%; background: #fff; box-shadow: 60px 34px #fffc, 130px 8px #fff9, 210px 60px #fffb, 300px 22px #fff8, 390px 76px #fff9, 470px 14px #fffc, 560px 50px #fff8, 650px 26px #fffa, 740px 70px #fff7; }
 
 .streets { display: grid; grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto auto auto; margin-top: 4px; --beside: -372px; }
 .street { grid-column: 1; position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 4px; padding: 14px 16px 16px; }
@@ -47,7 +47,7 @@
 .level { stroke: color-mix(in srgb, var(--plan) 26%, transparent); stroke-width: .6; }
 .shade { fill: #1b0f2a; opacity: .24; }
 .window { fill: #ffe2a0; opacity: .92; }
-[data-light="day"] .window { fill: #35576f; opacity: .55; }
+.city[data-light="day"] .window { fill: #35576f; opacity: .55; }
 .detail { fill: none; stroke: #2a1a12; stroke-opacity: .42; stroke-width: 1.3; }
 .edge { stroke: #ffc561; stroke-width: 2.4; }
 .lights { fill: none; stroke: #ffc561; stroke-width: 1.8; filter: drop-shadow(0 0 3px #ffb03a); }
