@@ -86,9 +86,8 @@ test("challenge cards render server progress accessibly in both languages", () =
     assert.match(html, /role="progressbar"/);
     assert.match(html, /aria-valuenow="12"/);
     assert.match(html, /aria-valuemax="25"/);
-    assert.match(html, /width:48%/);
-    const number = new Intl.NumberFormat(locale);
-    assert.ok(html.includes(`<bdi dir="ltr">${number.format(12)} / ${number.format(25)}</bdi>`));
+    assert.match(html, /block-size:48%/);
+    assert.ok(html.includes(locale === "ar" ? "<p>12 من 25 دقيقة</p>" : "<p>12 of 25 minutes</p>"));
     assert.ok(html.includes(locale === "ar" ? "التقدم" : "Progress"));
     assert.match(html, /dateTime="2026-09-29T00:00:00Z"/);
     assert.match(html, /Africa\/Cairo/);
@@ -145,11 +144,13 @@ test("Challenges 2.0 keeps trusted reads, theme tokens, RTL and responsive contr
     assert.doesNotMatch(html, /Claim<\/button>/);
     assert.match(html, new RegExp(`dir="${locale === "ar" ? "rtl" : "ltr"}"`));
   }
-  const css = readFileSync(new URL("../src/app/app/challenges/challenges.module.css", import.meta.url), "utf8");
-  assert.match(css, /var\(--surface\)/);
-  assert.match(css, /var\(--accent\)/);
-  assert.match(css, /max-width: 540px/);
-  assert.match(css, /prefers-reduced-motion: reduce/);
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const frame = read("../src/styles/pages.module.css"), liquid = read("../src/styles/liquid.css");
+  assert.match(read("../src/app/app/challenges/challenges.module.css"), /var\(--fx-muted\)/);
+  assert.match(frame, /\.card \{[^}]*background: var\(--fx-raised\)/);
+  assert.match(frame, /\.grid \{[^}]*minmax\(0, 1fr\)/, "one column on phones");
+  assert.match(frame, /min-width: 680px\) \{[\s\S]*?\.grid \{ grid-template-columns: repeat\(2,/);
+  assert.match(liquid, /prefers-reduced-motion: reduce\) \{[^}]*\.lq-tube > span \{ animation: none; \}/);
   const page = readFileSync(new URL("../src/app/app/challenges/page.tsx", import.meta.url), "utf8");
   assert.match(page, /getChallenges\(\)/);
   assert.doesNotMatch(page, /evaluate_progression_challenges/);

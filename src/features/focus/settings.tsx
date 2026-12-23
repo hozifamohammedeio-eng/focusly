@@ -39,10 +39,9 @@ export function StudySettings({ settings }: { settings: Settings }) {
     [result, setResult] = useState<boolean | null>(null);
   return (
     <Card>
-      <h2 className="mb-5 text-lg font-semibold">{t.studySettings}</h2>
+      <h2>{t.studySettings}</h2>
       <form
         key={settings.updated_at}
-        className="grid gap-5"
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
@@ -53,7 +52,7 @@ export function StudySettings({ settings }: { settings: Settings }) {
           });
         }}
       >
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4">
           {(
             [
               "focus_minutes",

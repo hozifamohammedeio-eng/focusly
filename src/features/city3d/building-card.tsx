@@ -3,6 +3,7 @@ import { useEffect, useState, type Ref } from "react";
 import Link from "next/link";
 import { city3dCopy } from "@/features/i18n/city3d";
 import { BUILDINGS, MINUTES_PER_FLOOR, UPGRADE_COUNT, buildingStatus, heightMetres, type CityProgress, type Difficulty } from "./model";
+import { Icon } from "@/components/shell/icons";
 import styles from "./city3d.module.css";
 
 /** Everything both views need: the account's numbers and what the student can do with them. */
@@ -44,12 +45,12 @@ export function BuildingCard({ sel, fresh, cardRef, onClose, className = "", loc
   }, [fresh, floors, sel]);
 
   return (
-    <section ref={cardRef} className={[styles.card, sel === 0 ? styles.hero : "", className].join(" ")} aria-live="polite">
-      <button type="button" className={styles.close} aria-label={t.close} onClick={onClose}>×</button>
+    <section ref={cardRef} className={["lq-glass", styles.card, className].join(" ")} aria-live="polite">
+      <button type="button" className={`lq-b lq-i lq-s ${styles.close}`} aria-label={t.close} onClick={onClose}><Icon name="close" size={16} /></button>
       <span className={styles.kind}>{t.difficulty[b.difficulty]}</span>
-      <h2>{t.names[b.id]}</h2><p className={styles.desc}>{t.descriptions[b.id]}</p>
+      <div className={styles.name}><h2>{t.names[b.id]}</h2><p className={styles.desc}>{t.descriptions[b.id]}</p></div>
       <div className={styles.big}><b>{shown}</b><span>{t.floorsOf(b.need, full)}</span></div>
-      <div className={styles.bar}><i style={{ width: `${floors / b.need * 100}%` }} /></div>
+      <div className="lq-tube lq-flat"><span style={{ inlineSize: `${floors / b.need * 100}%` }} /></div>
       <dl className={styles.facts}>
         <div><dt>{t.height}</dt><dd>{t.metres(heightMetres(sel, floors))}</dd></div>
         <div><dt>{t.focusTime}</dt><dd>{t.minutes(minutes)}</dd></div>
@@ -59,8 +60,8 @@ export function BuildingCard({ sel, fresh, cardRef, onClose, className = "", loc
         <ul className={styles.ups}>{t.upgrades.map((u, i) => <li key={u} className={i < ups ? styles.on : ""}>{u}</li>)}</ul></div>
       {cost !== null && <p className={styles.price}>{t.price(cost, coins)}{missing > 0 && <> {t.missing(missing)}</>}</p>}
       {st.kind === "build"
-        ? <Link className={styles.go} href={focusHref(b.id)}>{t.startFocus}</Link>
-        : <button type="button" className={styles.go} disabled={st.kind !== "upgrade" || cost === null || !onUpgrade || busy || missing > 0} onClick={() => onUpgrade?.(sel)}>
+        ? <Link className={`lq-b lq-p ${styles.go}`} href={focusHref(b.id)}>{t.startFocus}</Link>
+        : <button type="button" className={`lq-b lq-p ${styles.go}`} disabled={st.kind !== "upgrade" || cost === null || !onUpgrade || busy || missing > 0} onClick={() => onUpgrade?.(sel)}>
           {busy ? t.saving : st.kind === "upgrade" ? t.upgrade(t.upgrades[st.next] ?? "") : st.kind === "maxed" ? t.maxed : t.locked(st.buildingsLeft, st.started)}
         </button>}
     </section>

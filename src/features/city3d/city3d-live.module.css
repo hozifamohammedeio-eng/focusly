@@ -1,7 +1,11 @@
-.page { display: grid; gap: 12px; padding: 0 var(--fx-space-4, 16px); }
-.page .city { height: calc(100dvh - var(--fx-topbar-height, 88px) - 40px); border-radius: 24px; --dock-clear: 60px; /* the assistant button floats over this corner */ }
-.live:empty { display: none; }
-.note { margin: 0; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--border, currentColor); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; line-height: 1.6; }
-.note p { margin: 0; flex: 1 1 260px; }
-.note button { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid currentColor; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-@media (max-width: 768px) { .page .city { height: calc(100dvh - 150px - var(--fx-bottom-bar, 92px) - 70px); min-height: 340px; --dock-clear: 0px; } }
+/* The city page: the 3D scene fills the screen, the light 2D view keeps the page frame. */
+.page.page { max-inline-size: calc(var(--fx-content-max) + 96px); margin-inline: auto; padding: 18px 14px 0; }
+.page .city { position: fixed; inset: 0; block-size: auto; }
+.notes { display: grid; gap: 10px; }
+.notes:not(:has(p)) { display: none; }
+.note.note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0; padding: 14px 20px; border-radius: 28px; background: color-mix(in srgb, var(--fx-bg) 80%, transparent); color: var(--fx-ink); line-height: 1.6; }
+.note p { flex: 1 1 240px; margin: 0; }
+.page:has([data-city-full]) .notes { position: fixed; z-index: 2; inset: calc(var(--fx-topbar-height) + 8px) 14px auto; max-inline-size: 560px; margin-inline: auto; }
+.page:not(:has([data-city-full])) .notes { margin-block-end: 14px; }
+.missing { display: grid; justify-items: start; gap: 16px; }
+@media (min-width: 680px) { .page.page { padding: 24px 34px 0; } }

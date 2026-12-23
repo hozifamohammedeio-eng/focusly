@@ -1,0 +1,26 @@
+/* A setting that is on or off: the whole row is the button. The recipe matches the task filters. */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.row > :first-child { min-inline-size: 0; }
+.row small { display: block; color: var(--fx-muted); font-size: 13px; line-height: 1.6; }
+.track { flex: none; inline-size: 52px; block-size: 32px; padding: 3px; border-radius: 16px; background: var(--fx-lens); box-shadow: inset 0 0 0 1px var(--fx-control-edge); transition: background 0.4s; }
+.track > i { display: block; inline-size: 30px; block-size: 26px; border-radius: 13px; background: #ffffff; box-shadow: 0 3px 8px rgb(0 0 0 / 0.28); transition: transform 0.55s var(--fx-ease-spring); }
+.row[aria-checked="true"] > .track { background: var(--fx-liq); box-shadow: none; }
+.row[aria-checked="true"] > .track > i { transform: translateX(16px); }
+[dir="rtl"] .row[aria-checked="true"] > .track > i { transform: translateX(-16px); }
+.row:disabled { opacity: 0.45; cursor: not-allowed; }
+@media (forced-colors: active) { .track { border: 1px solid; } }
+@media (prefers-reduced-motion: reduce) { .track, .track > i { transition: none; } }

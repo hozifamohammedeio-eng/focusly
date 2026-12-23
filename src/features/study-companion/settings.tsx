@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { companionBootstrap, saveCompanionName, saveCompanionPreferences } from "./actions";
@@ -37,16 +38,14 @@ export function CompanionSettings() {
     });
   }
   return <Card>
-    <h2 className="mb-4 text-lg font-semibold">{locale === "ar" ? "رفيق الدراسة" : "Study companion"}</h2>
-    <div className="grid gap-4">
-      <label className="grid gap-2 text-sm font-semibold">{t.nameLabel}
+    <h2>{locale === "ar" ? "رفيق الدراسة" : "Study companion"}</h2>
+    <div className="grid">
+      <label className="grid gap-2">{t.nameLabel}
         <input className="field" value={name} onChange={event => setName(event.target.value)} maxLength={40} dir="auto" />
       </label>
-      <label className="choice"><input type="checkbox" checked={value.enabled}
-        onChange={event => setValue({ ...value, enabled: event.target.checked })} />{t.enabled}</label>
-      <label className="choice"><input type="checkbox" checked={value.auto_greeting_enabled}
-        onChange={event => setValue({ ...value, auto_greeting_enabled: event.target.checked })} />{t.showWhenOpen}</label>
-      <div><Button type="button" onClick={save} disabled={pending || !validCompanionName(name)}>{pending ? t.loading : t.save}</Button></div>
+      <Switch label={t.enabled} checked={value.enabled} onChange={enabled => setValue({ ...value, enabled })} />
+      <Switch label={t.showWhenOpen} checked={value.auto_greeting_enabled} onChange={auto_greeting_enabled => setValue({ ...value, auto_greeting_enabled })} />
+      <Button type="button" variant="secondary" onClick={save} disabled={pending || !validCompanionName(name)}>{pending ? t.loading : t.save}</Button>
       {status && <p role="status" className={status === "error" ? "form-error" : "muted"}>{status === "saved" ? t.saved : t.tryAgain}</p>}
     </div>
   </Card>;

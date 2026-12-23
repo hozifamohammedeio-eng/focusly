@@ -3,9 +3,11 @@ import type { Locale } from "./messages";
 
 type Entry = { name: string; description: string; requirement: string; encouragement: string; unit: string };
 type Copy = {
-  title: string; intro: string; unlocked: string; locked: string; inProgress: string; newlyUnlocked: string;
+  /** "4 of 9 unlocked", "3 of 5 sessions", and an empty shelf. */
+  unlockedOf: (n: string, total: string) => string; of: (n: string, target: string, unit: string) => string; noneHere: string;
+  title: string; unlocked: string; locked: string; inProgress: string; newlyUnlocked: string;
   all: string; almost: string; recent: string; collection: string; reward: string; requirement: string;
-  progress: string; completed: string; automatic: string; unavailable: string; starting: string;
+  progress: string; automatic: string; unavailable: string; starting: string;
   allDone: string; close: string; details: string; reached: string; coins: string; earned: string;
   categories: Record<"focus" | "tasks" | "progression" | "mastery", string>;
   entries: Record<AchievementKey, Entry>;
@@ -13,10 +15,10 @@ type Copy = {
 
 export const achievementCopy: Record<Locale, Copy> = {
   en: {
-    title: "Achievements", intro: "A collection of the moments your study has earned. Keep going at your own pace.",
+    title: "Achievements", unlockedOf: (n, total) => `${n} of ${total} unlocked.`, of: (n, target, unit) => `${n} of ${target} ${unit}`, noneHere: "Nothing here right now.",
     unlocked: "Unlocked", locked: "Locked", inProgress: "In progress", newlyUnlocked: "Newly unlocked",
     all: "All", almost: "Almost there", recent: "Recently unlocked", collection: "Your collection",
-    reward: "Reward", requirement: "Requirement", progress: "Progress", completed: "Complete",
+    reward: "Reward", requirement: "Requirement", progress: "Progress",
     automatic: "Achievements unlock automatically after confirmed study rewards. Their XP and Coins support your progression and future City growth.",
     unavailable: "Achievement progress is unavailable right now. Please try again later.",
     starting: "Your collection starts here. A completed Focus session or task can unlock your first badge.",
@@ -37,10 +39,10 @@ export const achievementCopy: Record<Locale, Copy> = {
     },
   },
   ar: {
-    title: "إنجازاتك", intro: "مجموعة لحظات استحققتها بدراستك. واصل بالوتيرة التي تناسبك.",
-    unlocked: "تم فتحه", locked: "مغلق", inProgress: "قيد التقدم", newlyUnlocked: "إنجاز جديد",
+    title: "إنجازاتك", unlockedOf: (n, total) => `أُنجز ${n} من ${total}.`, of: (n, target, unit) => `${n} من ${target} ${unit}`, noneHere: "لا شيء هنا الآن.",
+    unlocked: "مكتمل", locked: "مغلق", inProgress: "قيد التقدم", newlyUnlocked: "إنجاز جديد",
     all: "الكل", almost: "على وشك الإنجاز", recent: "إنجازات حديثة", collection: "مجموعتك",
-    reward: "المكافأة", requirement: "الشرط", progress: "التقدم", completed: "اكتمل",
+    reward: "المكافأة", requirement: "الشرط", progress: "التقدم",
     automatic: "تُفتح الإنجازات تلقائيًا بعد تأكيد مكافأة دراسة. وتساعدك نقاط XP والعملات في تقدمك ونمو مدينتك لاحقًا.",
     unavailable: "تقدم الإنجازات غير متاح الآن. حاول مرة أخرى لاحقًا.",
     starting: "مجموعتك تبدأ من هنا. جلسة تركيز أو مهمة مكتملة قد تفتح أول شارة.",
@@ -49,11 +51,11 @@ export const achievementCopy: Record<Locale, Copy> = {
     coins: "عملات", earned: "فُتح في",
     categories: { focus: "التركيز", tasks: "المهام", progression: "التقدم", mastery: "المواد" },
     entries: {
-      first_focus: { name: "أول تركيز", description: "أول جلسة دراسة مكتملة.", requirement: "أكمل جلسة تركيز مدتها دقيقة واحدة على الأقل.", encouragement: "جلسة واحدة بتركيز هي بداية تستحق التقدير.", unit: "جلسات" },
+      first_focus: { name: "أول تركيز", description: "أول جلسة دراسة مكتملة.", requirement: "أكمل جلسة تركيز مدتها دقيقة واحدة على الأقل.", encouragement: "جلسة واحدة بتركيز هي بداية تستحق التقدير.", unit: "جلسة" },
       focus_5: { name: "خمس جلسات", description: "اجعل التركيز عادة مستمرة.", requirement: "أكمل خمس جلسات تركيز مؤهلة.", encouragement: "كل عودة إلى دراستك تُحدث فرقًا.", unit: "جلسات" },
-      focus_60_minutes: { name: "ساعة تركيز", description: "ساعة كاملة من الانتباه الحقيقي.", requirement: "اجمع 60 دقيقة تركيز كاملة من جلسات مؤهلة.", encouragement: "تتكوّن الساعة الكاملة دقيقة بعد دقيقة.", unit: "دقائق" },
-      focus_300_minutes: { name: "خمس ساعات تركيز", description: "وقت أعمق خصّصته لدراستك.", requirement: "اجمع 300 دقيقة تركيز كاملة من جلسات مؤهلة.", encouragement: "استمرارك الهادئ يصنع فرقًا واضحًا.", unit: "دقائق" },
-      first_task: { name: "أول خطوة", description: "حوّل خطة إلى مهمة منجزة.", requirement: "أكمل مهمة دراسة واحدة.", encouragement: "المهمة المكتملة تسهّل عليك الخطوة التالية.", unit: "مهام" },
+      focus_60_minutes: { name: "ساعة تركيز", description: "ساعة كاملة من الانتباه الحقيقي.", requirement: "اجمع 60 دقيقة تركيز كاملة من جلسات مؤهلة.", encouragement: "تتكوّن الساعة الكاملة دقيقة بعد دقيقة.", unit: "دقيقة" },
+      focus_300_minutes: { name: "خمس ساعات تركيز", description: "وقت أعمق خصّصته لدراستك.", requirement: "اجمع 300 دقيقة تركيز كاملة من جلسات مؤهلة.", encouragement: "استمرارك الهادئ يصنع فرقًا واضحًا.", unit: "دقيقة" },
+      first_task: { name: "أول خطوة", description: "حوّل خطة إلى مهمة منجزة.", requirement: "أكمل مهمة دراسة واحدة.", encouragement: "المهمة المكتملة تسهّل عليك الخطوة التالية.", unit: "مهمة" },
       tasks_10: { name: "عشر مهام", description: "سجل واضح من العمل المنجز.", requirement: "أكمل عشر مهام دراسة.", encouragement: "تتحوّل خططك إلى تقدّم حقيقي.", unit: "مهام" },
       level_2: { name: "المستوى الثاني", description: "مكافآت دراستك تتراكم.", requirement: "احصل على 100 XP من مكافآت موثوقة.", encouragement: "واصل دراستك واجمع تقدّمك الحقيقي.", unit: "XP" },
       level_5: { name: "المستوى الخامس", description: "محطة مهمة من الاستمرار.", requirement: "احصل على 550 XP من مكافآت موثوقة.", encouragement: "جهدك يكوّن عادة ثابتة.", unit: "XP" },

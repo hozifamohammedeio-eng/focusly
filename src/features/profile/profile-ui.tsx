@@ -2,7 +2,8 @@
 import { useState, useTransition } from "react";
 import { DisplaySettings } from "@/components/shell/display-settings";
 import { useRouter } from "next/navigation";
-import { Button, ButtonLink } from "@/components/ui/button";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { LogoutButton } from "@/features/auth/logout-button";
@@ -11,7 +12,6 @@ import { saveProfileSettings } from "@/features/focus/actions";
 import { StudySettings } from "@/features/focus/settings";
 import { formatDuration, type Progress } from "@/features/focus/logic";
 import { useLocale } from "@/features/i18n/locale-provider";
-import { dayWord } from "@/features/i18n/plural";
 import { useCopy } from "@/features/i18n/use-copy";
 import { phase3 } from "@/features/i18n/phase3";
 import { phase5 } from "@/features/i18n/phase5";
@@ -29,6 +29,8 @@ import { CompanionSettings } from "@/features/study-companion/settings";
 import { ExperienceSettings } from "@/features/study-continuity/experience-settings";
 import type { Database } from "@/types/database";
 import { latinDigits } from "@/lib/format/latin";
+import frame from "@/styles/pages.module.css";
+import styles from "./profile.module.css";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 type Settings = Database["public"]["Tables"]["user_settings"]["Row"];
@@ -51,9 +53,8 @@ function ProfileForm({
   const [result, setResult] = useState<boolean | null>(null);
   return (
     <Card>
-      <h2 className="mb-5 text-lg font-semibold">{title}</h2>
+      <h2>{title}</h2>
       <form
-        className="grid gap-5"
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
@@ -91,19 +92,19 @@ function ProfileForm({
         )}
         <EducationFields value={education} onChange={setEducation} />
         {validEducation(education) && (
-          <fieldset key={JSON.stringify(education)} className="grid gap-3">
-            <legend className="mb-3 font-semibold">
+          <fieldset key={JSON.stringify(education)}>
+            <legend>
               {locale === "ar"
                 ? "المواد المقترحة لنظامك الدراسي"
                 : "Suggested subjects for your education system"}
             </legend>
-            <p className="muted text-sm">
+            <p className={frame.small}>
               {locale === "ar"
                 ? "اختَر المواد التي تريد إضافتها عند الحفظ. لن نحذف أو نغيّر أي مادة موجودة."
                 : "Select subjects to add when saving. Existing subjects will not be removed or renamed."}
             </p>
-            {suggestions(education).map((s) => (
-              <label className="choice" key={s.id}>
+            <div className={styles.suggestions}>{suggestions(education).map((s) => (
+              <label key={s.id}>
                 <input
                   type="checkbox"
                   name="suggested_subject"
@@ -111,7 +112,7 @@ function ProfileForm({
                 />
                 <span>{label(s.id, locale)}</span>
               </label>
-            ))}
+            ))}</div>
           </fieldset>
         )}
         <Field
@@ -175,117 +176,83 @@ function AppearanceSettings() {
     });
   }
   return (
-    <Card>
-      <h2 className="mb-5 text-lg font-semibold">{t.appearanceSection}</h2>
-      <fieldset className="grid gap-5" disabled={pending} aria-busy={pending}>
-        <label
-          className="grid gap-2 text-sm font-semibold"
-          htmlFor="settings-theme"
-        >
-          {p3.appearance}
-          <span className="muted text-xs font-normal">{t.themeHint}</span>
-          <select
-            id="settings-theme"
-            className="field"
-            name="theme"
-            value={theme}
-            onChange={(e) => save("theme", e.target.value)}
-          >
-            {(["light", "dark", "system"] as const).map((value) => (
-              <option key={value} value={value}>
-                {p3[value]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <fieldset>
-          <legend className="mb-3 text-sm font-semibold">{p3.accent}</legend>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {ACCENT_CHOICES.map((value) => (
-              <label className="choice" key={value}>
-                <input
-                  type="radio"
-                  name="accent"
-                  value={value}
-                  checked={accentChoice(accent) === value}
-                  onChange={() => save("accent", value)}
-                />
-                <span
-                  aria-hidden="true"
-                  className="size-4 rounded-full"
-                  style={{ background: "var(--accent-" + value + ")" }}
-                />
-                {p3[value]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+    <>
+      <h2>{t.appearanceSection}</h2>
+      <fieldset disabled={pending} aria-busy={pending}>
+        <div className="lq-seg" data-seg="" role="group" aria-label={p3.appearance}>
+          <span className="lq-lens" data-lens="" aria-hidden="true" />
+          {(["system", "light", "dark"] as const).map((value) => (
+            <button key={value} type="button" data-on={theme === value ? "1" : "0"} aria-pressed={theme === value} onClick={() => { if (theme !== value) save("theme", value); }}>
+              {p3[value]}
+            </button>
+          ))}
+        </div>
+        <p className={frame.small}>{t.themeHint}</p>
+        <p data-label="">{p3.accent}</p>
+        <div className="lq-seg" data-seg="" role="group" aria-label={p3.accent}>
+          <span className="lq-lens" data-lens="" aria-hidden="true" />
+          {ACCENT_CHOICES.map((value) => (
+            <button key={value} type="button" data-on={accentChoice(accent) === value ? "1" : "0"} aria-pressed={accentChoice(accent) === value} onClick={() => { if (accentChoice(accent) !== value) save("accent", value); }}>
+              <span data-dot="" aria-hidden="true" style={{ background: "var(--accent-" + value + ")" }} />
+              {p3[value]}
+            </button>
+          ))}
+        </div>
       </fieldset>
       {(pending || result !== null) && (
-        <p
-          className={result === false ? "form-error mt-4" : "muted mt-4"}
-          role="status"
-        >
+        <p className={result === false ? "form-error" : frame.small} role="status">
           {pending ? p3.saving : result ? t.saved : t.saveError}
         </p>
       )}
-    </Card>
+    </>
   );
 }
 
-function LanguageSettings({ settings }: { settings: Settings }) {
+function LanguageSettings() {
   const { locale, setLocale } = useLocale();
   const t = phase5[locale];
   const p3 = phase3[locale];
   const [pending, start] = useTransition();
   const [result, setResult] = useState<boolean | null>(null);
   const router = useRouter();
+  function save(next: "en" | "ar") {
+    const form = new FormData();
+    form.set("entity", "settings");
+    form.set("action", "save");
+    form.set("locale", next);
+    start(async () => {
+      try {
+        const response = await mutate(form);
+        const ok = !response.error;
+        setResult(ok);
+        if (ok) {
+          setLocale(next);
+          router.refresh();
+        }
+      } catch {
+        setResult(false);
+      }
+    });
+  }
   return (
     <Card>
-      <h2 className="mb-5 text-lg font-semibold">{t.languageSection}</h2>
-      <form
-        className="grid gap-5"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const form = new FormData(event.currentTarget);
-          form.set("entity", "settings");
-          form.set("action", "save");
-          start(async () => {
-            const response = await mutate(form);
-            const ok = !response.error;
-            setResult(ok);
-            if (ok) {
-              setLocale(String(form.get("locale")) as "en" | "ar");
-              router.refresh();
-            }
-          });
-        }}
-      >
-        <label
-          className="grid gap-2 text-sm font-semibold"
-          htmlFor="settings-locale"
-        >
-          {p3.language}
-          <span className="muted text-xs font-normal">{t.languageHint}</span>
-          <select
-            id="settings-locale"
-            className="field"
-            name="locale"
-            defaultValue={settings.locale}
-          >
-            <option value="en">English</option>
-            <option value="ar">العربية</option>
-          </select>
-        </label>
-        <Button type="submit" disabled={pending}>
-          {pending ? p3.saving : p3.save}
-        </Button>
-        {result !== null && (
-          <p className={result ? "muted" : "form-error"} role="status">
-            {result ? t.saved : t.saveError}
-          </p>
-        )}
-      </form>
+      <h2>{t.languageSection}</h2>
+      <fieldset disabled={pending} aria-busy={pending}>
+        <div className="lq-seg" data-seg="" role="group" aria-label={p3.language}>
+          <span className="lq-lens" data-lens="" aria-hidden="true" />
+          {(["ar", "en"] as const).map((value) => (
+            <button key={value} type="button" lang={value} data-on={locale === value ? "1" : "0"} aria-pressed={locale === value} onClick={() => { if (locale !== value) save(value); }}>
+              {value === "ar" ? "العربية" : "English"}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <p className={frame.small}>{t.languageHint}</p>
+      {(pending || result !== null) && (
+        <p className={result === false ? "form-error" : frame.small} role="status">
+          {pending ? p3.saving : result ? t.saved : t.saveError}
+        </p>
+      )}
     </Card>
   );
 }
@@ -296,7 +263,7 @@ function InstallSettings() {
   if (!canInstall && !showIosInstructions) return null;
   return (
     <Card>
-      <h2 className="mb-2 text-lg font-semibold">
+      <h2>
         {locale === "ar" ? "تثبيت التطبيق" : "Install the app"}
       </h2>
       {canInstall ? (
@@ -304,7 +271,7 @@ function InstallSettings() {
           {locale === "ar" ? "تثبيت Focusly" : "Install Focusly"}
         </Button>
       ) : (
-        <p className="muted text-sm">
+        <p className={frame.sub}>
           {locale === "ar"
             ? "في Safari، اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية."
             : "In Safari, tap Share, then Add to Home Screen."}
@@ -329,36 +296,40 @@ export function SettingsPanel({
   const { locale } = useLocale();
   const t = phase5[locale];
   return (
-    <div className="settings-editorial">
-      <header className="mb-2">
-        <h1 className="mt-3 text-3xl font-semibold">{t.settingsTitle}</h1>
-        <p className="muted mt-3">{t.settingsSubtitle}</p>
+    <>
+      <header className={frame.head}>
+        <h1 className={frame.title}>{t.settingsTitle}</h1>
+        <p className={frame.sub}>{t.settingsSubtitle}</p>
       </header>
-      <Card>
-        <h2 className="mb-5 text-lg font-semibold">{t.account}</h2>
-        <p className="font-semibold"><bdi>{profile.display_name}</bdi></p>
-        <p className="muted mt-4 text-sm">{t.email}</p>
-        <p className="mt-2 break-words">{email}</p>
-        <p className="muted mt-2 text-xs">{t.emailReadOnly}</p>
-      </Card>
-      <ProfileForm profile={profile} title={t.educationSection} />
-      <StudySettings settings={settings} />
-      <AppearanceSettings />
-      <DisplaySettings />
-      <ExperienceSettings cityControls={cityControls} />
-      <LanguageSettings settings={settings} />
-      <CompanionSettings />
-      <InstallSettings />
-      <Card>
-        <h2 className="mb-2 text-lg font-semibold">{t.securitySection}</h2>
-        <div className="flex flex-wrap gap-3">
-          <ButtonLink href="/forgot-password" variant="ghost">
-            {locale === "ar" ? "إعادة تعيين كلمة المرور" : "Reset password"}
-          </ButtonLink>
-          <LogoutButton />
+      <div className={styles.columns}>
+        <div>
+          <Card>
+            <AppearanceSettings />
+            <DisplaySettings />
+          </Card>
+          <StudySettings settings={settings} />
+          <ProfileForm profile={profile} title={t.educationSection} />
         </div>
-      </Card>
-    </div>
+        <div>
+          <CompanionSettings />
+          <ExperienceSettings cityControls={cityControls} />
+          <LanguageSettings />
+          <InstallSettings />
+          <Card>
+            <h2>{t.account}</h2>
+            <p><bdi>{profile.display_name}</bdi></p>
+            <p className={frame.grow}><small>{t.email}</small><bdi>{email}</bdi><small>{t.emailReadOnly}</small></p>
+            <h3 className="sr-only">{t.securitySection}</h3>
+            <div className={styles.actions}>
+              <Link href="/forgot-password" className="lq-b">
+                {locale === "ar" ? "إعادة تعيين كلمة المرور" : "Reset password"}
+              </Link>
+              <LogoutButton />
+            </div>
+          </Card>
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -367,72 +338,51 @@ export function ProfileView({
   email,
   subjectsCount,
   progress,
+  level = null,
+  coins = null,
 }: {
   profile: Profile;
   email: string;
   subjectsCount: number;
   progress: Progress;
+  /** null: not available right now, so it is left out. */
+  level?: number | null;
+  coins?: number | null;
 }) {
   const { locale } = useLocale();
   const t = phase5[locale];
   const copy = useCopy();
+  const number = (value: number) => new Intl.NumberFormat(latinDigits(locale)).format(value);
+  const facts = [
+    [t.educationSection, profile.school_stage ? copy[profile.school_stage] : "—"],
+    [t.schoolYear, profile.school_year ? copy[profile.school_year] : "—"],
+    [t.dailyGoal, `${number(profile.daily_goal_minutes ?? 0)} ${phase3[locale].minutes}`],
+    [t.subjectCount, number(subjectsCount)],
+    [t.completedFocus, progress.totalSeconds ? formatDuration(progress.totalSeconds, locale) : t.noStudyYet],
+    [t.currentStreak, t.dayCount(progress.streak)],
+  ];
   return (
-    <main id="main" className="study-main">
-      <header className="page-heading">
-        <div>
-          <h1 className="mt-3 text-3xl font-semibold">{t.profileTitle}</h1>
-          <p className="mt-3 text-lg font-semibold"><bdi>{profile.display_name}</bdi></p>
-          <p className="muted mt-1 break-words">{email}</p>
-        </div>
-        <ButtonLink href="/app/settings" variant="ghost">
-          {t.settingsTitle}
-        </ButtonLink>
-      </header>
-      <div className="profile-content">
-        <section className="profile-facts" aria-labelledby="profile-study-title">
-          <h2 id="profile-study-title" className="text-lg font-semibold">
-            {locale === "ar" ? "ملخص الدراسة" : "Study at a glance"}
-          </h2>
-          <dl className="profile-facts-grid">
-          {[
-            [
-              t.educationSection,
-              profile.school_stage ? copy[profile.school_stage] : "—",
-            ],
-            [
-              t.schoolYear,
-              profile.school_year ? copy[profile.school_year] : "—",
-            ],
-            [
-              t.dailyGoal,
-              `${new Intl.NumberFormat(latinDigits(locale)).format(profile.daily_goal_minutes ?? 0)} ${phase3[locale].minutes}`,
-            ],
-            [
-              t.subjectCount,
-              new Intl.NumberFormat(latinDigits(locale)).format(subjectsCount),
-            ],
-            [
-              t.completedFocus,
-              progress.totalSeconds
-                ? formatDuration(progress.totalSeconds, locale)
-                : t.noStudyYet,
-            ],
-            [
-              t.currentStreak,
-              `${new Intl.NumberFormat(latinDigits(locale)).format(progress.streak)} ${dayWord(progress.streak, locale)}`,
-            ],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <dt className="muted text-sm">{label}</dt>
-              <dd className="mt-2 text-lg font-semibold">{value}</dd>
-            </div>
-          ))}
+    <main id="main" className={`study-main ${frame.page}`}>
+      <div className={frame.two}>
+        <section className={styles.who} aria-labelledby="profile-name">
+          <span className={styles.avatar} aria-hidden="true">{[...(profile.display_name ?? "").trim()][0]?.toLocaleUpperCase() ?? "F"}</span>
+          <h1 className={frame.title} id="profile-name"><span className="sr-only">{t.profileTitle}: </span><bdi>{profile.display_name}</bdi></h1>
+          <p className={frame.sub}>{t.profileLine(level, coins, progress.streak)}</p>
+          <p className={`${frame.small} ${frame.grow}`}><bdi>{email}</bdi></p>
+          <h2 className="sr-only">{locale === "ar" ? "ملخص الدراسة" : "Study at a glance"}</h2>
+          <dl className={styles.facts}>
+            {facts.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
           </dl>
+          <Link href="/app/settings" className="lq-b">{t.settingsTitle}</Link>
         </section>
-        <details className="profile-editor" open={!validEducation(educationFrom(profile))}>
-          <summary>{locale === "ar" ? "تعديل بياناتك" : "Edit your details"}</summary>
-          <ProfileForm profile={profile} title={t.educationSection} includeName />
-        </details>
+        <div className={styles.editor}>
+          <ProfileForm profile={profile} title={locale === "ar" ? "تعديل بياناتك" : "Edit your details"} includeName />
+        </div>
       </div>
     </main>
   );

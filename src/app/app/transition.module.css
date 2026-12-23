@@ -8,6 +8,12 @@
   animation: loadingEnter 160ms ease-out both;
 }
 
+/* A transform here would pin the full-screen city to this box instead of the screen. */
+.page:has([data-city-full]) {
+  animation-name: loadingEnter;
+  will-change: auto;
+}
+
 @keyframes pageEnter {
   0% {
     opacity: 0.55;

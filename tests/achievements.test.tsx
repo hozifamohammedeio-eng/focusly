@@ -44,7 +44,7 @@ test("full catalog, locked starting state, bilingual RTL, and no manual claim", 
 test("in-progress and unlocked states use numeric evidence and persisted dates", () => {
   const value = views({ focus_5: 3, tasks_10: 5 }, [{ achievementKey: "first_focus", unlockedAt: "2026-09-30T12:00:00Z" }]);
   const rendered = html(value);
-  assert.match(rendered, /3 \/ 5 sessions/);
+  assert.match(rendered, /3 of 5 sessions/);
   assert.match(rendered, /aria-valuenow="3"/);
   assert.match(rendered, /data-state="in_progress"/);
   assert.match(rendered, /data-state="unlocked"/);
@@ -109,10 +109,12 @@ test("Dashboard widget reads compact summary and localizes both languages", () =
 });
 
 test("mobile, keyboard focus, themes, and reduced motion are supported by styles", () => {
-  const css = readFileSync(new URL("../src/app/app/achievements/achievements.module.css", import.meta.url), "utf8");
-  assert.match(css, /max-width: 720px/);
-  assert.match(css, /:focus-visible/);
-  assert.match(css, /prefers-reduced-motion: reduce/);
-  assert.match(css, /var\(--accent\)/);
-  assert.match(css, /var\(--surface\)/);
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const frame = read("../src/styles/pages.module.css"), liquid = read("../src/styles/liquid.css");
+  const css = read("../src/app/app/achievements/achievements.module.css");
+  assert.match(css, /repeat\(auto-fill, minmax\(min\(150px, 44%\), 1fr\)\)/, "two drops in a row on the smallest phone");
+  assert.match(css, /var\(--fx-accent-text\)/);
+  assert.match(css, /var\(--fx-lens\)/);
+  assert.match(frame, /:is\(a, button, summary\):focus-visible \{ outline: 2px solid var\(--fx-accent-text\)/);
+  assert.match(liquid, /prefers-reduced-motion: reduce\) \{[^}]*\.lq-tube > span \{ animation: none; \}/);
 });

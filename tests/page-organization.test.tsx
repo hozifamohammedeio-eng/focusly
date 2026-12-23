@@ -83,9 +83,11 @@ test("Profile presents one study summary before its secondary edit form in both 
     const markup = renderToStaticMarkup(<LocaleProvider initial={locale}>
       <ProfileView profile={profile} email="qa@example.test" subjectsCount={2} progress={progress} />
     </LocaleProvider>);
-    assert.equal((markup.match(/<dt /g) ?? []).length, 6);
-    assert.ok(markup.indexOf('class="profile-facts"') < markup.indexOf('class="profile-editor"'));
-    assert.match(markup, /<details class="profile-editor" open=""/);
+    assert.equal((markup.match(/<dt>/g) ?? []).length, 6);
+    assert.equal((markup.match(/<dl/g) ?? []).length, 1);
+    assert.ok(markup.indexOf("</dl>") > 0 && markup.indexOf("</dl>") < markup.indexOf("<form"), "the summary comes first");
+    assert.equal((markup.match(/<form/g) ?? []).length, 1);
+    assert.doesNotMatch(markup, /<details/, "the form is on the page, not folded away");
     assert.ok(markup.includes(locale === "ar" ? "ملخص الدراسة" : "Study at a glance"));
   }
 });

@@ -119,8 +119,8 @@ function MetricCard({
   note?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[var(--border)] p-4">
-      <p className="text-xs text-[var(--text-secondary)]">
+    <div className="fx-inset p-4">
+      <p className="text-xs muted">
         {label}
       </p>
 
@@ -129,7 +129,7 @@ function MetricCard({
       </p>
 
       {note ? (
-        <p className="mt-1 text-xs text-[var(--text-secondary)]">
+        <p className="mt-1 text-xs muted">
           {note}
         </p>
       ) : null}
@@ -149,7 +149,7 @@ function ReportList({
   }
 
   return (
-    <section className="rounded-2xl border border-[var(--border)] p-4">
+    <section className="fx-inset p-4">
       <h3 className="mb-3 font-semibold">
         {title}
       </h3>
@@ -158,7 +158,7 @@ function ReportList({
         {items.map((item, index) => (
           <li
             key={`${index}-${item}`}
-            className="flex gap-3 text-sm leading-6 text-[var(--text-secondary)]"
+            className="flex gap-3 text-sm leading-6 muted"
           >
             <span
               aria-hidden="true"
@@ -187,7 +187,7 @@ function SubjectDistribution({
   }
 
   return (
-    <section className="rounded-2xl border border-[var(--border)] p-5">
+    <section className="fx-inset p-5">
       <h3 className="font-semibold">
         {ar
           ? "توزيع وقت الدراسة"
@@ -200,7 +200,7 @@ function SubjectDistribution({
             <div className="mb-2 flex items-center justify-between gap-4 text-sm">
               <bdi className="font-medium">{subjectName(subject.name, ar)}</bdi>
 
-              <span className="text-[var(--text-secondary)]">
+              <span className="muted">
                 {subject.percent}% ·{" "}
                 {formatMinutes(
                   subject.minutes,
@@ -209,11 +209,10 @@ function SubjectDistribution({
               </span>
             </div>
 
-            <div className="h-2 overflow-hidden rounded-full bg-[var(--border)]">
-              <div
-                className="h-full rounded-full bg-[var(--accent)]"
+            <div className="lq-tube lq-flat">
+              <span
                 style={{
-                  width: `${Math.min(
+                  inlineSize: `${Math.min(
                     100,
                     Math.max(
                       0,
@@ -1084,11 +1083,11 @@ export function WeeklyAiReport({
     <>
       <section
         dir={ar ? "rtl" : "ltr"}
-        className="mt-6 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
+        className="surface"
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="mb-2 text-sm font-medium text-[var(--accent)]">
+            <p className="muted mb-1 text-sm">
               {ar
                 ? "تقرير Focusly الأسبوعي"
                 : "Focusly Weekly Report"}
@@ -1100,7 +1099,7 @@ export function WeeklyAiReport({
                 : "Weekly study analysis"}
             </h2>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
+            <p className="mt-2 max-w-2xl text-sm leading-6 muted">
               {ar
                 ? "تحليل مبني على نشاط الدراسة المسجّل داخل Focusly خلال آخر 7 أيام، ومصمم ليكون واضحًا للطالب وولي الأمر."
                 : "An analysis based on the last 7 days of study activity recorded in Focusly, designed to be useful for both students and guardians."}
@@ -1118,7 +1117,7 @@ export function WeeklyAiReport({
                   downloading ||
                   loading
                 }
-                className="min-h-11 rounded-xl border border-[var(--border)] px-5 py-2.5 text-sm font-semibold transition hover:bg-[var(--background)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="lq-b"
               >
                 {downloading
                   ? ar
@@ -1139,7 +1138,7 @@ export function WeeklyAiReport({
                 loading ||
                 downloading
               }
-              className="min-h-11 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              className="lq-b lq-p"
             >
               {loading
                 ? ar
@@ -1156,7 +1155,7 @@ export function WeeklyAiReport({
           </div>
         </div>
 
-        <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--background)] p-4 text-xs leading-5 text-[var(--text-secondary)]">
+        <div className="fx-inset muted mt-4 p-4 text-xs leading-5">
           {ar
             ? "يعتمد التقرير فقط على البيانات المسجّلة داخل Focusly، ولا يقيّم ذكاء الطالب أو قدراته الشخصية ولا يقارنه بطلاب آخرين."
             : "This report only uses activity recorded in Focusly. It does not assess intelligence or personal ability and does not compare the student with others."}
@@ -1165,7 +1164,7 @@ export function WeeklyAiReport({
         {error ? (
           <div
             role="alert"
-            className="mt-5 rounded-2xl border border-[var(--border)] p-4 text-sm"
+            className="mt-5 fx-inset p-4 text-sm"
           >
             {error}
           </div>
@@ -1173,10 +1172,10 @@ export function WeeklyAiReport({
 
         {content ? (
           <div className="mt-6 space-y-5">
-            <section className="rounded-2xl border border-[var(--border)] p-5">
+            <section className="fx-inset p-5">
               <div className="flex flex-wrap items-center gap-2">
                 {cached ? (
-                  <span className="rounded-full border border-[var(--border)] px-2.5 py-1 text-xs text-[var(--text-secondary)]">
+                  <span className="muted text-xs">
                     {ar
                       ? "تقرير محفوظ"
                       : "Saved report"}
@@ -1184,7 +1183,7 @@ export function WeeklyAiReport({
                 ) : null}
 
                 {generatedLabel ? (
-                  <span className="text-xs text-[var(--text-secondary)]">
+                  <span className="text-xs muted">
                     {ar
                       ? `تم الإنشاء: ${generatedLabel}`
                       : `Generated: ${generatedLabel}`}
@@ -1200,7 +1199,7 @@ export function WeeklyAiReport({
               </h3>
 
               {content.summary ? (
-                <p className="mt-3 leading-7 text-[var(--text-secondary)]">
+                <p className="mt-3 leading-7 muted">
                   {
                     content.summary
                   }
@@ -1281,8 +1280,8 @@ export function WeeklyAiReport({
                 </section>
 
                 <div className="grid gap-5 lg:grid-cols-2">
-                  <section className="rounded-2xl border border-[var(--border)] p-5">
-                    <p className="text-sm text-[var(--text-secondary)]">
+                  <section className="fx-inset p-5">
+                    <p className="text-sm muted">
                       {ar
                         ? "أعلى يوم دراسة"
                         : "Strongest study day"}
@@ -1296,7 +1295,7 @@ export function WeeklyAiReport({
                       )}
                     </p>
 
-                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                    <p className="mt-1 text-sm muted">
                       {formatMinutes(
                         metrics.best_day
                           ?.minutes,
@@ -1305,8 +1304,8 @@ export function WeeklyAiReport({
                     </p>
                   </section>
 
-                  <section className="rounded-2xl border border-[var(--border)] p-5">
-                    <p className="text-sm text-[var(--text-secondary)]">
+                  <section className="fx-inset p-5">
+                    <p className="text-sm muted">
                       {ar
                         ? "أقل يوم دراسة"
                         : "Lowest study day"}
@@ -1320,7 +1319,7 @@ export function WeeklyAiReport({
                       )}
                     </p>
 
-                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                    <p className="mt-1 text-sm muted">
                       {formatMinutes(
                         metrics.least_day
                           ?.minutes,
@@ -1375,14 +1374,14 @@ export function WeeklyAiReport({
             />
 
             {content.guardian_note ? (
-              <section className="rounded-2xl border border-[var(--border)] p-5">
-                <p className="mb-2 text-sm font-medium text-[var(--accent)]">
+              <section className="fx-inset p-5">
+                <p className="muted mb-1 text-sm">
                   {ar
                     ? "ملخص لولي الأمر"
                     : "Guardian summary"}
                 </p>
 
-                <p className="leading-7 text-[var(--text-secondary)]">
+                <p className="leading-7 muted">
                   {
                     content.guardian_note
                   }
@@ -1391,14 +1390,14 @@ export function WeeklyAiReport({
             ) : null}
           </div>
         ) : (
-          <div className="mt-6 rounded-2xl border border-dashed border-[var(--border)] px-5 py-8 text-center">
+          <div className="mt-6 fx-inset px-5 py-8 text-center">
             <p className="font-medium">
               {ar
                 ? "لا يوجد تقرير أسبوعي بعد."
                 : "No weekly report yet."}
             </p>
 
-            <p className="mt-2 text-sm text-[var(--text-secondary)]">
+            <p className="mt-2 text-sm muted">
               {ar
                 ? "اضغط إنشاء التقرير لتحليل آخر 7 أيام من الدراسة."
                 : "Generate a report to analyze the last 7 days of study activity."}

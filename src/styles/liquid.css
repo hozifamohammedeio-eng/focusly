@@ -240,3 +240,10 @@
 @media (forced-colors: active) { .lq-b, .lq-glass, .lq-sheet, [data-fx-shell] .focusly-button, .lq-seg [data-on="1"] { border: 1px solid !important; } }
 @media (prefers-reduced-motion: reduce) { .lq-mark-point, .lq-tube > span { animation: none; } }
 html[data-motion="reduce"] :is(.lq-mark-point, .lq-tube > span) { animation: none; }
+
+/*
+ * The city keeps the sky of the real clock, so a light chosen by hand can meet the opposite sky.
+ * The glass over the city is then almost solid, and every label on it stays readable.
+ */
+html[data-light="day"]:has([data-sky]:not([data-sky="day"])) { --fx-glass: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(232 240 239 / 0.82)); }
+html:not([data-light="day"]):has([data-sky="day"]) { --fx-glass: linear-gradient(180deg, rgb(38 50 52 / 0.86), rgb(16 24 26 / 0.8)); }

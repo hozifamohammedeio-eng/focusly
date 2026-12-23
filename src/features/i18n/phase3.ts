@@ -269,7 +269,7 @@ export const phase3 = {
     blue: "أزرق",
     green: "أخضر",
     orange: "كهرماني",
-    accent: "اللون المميز",
+    accent: "لون السائل",
     education: "السنة الدراسية",
     goal: "هدف الدراسة اليومي",
     logout: "تسجيل الخروج",

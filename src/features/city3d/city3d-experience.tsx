@@ -121,37 +121,38 @@ export function City3DExperience({ introSeen, onIntroShown, onIntroOver, initial
   const tourStep = tour >= 0 ? t.tour[tour] ?? null : null, back = tour === 3 && !firstTour;
 
   return (
-    <div className={[styles.city, tour >= 0 ? styles.touring : "", sel >= 0 ? styles.open : "", className ?? ""].join(" ")} dir={dir} lang={locale}>
+    <div className={[styles.city, tour >= 0 ? styles.touring : "", sel >= 0 ? styles.open : "", className ?? ""].join(" ")} data-city-full="" data-sky={sky?.key} dir={dir} lang={locale}>
       <canvas ref={canvas} className={styles.view} tabIndex={0} aria-label={t.canvasLabel} />
       <svg ref={lead} className={styles.lead} aria-hidden="true"><path pathLength={1} /><circle r={5} cx={-20} cy={-20} /></svg>
-      <div ref={tip} className={styles.tip} hidden aria-hidden="true" />
+      <div ref={tip} className={`lq-glass ${styles.tip}`} hidden aria-hidden="true" />
       {status !== "ready" && (
-        <div className={styles.status} role="status">
+        <div className={`lq-glass ${styles.status}`} role="status">
           <p>{status === "loading" ? t.loading : t.failed}</p>
-          {status === "failed" && <button type="button" className={styles.again} onClick={() => setRetry(r => r + 1)}>{t.retry}</button>}
+          {status === "failed" && <button type="button" className="lq-b" onClick={() => setRetry(r => r + 1)}>{t.retry}</button>}
         </div>
       )}
       <header className={styles.header}>
-        <div><h1 className={styles.title}>{t.title}</h1><p className={styles.sum}>{t.summary(hero, BUILDINGS[0]!.need, done, others)}</p></div>
-        {sky && <div className={styles.tod}><b>{t.phases[sky.key]}</b>{sky.live && <span dir="ltr">{time}</span>}</div>}
+        <h1 className={styles.title}>{t.title}</h1><p className={styles.sum}>{t.summary(hero, BUILDINGS[0]!.need, done, others)}</p>
       </header>
+      {sky && <div className={`lq-glass ${styles.tod}`}><b>{t.phases[sky.key]}</b>{sky.live && <span dir="ltr">{time}</span>}</div>}
       <div className={styles.dock}>
         {sel >= 0 && <BuildingCard {...city} sel={sel} fresh={fresh} cardRef={card} onClose={() => { const k = sel; select(-1); (marks.current?.children[k] as HTMLElement | undefined)?.focus(); }} />}
-        <div ref={marks} className={styles.marks} role="group" aria-label={t.buildingsLabel}>
-          {BUILDINGS.map((m, i) => <button key={m.id} type="button" aria-pressed={i === sel} onClick={() => select(i)}>{t.names[m.id]}</button>)}
-        </div>
-        <div className={styles.row}><button type="button" className={styles.again} onClick={beginTour} disabled={status !== "ready"}>{t.seeFinished}</button>
-          {on2D && <button type="button" className={styles.again} onClick={on2D}>{t.view2D}</button>}</div>
+        <div className={styles.chips}>
+          <button type="button" className="lq-b lq-glass" onClick={beginTour} disabled={status !== "ready"}>{t.seeFinished}</button>
+          <div ref={marks} className={styles.marks} role="group" aria-label={t.buildingsLabel}>
+            {BUILDINGS.map((m, i) => <button key={m.id} type="button" className="lq-b lq-glass" aria-pressed={i === sel} onClick={() => select(i)}>{t.names[m.id]}</button>)}
+          </div>
+          {on2D && <button type="button" className="lq-b lq-glass" onClick={on2D}>{t.view2D}</button>}</div>
       </div>
       <div ref={fade} className={styles.fade} data-on="false" />
       {tourStep && (
-        <section ref={intro} className={styles.intro} tabIndex={-1} role="dialog" aria-labelledby="city3d-intro-title" aria-describedby="city3d-intro-body">
+        <section ref={intro} className={`lq-glass ${styles.intro}`} tabIndex={-1} role="dialog" aria-labelledby="city3d-intro-title" aria-describedby="city3d-intro-body">
           <div className={styles.dots} aria-hidden="true">{t.tour.map((_, i) => <i key={i} className={i === tour ? styles.on : ""} />)}</div>
           <h2 id="city3d-intro-title">{tourStep.title}</h2>
           <p id="city3d-intro-body">{back ? t.tourBack.body : tourStep.body}</p>
           <div className={styles.acts}>
-            <button ref={next} type="button" className={styles.next} onClick={() => tour < 3 ? setTour(tour + 1) : finishTour()}>{back ? t.tourBack.next : tourStep.next}</button>
-            {tour < 3 && <button type="button" className={styles.skip} onClick={finishTour}>{t.skip}</button>}
+            <button ref={next} type="button" className="lq-b lq-p" onClick={() => tour < 3 ? setTour(tour + 1) : finishTour()}>{back ? t.tourBack.next : tourStep.next}</button>
+            {tour < 3 && <button type="button" className="lq-b" onClick={finishTour}>{t.skip}</button>}
           </div>
         </section>
       )}

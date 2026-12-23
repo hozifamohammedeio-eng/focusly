@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
-import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { shellCopy } from "@/features/i18n/shell";
+
+const nothingToWatch = () => () => {};
 
 /**
  * Display preferences kept on this device: reduced motion.
@@ -15,23 +17,21 @@ import { shellCopy } from "@/features/i18n/shell";
 export function DisplaySettings() {
   const { locale } = useLocale();
   const t = shellCopy[locale];
-  const [reduced, setReduced] = useState(() => typeof document !== "undefined" && document.documentElement.dataset.motion === "reduce");
+  // The server does not send this choice to the switch, so React must read it again after hydration to draw it correctly.
+  const saved = useSyncExternalStore(nothingToWatch, () => document.documentElement.dataset.motion === "reduce", () => false);
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const reduced = chosen ?? saved;
 
-  useEffect(() => {
-    document.documentElement.dataset.motion = reduced ? "reduce" : "auto";
-    document.cookie = `focusly-motion=${reduced ? "reduce" : "auto"}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
-  }, [reduced]);
+  function setReduced(next: boolean) {
+    setChosen(next);
+    document.documentElement.dataset.motion = next ? "reduce" : "auto";
+    document.cookie = `focusly-motion=${next ? "reduce" : "auto"}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+  }
 
+  // Inside the appearance card of Settings, under the light and the liquid colour.
   return (
-    <Card>
-      <h2 className="mb-2 text-lg font-semibold">{t.displayTitle}</h2>
-      <p className="muted mb-4 text-sm">{t.displayHint}</p>
-      <div className="grid gap-4">
-        <label className="flex items-center gap-3">
-          <input type="checkbox" checked={reduced} onChange={(event) => setReduced(event.target.checked)} className="h-5 w-5" />
-          <span><strong>{t.reduceMotion}</strong><span className="muted block text-sm">{t.reduceMotionHint}</span></span>
-        </label>
-      </div>
-    </Card>
+    <div role="group" aria-label={t.displayTitle}>
+      <Switch label={t.reduceMotion} hint={`${t.reduceMotionHint} ${t.displayHint}`} checked={reduced} onChange={setReduced} />
+    </div>
   );
 }

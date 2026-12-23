@@ -8,12 +8,13 @@ import { markCitySeen, recoverCityRewards, upgradeCityBuilding } from "./actions
 import { CityView } from "./city-view";
 import { BUILDINGS } from "./model";
 import type { CityV2State } from "./state";
+import frame from "@/styles/pages.module.css";
 import styles from "./city3d-live.module.css";
 
 export function City3DUnavailable() {
   const t = city3dCopy[useLocale().locale], router = useRouter();
-  return <main id="main" className="study-main"><h1>{t.title}</h1>
-    <div className={styles.note} role="status"><p>{t.unavailable}</p><button type="button" onClick={() => router.refresh()}>{t.retry}</button></div></main>;
+  return <main id="main" className={`study-main ${frame.page}`}><h1 className={frame.title}>{t.title}</h1>
+    <div className={`${frame.card} ${styles.missing}`} role="status"><p>{t.unavailable}</p><button type="button" className="lq-b" onClick={() => router.refresh()}>{t.retry}</button></div></main>;
 }
 
 /** The city page on real data. Every change is a server action; the page only shows what the server answered. */
@@ -74,9 +75,11 @@ export function City3DLive({ initial }: { initial: CityV2State }) {
 
   return (
     <main id="main" className={styles.page}>
-      {noticeOpen && <div className={styles.note} role="note"><p>{t.legacyNotice}</p>
-        <button type="button" onClick={closeNotice}>{t.gotIt}</button></div>}
-      <div role="status" className={styles.live}>{message && <p className={styles.note}>{message}</p>}</div>
+      <div className={styles.notes}>
+        {noticeOpen && <div className={`lq-glass ${styles.note}`} role="note"><p>{t.legacyNotice}</p>
+          <button type="button" className="lq-b lq-s" onClick={closeNotice}>{t.gotIt}</button></div>}
+        <div role="status">{message && <p className={`lq-glass ${styles.note}`}>{message}</p>}</div>
+      </div>
       <CityView
         className={styles.city ?? ""} locale={locale} progress={state.progress} introSeen={state.introSeen} onIntroShown={saveIntro} onIntroOver={onIntroOver}
         focusHref={id => `/app/focus?building=${id}`} focusSeconds={state.focusSeconds}

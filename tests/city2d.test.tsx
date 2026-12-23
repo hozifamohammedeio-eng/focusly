@@ -128,9 +128,9 @@ test("2D city: the same card and actions as 3D: start a session, buy with the re
   const p = normalizeProgress({ floors: BUILDINGS.map(b => b.id === "lib" ? 3 : 0), upgrades: BUILDINGS.map(b => b.id === "lib" ? 1 : 0) });
   const card = (k: number, coins: number, extra = {}) => flat("ar", k, p, { upgradeCosts: costs, focusSeconds, coins, onUpgrade: () => {}, ...extra });
   assert.match(card(2, 0), /href="\/app\/focus\?building=arch"/);
-  assert.match(card(1, 40), /<button type="button" class="go">تطوير: حدائق معلّقة/);
+  assert.match(card(1, 40), /<button type="button" class="lq-b lq-p go">تطوير: حدائق معلّقة/);
   assert.match(card(1, 40), /التكلفة 20 عملة\. رصيدك 40\./); assert.match(card(1, 40), /3 دقائق/);
-  assert.match(card(1, 14), /ينقصك 6\./); assert.match(card(1, 14), /class="go" disabled=""/);
+  assert.match(card(1, 14), /ينقصك 6\./); assert.match(card(1, 14), /class="lq-b lq-p go" disabled=""/);
   assert.match(card(1, 40, { busy: true }), /disabled="">جارٍ الحفظ…/);
   assert.match(card(0, 40), /disabled="">أكمل مبنى واحدًا لبدء البرج/);
   for (const file of ["city2d.tsx", "city3d-experience.tsx"]) assert.match(src(file), /<BuildingCard \{\.\.\.city\}/, file);
@@ -151,7 +151,7 @@ test("an upgrade is never offered without its price and the balance, in the shar
     assert.equal(html.includes(city3dCopy[locale].price(DEMO_COSTS[b.difficulty][tier] ?? -1, 100)), offered, b.id);
   });
   const broken = flat("en", 2, DEMO.mid, { onUpgrade: () => {}, upgradeCosts: { ...DEMO_COSTS, easy: [10] } });
-  assert.match(broken, /class="go" disabled=""/, "no price, no purchase");
+  assert.match(broken, /class="lq-b lq-p go" disabled=""/, "no price, no purchase");
   assert.match(src("building-card.tsx"), /\n  coins: number;\n  upgradeCosts: Record/);
 });
 
@@ -168,7 +168,7 @@ test("the sky and its label always come from the same decision: clock, forced li
   for (const f of ["city2d.tsx", "city3d-experience.tsx"]) assert.doesNotMatch(src(f), /phase\(/, f);
 });
 
-test("light theme: the city stays dark, so its headings never take the theme's dark ink", () => {
+test("light theme: headings over the city take the colour of the piece they are on, never the page's own ink", () => {
   for (const file of ["city3d", "city2d"]) {
     const css = readFileSync(new URL(`../src/features/city3d/${file}.module.css`, import.meta.url), "utf8");
     assert.match(css, /\.city\.city :is\(h1, h2, h3\)[^{]*\{ color: inherit; \}/, file);

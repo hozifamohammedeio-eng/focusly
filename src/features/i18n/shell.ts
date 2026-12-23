@@ -56,6 +56,6 @@ export const shellCopy = {
     reduceMotion: "تقليل الحركة",
     reduceMotionHint: "يوقف الحركات الزخرفية. ويُراعى إعداد النظام دائمًا.",
     language: "اللغة",
-    tabs: { tasks: "المهام", subjects: "المواد", planner: "الأسبوع", calendar: "التقويم", schedule: "جدول الدروس", progress: "التقدم", challenges: "التحديات", achievements: "الإنجازات", profile: "الملف الشخصي" },
+    tabs: { tasks: "المهام", subjects: "المواد", planner: "الأسبوع", calendar: "التقويم", schedule: "جدول الدروس", progress: "التقدم", challenges: "التحديات", achievements: "الإنجازات", profile: "الملف" },
   },
 } as const;

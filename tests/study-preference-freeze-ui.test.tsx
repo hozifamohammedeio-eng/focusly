@@ -12,6 +12,10 @@ registerHooks({
     }
     return nextResolve(specifier, context);
   },
+  load(url, context, nextLoad) {
+    if (url.endsWith(".module.css")) return { format: "module", source: "export default {}", shortCircuit: true };
+    return nextLoad(url, context);
+  },
 });
 const { ExperienceSettings } = await import("../src/features/study-continuity/experience-settings");
 const render = (locale: "ar" | "en", element: React.ReactNode) => renderToStaticMarkup(<LocaleProvider initial={locale}>{element}</LocaleProvider>);
@@ -20,8 +24,8 @@ test("City options are hidden by default (frozen) and shown only when the server
   for (const locale of ["en", "ar"] as const) {
     const hidden = render(locale, <ExperienceSettings />);
     const shown = render(locale, <ExperienceSettings cityControls />);
-    assert.equal((hidden.match(/type="checkbox"/g) ?? []).length, 1, `${locale}: only the proactive checkbox remains`);
-    assert.equal((shown.match(/type="checkbox"/g) ?? []).length, 4, `${locale}: proactive plus the three City options`);
+    assert.equal((hidden.match(/role="switch"/g) ?? []).length, 1, `${locale}: only the proactive switch remains`);
+    assert.equal((shown.match(/role="switch"/g) ?? []).length, 4, `${locale}: proactive plus the three City options`);
   }
   assert.doesNotMatch(render("en", <ExperienceSettings />), /construction preview|Light city life/i);
   assert.match(render("en", <ExperienceSettings cityControls />), /Show construction preview with Focus/);

@@ -1,7 +1,16 @@
+import { arabicCount, dayWord } from "./plural";
+
+const days = { one: "يوم واحد", two: "يومين", few: "أيام", many: "يومًا", other: "يوم" };
+const coinWords = { one: "عملة واحدة", two: "عملتان", few: "عملات", many: "عملة" };
+const join = (...parts: (string | false)[]) => parts.filter(Boolean).join(" · ");
+
 export const phase5 = {
   en: {
     profileTitle: "Your profile",
     profileSubtitle: "A clear view of your study identity and progress.",
+    /** "Level 7 · 128 coins · 5-day streak"; a part that is not available is left out. */
+    profileLine: (level: number | null, coins: number | null, streak: number) => join(level !== null && `Level ${level}`, coins !== null && `${coins} ${coins === 1 ? "coin" : "coins"}`, `${streak}-day streak`),
+    dayCount: (count: number) => `${count} ${dayWord(count, "en")}`,
     account: "Account",
     educationSection: "Education",
     studySection: "Study",
@@ -39,6 +48,8 @@ export const phase5 = {
   ar: {
     profileTitle: "ملفك الشخصي",
     profileSubtitle: "نظرة واضحة على هويتك الدراسية وتقدمك.",
+    profileLine: (level: number | null, coins: number | null, streak: number) => join(level !== null && `المستوى ${level}`, coins !== null && arabicCount(coins, coinWords), streak > 0 && `سلسلة ${arabicCount(streak, days)}`),
+    dayCount: (count: number) => arabicCount(count, { ...days, two: "يومان" }),
     account: "الحساب",
     educationSection: "التعليم",
     studySection: "الدراسة",

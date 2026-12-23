@@ -12,7 +12,12 @@ registerHooks({ resolve(specifier, context, nextResolve) {
   if (specifier === "./preference-actions" && context.parentURL?.includes("study-continuity/experience-settings"))
     return { url: "data:text/javascript,export const saveExperience=async()=>false;", shortCircuit: true };
   return nextResolve(specifier, context);
-} });
+},
+  load(url, context, nextLoad) {
+    if (url.endsWith(".module.css")) return { format: "module", source: "export default {}", shortCircuit: true };
+    return nextLoad(url, context);
+  },
+});
 const { ReviewList, ResumeNote, ReflectionEditor } = await import("../src/features/study-continuity/reflections");
 const { ExperienceSettings } = await import("../src/features/study-continuity/experience-settings");
 const row: Reflection = { sessionId: "a", taskId: "task-a", subjectId: "subject-a", note: "page 32; <script>never execute</script>", assessment: "practice", title: "A long task title ".repeat(20), endedAt: "2026-10-10T12:00:00Z" };

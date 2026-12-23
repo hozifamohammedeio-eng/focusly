@@ -75,7 +75,7 @@ test("new users see a useful next action instead of a zero-card grid", () => {
 test("a genuine zero-study week remains distinct from unavailable progress", () => {
   const rendered = html({ ...progress, days: [], streak: 0 });
   assert.match(rendered, /No Focus sessions this week yet/);
-  assert.match(rendered, /Focus this week<\/span><strong>0 min/);
+  assert.match(rendered, /Focus this week<\/span><span>0<\/span><small>min<\/small>/);
   assert.doesNotMatch(rendered, /Your story starts with one session/);
   const source = readFileSync(new URL("../src/features/focus/data.ts", import.meta.url), "utf8");
   assert.match(source, /if \(result\.error \|\| !result\.data\) throw new Error\("Progress unavailable"\)/);
@@ -95,9 +95,11 @@ test("resource explanation and bilingual RTL rendering stay lightweight", () => 
 });
 
 test("responsive, focus and reduced-motion styles are present without a chart package", () => {
-  const css = readFileSync(new URL("../src/app/app/statistics/statistics.module.css", import.meta.url), "utf8");
-  assert.match(css, /max-width: 760px/);
-  assert.match(css, /max-width: 520px/);
-  assert.match(css, /:focus-visible/);
-  assert.match(css, /prefers-reduced-motion: reduce/);
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const frame = read("../src/styles/pages.module.css"), liquid = read("../src/styles/liquid.css");
+  assert.match(read("../src/app/app/statistics/statistics.module.css"), /repeat\(7, minmax\(0, 1fr\)\)/, "seven days share any width");
+  assert.match(frame, /min-width: 680px/);
+  assert.match(frame, /min-width: 1024px/);
+  assert.match(frame, /:is\(a, button, summary\):focus-visible \{ outline: 2px solid var\(--fx-accent-text\)/);
+  assert.match(liquid, /prefers-reduced-motion: reduce\) \{[^}]*\.lq-tube > span \{ animation: none; \}/);
 });

@@ -71,7 +71,6 @@ export class DropRenderer {
   /** The crystal is prepared on request, off to the side: never during the first paint. */
   prepareCrystal() { this.crystal ??= this.make(true); }
   get crystalReady() { return this.ready(this.crystal) !== null; }
-  get crystalFailed() { return this.crystal?.bad === true; }
 
   paint(size: number, time: number, u: DropState, colours: Colours) {
     const { gl, face } = this, kit = (u.C > 0.004 && this.ready(this.crystal)) || this.ready(this.drop);

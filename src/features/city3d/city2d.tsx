@@ -36,10 +36,10 @@ export function City2DView({ sel, onSelect, reason, on3D, todOverride = null, ..
   };
 
   return (
-    <div ref={root} className={[palette.palette, styles.city].join(" ")} data-light={light} data-open={sel >= 0} dir={locale === "ar" ? "rtl" : "ltr"} lang={locale} onKeyDown={onKeyDown}>
+    <div ref={root} className={styles.city} data-light={light} data-sky={sky.key} data-open={sel >= 0} dir={locale === "ar" ? "rtl" : "ltr"} lang={locale} onKeyDown={onKeyDown}>
       <header className={styles.header}>
         <div><h1>{t.title}</h1><p>{t.summary(progress.floors[0] ?? 0, BUILDINGS[0]!.need, done, BUILDINGS.length - 1)}</p></div>
-        <p className={styles.clock}><b>{t.phases[sky.key]}</b>{sky.live && <span dir="ltr">{new Intl.DateTimeFormat(latinDigits(locale), { hour: "2-digit", minute: "2-digit", hour12: false }).format(now)}</span>}</p>
+        <p className={`lq-glass ${styles.clock}`}><b>{t.phases[sky.key]}</b>{sky.live && <span dir="ltr">{new Intl.DateTimeFormat(latinDigits(locale), { hour: "2-digit", minute: "2-digit", hour12: false }).format(now)}</span>}</p>
       </header>
       <div className={styles.sky} aria-hidden="true"><i /><i /></div>
       <div className={styles.streets}>
@@ -62,11 +62,11 @@ export function City2DView({ sel, onSelect, reason, on3D, todOverride = null, ..
             {street.some(id => BUILDINGS[sel]?.id === id) && <BuildingCard {...city} key={sel} sel={sel} fresh={fresh} cardRef={card} onClose={close} className={[styles.card, palette.in].join(" ")} />}
           </Fragment>
         ))}
-        {sel < 0 && <p className={styles.hint}>{t.pickHint}</p>}
+        {sel < 0 && <p className={`lq-glass ${styles.hint}`}>{t.pickHint}</p>}
       </div>
       <footer className={styles.shore}>
         {reason && reason !== "choice" && <p role="status">{t.why2D[reason]}</p>}
-        {on3D && <button type="button" onClick={on3D}>{t.view3D}</button>}
+        {on3D && <button type="button" className="lq-b" onClick={on3D}>{t.view3D}</button>}
       </footer>
     </div>
   );

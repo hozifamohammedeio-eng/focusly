@@ -120,6 +120,6 @@ test("the city UI renders real numbers, a text alternative, RTL/LTR, and never a
     assert.match(html, /<canvas[^>]+tabindex="0"[^>]+aria-label=/);
   }
   const ui = src("../src/features/city3d/city3d-experience.tsx") + src("../src/features/city3d/building-card.tsx");
-  assert.match(ui, /<Link className=\{styles\.go\} href=\{focusHref\(b\.id\)\}>/, "the focus button is only a link to the timer");
+  assert.match(ui, /<Link className=\{`lq-b lq-p \$\{styles\.go\}`\} href=\{focusHref\(b\.id\)\}>/, "the focus button is only a link to the timer");
   assert.doesNotMatch(ui, /"use server"|fetch\(|localStorage|sessionStorage/, "the UI and its intro write nothing themselves");
 });

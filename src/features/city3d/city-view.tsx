@@ -29,7 +29,7 @@ export function CityView({ introSeen, onIntroShown, onIntroOver, todOverride = n
 
   return (
     <div ref={box} tabIndex={-1} className={styles.viewBox}>
-      {!decision ? <div className={[styles.city, className].join(" ")}><div className={styles.status} role="status"><p>{t.loading}</p></div></div>
+      {!decision ? <div className={[styles.city, className].join(" ")} data-city-full=""><div className={`lq-glass ${styles.status}`} role="status"><p>{t.loading}</p></div></div>
         : flat ? <City2DView {...city} sel={sel} onSelect={setSel} todOverride={todOverride} reason={decision.reason} {...(decision.can3D ? { on3D: () => choose("3d") } : {})} />
           : <City3DExperience {...city} className={className} introSeen={introSeen} todOverride={todOverride} initialSel={sel} onSelect={setSel} onProblem={reportViewProblem} on2D={() => choose("2d")}
             {...(onIntroShown ? { onIntroShown } : {})} {...(onIntroOver ? { onIntroOver } : {})} />}

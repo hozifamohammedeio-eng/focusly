@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { challengeCatalog, challengeRewards, type ChallengeKey } from "@/features/challenges/catalog";
 import type { ChallengeProgress } from "@/features/challenges/data";
 import { challengeViews, nextChallenge, type ChallengeView } from "@/features/challenges/overview";
 import { challengesCopy } from "@/features/i18n/challenges";
 import { useLocale } from "@/features/i18n/locale-provider";
+import frame from "@/styles/pages.module.css";
 import styles from "./challenges.module.css";
 import { latinDigits } from "@/lib/format/latin";
 
 type ChallengeKind = "daily" | "weekly";
+const KINDS = ["daily", "weekly"] as const;
 
 const destination: Record<ChallengeKey, string> = {
   daily_focus_25: "/app/focus",
@@ -19,135 +21,93 @@ const destination: Record<ChallengeKey, string> = {
   weekly_focus_180: "/app/focus",
   weekly_subjects_2: "/app/subjects",
 };
-
-function ChallengeIcon({ keyName }: { keyName: ChallengeKey }) {
-  return <span className={styles.icon} aria-hidden="true"><svg viewBox="0 0 64 64" fill="none">
-    <circle cx="32" cy="32" r="26" className={styles.iconRing} />
-    {(keyName === "daily_focus_25" || keyName === "weekly_focus_180")
-      ? <><circle cx="32" cy="32" r="13" /><circle cx="32" cy="32" r="4" /><path d="M32 12v7m0 26v7M12 32h7m26 0h7" /></>
-      : keyName === "daily_tasks_2"
-        ? <><path d="M21 18h23v29H21zM26 27l3 3 5-6m-8 15 3 3 5-6M38 27h3m-3 12h3" /></>
-        : <><path d="M32 47c-6-4-12-5-18-3V21c7-2 13-1 18 3 5-4 11-5 18-3v23c-6-2-12-1-18 3Zm0-23v23" /><path d="M21 30h5m-5 6h5m12-6h5m-5 6h5" /></>}
-  </svg></span>;
-}
+const kindOf = (key: ChallengeKey): ChallengeKind => challengeCatalog.find((entry) => entry.key === key)!.kind;
 
 export function ChallengesExperience({ challenges, timeZone = "UTC" }: { challenges: readonly ChallengeProgress[] | null; timeZone?: string }) {
   const { locale } = useLocale();
   const t = challengesCopy[locale];
   const number = (value: number) => new Intl.NumberFormat(latinDigits(locale)).format(value);
-  const date = (value: string) => new Intl.DateTimeFormat(latinDigits(locale), { dateStyle: "medium", timeStyle: "short", timeZone }).format(new Date(value));
-  const [kind, setKind] = useState<ChallengeKind>("daily");
+  const date = (value: string) => new Intl.DateTimeFormat(latinDigits(locale), { dateStyle: locale === "ar" ? "long" : "medium", timeStyle: "short", timeZone }).format(new Date(value));
+  const [filter, setFilter] = useState<"all" | ChallengeKind>("all");
   const [selectedKey, setSelectedKey] = useState<ChallengeKey | null>(null);
   const views = challengeViews(challenges);
-  const visible = views.filter((view) => challengeCatalog.find((entry) => entry.key === view.key)?.kind === kind);
-  const active = visible.filter((view) => view.current !== null);
-  const completed = active.filter((view) => view.state === "completed").length;
-  const periodPercent = active.length === visible.length ? Math.round(active.reduce((sum, view) => sum + (view.percent ?? 0), 0) / visible.length) : null;
-  const next = nextChallenge(views, kind);
+  const kinds = filter === "all" ? KINDS : [filter];
+  const visible = views.filter((view) => kinds.some((kind) => kind === kindOf(view.key)));
+  const next = nextChallenge(views, kinds[0]!) ?? nextChallenge(views, kinds.at(-1)!);
   const selected = views.find((view) => view.key === selectedKey) ?? null;
-  const reward = challengeRewards(kind);
+  const allDone = visible.every((view) => view.state === "completed");
+  const started = visible.some((view) => (view.percent ?? 0) > 0);
 
+  /** The average of a period's challenges, or null while the period is not active or could not be read. */
+  const period = (kind: ChallengeKind) => {
+    const rows = views.filter((view) => kindOf(view.key) === kind);
+    return { total: rows.length, completed: rows.filter((view) => view.state === "completed").length,
+      percent: rows.every((view) => view.current !== null) ? Math.round(rows.reduce((sum, view) => sum + (view.percent ?? 0), 0) / rows.length) : null };
+  };
   const progressText = (view: ChallengeView) => view.current
-    ? `${number(view.current.progress)} / ${number(view.current.target)} ${t.entries[view.key].unit}` : null;
+    ? t.of(number(Math.min(view.current.progress, view.current.target)), number(view.current.target), t.entries[view.key].unit) : null;
   const stateText = (view: ChallengeView) => view.state === "completed" ? t.completed
     : view.state === "pending" ? t.pending : view.state === "in_progress" ? t.inProgress
       : view.state === "unavailable" ? t.unavailable : t.inactive;
+  const reward = (kind: ChallengeKind) => <><bdi dir="ltr">+{number(challengeRewards(kind).xp)} XP</bdi> · <bdi dir="ltr">+{number(challengeRewards(kind).coins)}</bdi> {t.coins}</>;
+  const bar = (view: ChallengeView) => view.current && { role: "progressbar", "aria-label": `${t.entries[view.key].name}: ${t.progress}`,
+    "aria-valuemin": 0, "aria-valuemax": view.current.target, "aria-valuenow": Math.min(view.current.progress, view.current.target),
+    "aria-valuetext": view.state === "completed" ? t.completed : progressText(view) ?? undefined };
 
-  return <main id="main" className={`study-main ${styles.page}`} dir={locale === "ar" ? "rtl" : "ltr"}>
-    <header className={styles.header}>
-      <div><p className="eyebrow">{t.eyebrow}</p><h1>{t.title}</h1><p>{t.intro}</p></div>
-      <span className={styles.autoMark}>{t.automatic}</span>
+  return <main id="main" className={`study-main ${frame.page}`} dir={locale === "ar" ? "rtl" : "ltr"}>
+    <header className={frame.head}>
+      <h1 className={frame.title}>{t.title}</h1>
+      <p className={frame.sub}>{challenges === null ? <span role="status">{t.unavailable}</span> : t.automatic}</p>
     </header>
 
-    <section className={styles.hero} aria-label={t.periodProgress}>
-      <div className={styles.heroCopy}>
-        <p className={styles.kicker}>{t.periodProgress}</p>
-        <h2>{kind === "daily" ? t.dailyDescription : t.weeklyDescription}</h2>
-        <p>{challenges === null ? t.unavailable : periodPercent === null ? t.inactive
-          : completed === visible.length ? t.allDone : completed === 0 && periodPercent === 0 ? t.start : t.nextDescription}</p>
-        {periodPercent !== null && <div className={styles.heroTrack} role="progressbar" aria-label={t.periodProgress}
-          aria-valuemin={0} aria-valuemax={100} aria-valuenow={periodPercent}>
-          <i style={{ width: `${periodPercent}%` }} />
-        </div>}
-      </div>
-      <div className={styles.heroFigure} aria-hidden="true">
-        <span className={styles.heroOrb} style={{ "--period-progress": `${periodPercent ?? 0}%` } as CSSProperties}>
-          <strong>{periodPercent === null ? "—" : `${number(periodPercent)}%`}</strong>
-          <small>{periodPercent === null ? t.unavailable : `${number(completed)} / ${number(visible.length)} ${t.completed}`}</small>
-        </span>
-      </div>
-    </section>
-
-    <div className={styles.tabs} role="group" aria-label={t.activeWindow}>
-      {(["daily", "weekly"] as const).map((item) => <button key={item} type="button" aria-pressed={kind === item}
-        onClick={() => { setKind(item); setSelectedKey(null); }}>
-        <span>{item === "daily" ? t.daily : t.weekly}</span>
-        <small>{item === "daily" ? t.dailyDescription : t.saturdayFriday}</small>
-      </button>)}
+    <div className={`lq-seg ${frame.filter}`} data-seg="" role="group" aria-label={t.activeWindow}>
+      <span className="lq-lens" data-lens="" aria-hidden="true" />
+      {(["all", ...KINDS] as const).map((item) => <button key={item} type="button" data-on={filter === item ? "1" : "0"} aria-pressed={filter === item}
+        onClick={() => setFilter(item)}>{t[item]}</button>)}
     </div>
 
-    {challenges === null && <p role="status" className={styles.notice}>{t.unavailable}</p>}
+    <section className={frame.grid} aria-label={t.title}>{visible.map((view) => {
+      const entry = t.entries[view.key], kind = kindOf(view.key);
+      return <article key={view.key} className={`${frame.card} ${styles.card}`} data-state={view.state}>
+        <div className="lq-tube" {...(bar(view) || { "aria-hidden": true })}>{!!view.percent && <span style={{ blockSize: `${view.percent}%` }} />}</div>
+        <div className={styles.text}>
+          <span className={frame.small}>{t[kind]}</span>
+          <h2><button type="button" className={frame.open} aria-haspopup="dialog" onClick={() => setSelectedKey(view.key)}>{entry.name}</button></h2>
+          <p className={styles.muted}>{entry.description}</p>
+          <p>{view.state === "in_progress" ? progressText(view) : stateText(view)}</p>
+          <span className={frame.small}>{reward(kind)}{view.current && <> · {t.ends} <time dateTime={view.current.ends_at}>{date(view.current.ends_at)}</time></>}</span>
+        </div>
+      </article>;
+    })}</section>
 
-    <section className={styles.feature} aria-labelledby="challenge-next-title">
-      <div><p className={styles.kicker}>{t.next}</p><h2 id="challenge-next-title">{next ? t.entries[next.key].name : completed === visible.length && active.length === visible.length ? t.allDone : t.noNext}</h2>
-        {next && <p>{t.nextDescription} <bdi dir="ltr">{number(next.remaining ?? 0)}</bdi> {t.entries[next.key].unit}.</p>}
+    <section className={`${frame.card} ${styles.next}`} aria-labelledby="challenge-next-title">
+      <div className={styles.nextTop}>
+        <div>{next && <span className={frame.small}>{t.next}</span>}
+          <h2 id="challenge-next-title">{next ? t.entries[next.key].name : allDone ? t.allDone : t.noNext}</h2>
+          {next && <p className={frame.sub}>{started ? t.entries[next.key].left(next.remaining ?? 0) : t.start}</p>}</div>
+        {next && <Link href={destination[next.key]} className="lq-b lq-p">{t.goTo} {t.entries[next.key].action}</Link>}
       </div>
-      {next && <Link href={destination[next.key]} className={styles.action}>{t.goTo} {t.entries[next.key].action}<span aria-hidden="true">↗</span></Link>}
+      {kinds.map((kind) => { const { percent, completed, total } = period(kind); return percent !== null && <div key={kind} className={styles.period}>
+        <div className={frame.pair}><span>{t.periodProgress}: {kind === "daily" ? t.daily : t.weekly}</span><span>{t.done(number(completed), number(total))} · {number(percent)}%</span></div>
+        <div className="lq-tube lq-flat" role="progressbar" aria-label={`${t.periodProgress}: ${t[kind]}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ inlineSize: `${percent}%` }} /></div>
+      </div>; })}
     </section>
 
-    <section aria-labelledby="challenge-list-title">
-      <div className={styles.sectionHead}>
-        <div><p className={styles.kicker}>{t.activeWindow}</p><h2 id="challenge-list-title">{kind === "daily" ? t.daily : t.weekly}</h2></div>
-        <span className={styles.periodNote}>{kind === "daily" ? t.dailyDescription : t.saturdayFriday}</span>
-      </div>
-      <div className={styles.grid}>{visible.map((view) => {
-        const entry = t.entries[view.key];
-        const definition = challengeCatalog.find((item) => item.key === view.key)!;
-        const ownReward = challengeRewards(definition.kind);
-        return <article key={view.key} className={styles.card} data-state={view.state}>
-          <div className={styles.cardTop}><ChallengeIcon keyName={view.key} /><span className={styles.state}>{stateText(view)}</span></div>
-          <h3>{entry.name}</h3><p className={styles.description}>{entry.description}</p>
-          {view.current ? <div className={styles.progressBlock}>
-            <div className={styles.progressLabel}><span>{t.progress}</span><bdi dir="ltr">{number(view.current.progress)} / {number(view.current.target)}</bdi></div>
-            <div className={styles.track} role="progressbar" aria-label={`${entry.name} — ${t.progress}`}
-              aria-valuemin={0} aria-valuemax={view.current.target} aria-valuenow={Math.min(view.current.progress, view.current.target)}
-              aria-valuetext={view.state === "completed" ? t.completed : progressText(view) ?? undefined}>
-              <i style={{ width: `${view.percent}%` }} />
-            </div>
-            {view.state === "pending" && <p className={styles.pending}>{t.pending}</p>}
-          </div> : <p className={styles.missing}>{stateText(view)}</p>}
-          <div className={styles.cardFooter}>
-            <span className={styles.reward}><bdi dir="ltr">+{number(ownReward.xp)} XP · +{number(ownReward.coins)}</bdi> {t.coins}</span>
-            <button type="button" onClick={() => setSelectedKey(view.key)} aria-label={`${t.open}: ${entry.name}`}>{t.open}<span aria-hidden="true">↗</span></button>
-          </div>
-          {view.current && <p className={styles.deadline}>{t.ends}: <time dateTime={view.current.ends_at}>{date(view.current.ends_at)}</time> <bdi dir="ltr">({timeZone})</bdi></p>}
-        </article>;
-      })}</div>
-    </section>
-
-    <aside className={styles.explainer}><span className={styles.explainerIcon} aria-hidden="true">✦</span><div>
-      <h2>{t.automatic}</h2><p>{t.automaticDetail}</p>
-      <span><bdi dir="ltr">+{number(reward.xp)} XP · +{number(reward.coins)}</bdi> {t.coins} · {kind === "daily" ? t.daily : t.weekly}</span>
-    </div></aside>
+    <aside className={frame.small}>{t.automaticDetail}<br />{t.daily}: {t.dailyDescription}. {t.weekly}: {t.weeklyDescription}. <bdi dir="ltr">({timeZone})</bdi></aside>
 
     {selected && <Dialog title={t.details} closeLabel={t.close} onClose={() => setSelectedKey(null)}>
-      <div className={styles.detail} dir={locale === "ar" ? "rtl" : "ltr"}>
-        <ChallengeIcon keyName={selected.key} />
+      <div className={frame.detail} dir={locale === "ar" ? "rtl" : "ltr"}>
+        <span className={frame.small}>{t[kindOf(selected.key)]} · {stateText(selected)}</span>
         <h3>{t.entries[selected.key].name}</h3><p>{t.entries[selected.key].description}</p>
-        <span className={styles.state} data-state={selected.state}>{stateText(selected)}</span>
         <h4>{t.requirement}</h4><p>{t.entries[selected.key].requirement}</p>
-        {selected.current && <><h4>{t.progress}</h4>
-          <p><bdi dir="ltr">{progressText(selected)}</bdi></p>
-          <div className={styles.track} role="progressbar" aria-label={`${t.entries[selected.key].name} — ${t.progress}`}
-            aria-valuemin={0} aria-valuemax={selected.current.target} aria-valuenow={Math.min(selected.current.progress, selected.current.target)}>
-            <i style={{ width: `${selected.percent}%` }} /></div>
+        {selected.current && <><h4>{t.progress}</h4><p>{progressText(selected)}</p>
+          <div className="lq-tube lq-flat" {...bar(selected)}><span style={{ inlineSize: `${selected.percent}%` }} /></div>
           <h4>{t.activeWindow}</h4>
           <p>{t.starts}: <time dateTime={selected.current.starts_at}>{date(selected.current.starts_at)}</time><br />
             {t.ends}: <time dateTime={selected.current.ends_at}>{date(selected.current.ends_at)}</time> <bdi dir="ltr">({timeZone})</bdi></p>
         </>}
-        {!selected.current && <p>{stateText(selected)}</p>}
-        <h4>{t.reward}</h4><p><bdi dir="ltr">+{number(challengeRewards(challengeCatalog.find((item) => item.key === selected.key)!.kind).xp)} XP · +{number(challengeRewards(challengeCatalog.find((item) => item.key === selected.key)!.kind).coins)}</bdi> {t.coins}</p>
-        {selected.state === "in_progress" && <Link href={destination[selected.key]} className={styles.detailAction}>{t.goTo} {t.entries[selected.key].action}<span aria-hidden="true">↗</span></Link>}
+        <h4>{t.reward}</h4><p>{reward(kindOf(selected.key))}</p>
+        {selected.state === "in_progress" && <Link href={destination[selected.key]} className="lq-b lq-p">{t.goTo} {t.entries[selected.key].action}</Link>}
       </div>
     </Dialog>}
   </main>;
