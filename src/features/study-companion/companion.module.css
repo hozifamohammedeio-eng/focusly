@@ -91,4 +91,4 @@
 :global(html[data-motion="reduce"]) :is(.panel, .scrim, .message, .workingDot) { animation: none; }
 
 /* A title keeps its own direction but stays on the side of the page's language. */
-.panel :is(strong, h2)[dir="auto"] { text-align: match-parent; }
+.panel :is(strong, h2)[dir="auto"] { text-align: -webkit-match-parent; text-align: match-parent; }

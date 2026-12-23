@@ -2,7 +2,7 @@ import type { Locale } from "./messages";
 
 export const aiPlannerCopy: Record<Locale, Record<string, string>> = {
   en: {
-    cta: "AI Weekly Planner", ctaHint: "Let Focusly organize your week", title: "Plan your week with Focusly",
+    short: "Plan my week", cta: "AI Weekly Planner", ctaHint: "Let Focusly organize your week", title: "Plan your week with Focusly",
     close: "Close", step: "Step", of: "of", subjects: "Subjects & workload", fixed: "Fixed commitments", backlog: "Backlog",
     time: "Study time", priorities: "Priorities & exams", review: "Review", subjectPrompt: "What do you need to complete this week?",
     subjectPlaceholder: "e.g. chapter 3 lecture, worksheet, quiz review", noSubjects: "Add a subject in Subjects first.",
@@ -33,7 +33,7 @@ export const aiPlannerCopy: Record<Locale, Record<string, string>> = {
     emptyDay: "No sessions planned for this day.", fixedHelp: "Fixed commitments stay where you set them.",
   },
   ar: {
-    cta: "أنشئ جدولك بالذكاء الاصطناعي", ctaHint: "دع Focusly يرتّب أسبوعك", title: "رتّب أسبوعك مع Focusly",
+    short: "رتّب أسبوعي", cta: "أنشئ جدولك بالذكاء الاصطناعي", ctaHint: "دع Focusly يرتّب أسبوعك", title: "رتّب أسبوعك مع Focusly",
     close: "إغلاق", step: "الخطوة", of: "من", subjects: "المواد والمطلوب منك", fixed: "المواعيد الثابتة", backlog: "المتراكم",
     time: "وقت الدراسة", priorities: "الأولويات والامتحانات", review: "مراجعة", subjectPrompt: "المطلوب منك في هذه المادة هذا الأسبوع",
     subjectPlaceholder: "مثال: محاضرة الفصل الثالث، حل ورقة العمل، مراجعة الاختبار القصير", noSubjects: "أضف مادة من صفحة المواد أولًا.",
@@ -42,7 +42,7 @@ export const aiPlannerCopy: Record<Locale, Record<string, string>> = {
     backlogPrompt: "المهام المتراكمة", backlogPlaceholder: "محاضرتا تاريخ من الأسبوع الماضي…",
     capacity: "مدة الدراسة المناسبة لك يوميًا", preferred: "أنسب وقت للدراسة", sessionLength: "مدة جلسة الدراسة",
     daysOff: "أيام الراحة", busyDays: "أيام مزدحمة (دراسة أخف)", minutes: "دقيقة", hours: "ساعات",
-    morning: "الصبح", afternoon: "بعد الظهر", evening: "مساءً", flexible: "مرن",
+    morning: "صباحًا", afternoon: "بعد الظهر", evening: "مساءً", flexible: "مرن",
     priorityPrompt: "المادة التي تحتاج إلى تركيز أكبر", examPrompt: "الاختبارات ومواعيد التسليم القريبة",
     examPlaceholder: "لديّ اختبار تاريخ يوم الخميس", style: "طريقة توزيع الأسبوع", balanced: "متوازن", light: "خفيف وواقعي",
     productive: "إنجاز أكبر", catchup: "التخلص من المتراكم", back: "رجوع", next: "التالي",

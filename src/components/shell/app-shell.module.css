@@ -135,4 +135,4 @@
 :global(html:has([data-focus-live])) .floor { display: none; }
 :global(html:has([data-focus-live])) .content { padding-block: 0; }
 
-.accountText { display: block; overflow: hidden; text-overflow: ellipsis; text-align: match-parent; }
+.accountText { display: block; overflow: hidden; text-overflow: ellipsis; text-align: -webkit-match-parent; text-align: match-parent; }

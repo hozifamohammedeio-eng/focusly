@@ -22,6 +22,15 @@ export const TINTS: Record<Tint, LiquidValues> = {
   violet: { A1: [0.62, 0.52, 1], A2: [0.14, 0.06, 0.38], AB: [1, 1.3, 0.35] },
 };
 
+/** The liquid of a subject: its own colour (#rrggbb), with the depth and absorption the glass needs. */
+export function liquidOf(tint: string): LiquidValues {
+  if (tint in TINTS) return TINTS[tint as Tint];
+  const channel = (at: number) => { const value = parseInt(tint.slice(at, at + 2), 16) / 255; return Number.isFinite(value) ? value : 0.5; };
+  const [r, g, b] = [channel(1), channel(3), channel(5)];
+  const each = (map: (value: number) => number): Vec3 => [map(r), map(g), map(b)];
+  return { A1: each(value => 0.1 + value * 0.88), A2: each(value => value * 0.28), AB: each(value => 0.25 + (1 - value) * 1.6) };
+}
+
 /** The stored accent names are older than the three liquids: violet (the stored default) and green are both emerald. */
 export const LIQUID_OF: Record<Accent, Liquid> = { violet: "emerald", green: "emerald", blue: "blue", orange: "amber" };
 

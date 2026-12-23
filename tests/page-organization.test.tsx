@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { registerHooks } from "node:module";
@@ -20,6 +21,8 @@ registerHooks({
 });
 
 const { ScheduleManager } = await import("../src/features/schedule/schedule-manager");
+const { liquidOf } = await import("../src/features/liquid/palette");
+const { formatRange } = await import("../src/features/planning/logic");
 const { ProfileView } = await import("../src/features/profile/profile-ui");
 
 test("Schedule presents the timetable first and keeps editing behind its primary action", () => {
@@ -43,6 +46,28 @@ test("Schedule presents the timetable first and keeps editing behind its primary
   const arabic = renderToStaticMarkup(<ScheduleManager items={[lesson]} subjects={[]} zone="Africa/Cairo" locale="ar" />);
   assert.match(arabic, /جدول الدروس والمحاضرات/);
   assert.match(arabic, /قبل 30 دقيقة/);
+});
+
+test("each lesson card has a reminder switch, and deleting asks inside the app", () => {
+  const lesson = { id: "a", title: "حصة", kind: "lesson", enabled: true, weekday: 6, local_time: "17:30:00", subject_id: null, remind_before_minutes: 30, notifications_enabled: true };
+  const items = [lesson, { ...lesson, id: "b", weekday: 1, local_time: null, notifications_enabled: false }] as unknown as Parameters<typeof ScheduleManager>[0]["items"];
+  const markup = renderToStaticMarkup(<ScheduleManager items={items} subjects={[]} zone="Africa/Cairo" locale="ar" />);
+  const switches = markup.match(/<button[^>]*role="switch"[^>]*>/g) ?? [];
+  assert.equal(switches.length, 2);
+  assert.match(switches[0]!, /aria-checked="true"/); assert.doesNotMatch(switches[0]!, /disabled/);
+  assert.match(switches[1]!, /aria-checked="false"/); assert.match(switches[1]!, /disabled/, "no time, no reminder");
+  assert.match(markup, /5:30 م/); assert.match(markup, /بدون وقت محدد/);
+  assert.doesNotMatch(readFileSync(new URL("../src/features/schedule/schedule-manager.tsx", import.meta.url), "utf8"), /window\.confirm/);
+});
+
+test("a subject's drop wears the subject's own colour, and unknown colours stay drawable", () => {
+  const green = liquidOf("#1aa584"), red = liquidOf("#d9577a");
+  assert.ok(green.A1[1] > green.A1[0] && red.A1[0] > red.A1[1]);
+  for (const tint of ["#6558d3", "not a colour", "emerald"]) for (const row of Object.values(liquidOf(tint))) assert.ok(row.every(Number.isFinite), tint);
+});
+
+test("the week range is readable Arabic", () => {
+  assert.equal(formatRange("2026-12-19", "2026-12-25", "ar-EG-u-nu-latn"), "19 – 25 ديسمبر 2026");
 });
 
 test("Profile presents one study summary before its secondary edit form in both languages", () => {

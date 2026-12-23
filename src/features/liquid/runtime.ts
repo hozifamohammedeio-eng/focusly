@@ -1,5 +1,5 @@
 import { Body, CANVAS_SIZE, type Frame } from "./physics";
-import { currentLook, LIGHTS, TINTS, type Tint } from "./palette";
+import { currentLook, LIGHTS, liquidOf } from "./palette";
 import { DropRenderer } from "./renderer";
 import { activeStage, currentMood } from "./state";
 import { hydrated, Touch } from "./touch";
@@ -45,11 +45,11 @@ export function startLiquid(page: HTMLElement, screen: HTMLElement): () => void 
   function badges(light: Frame["light"], liquid: Frame["liquid"]) {
     if (!main) return;
     for (const el of document.querySelectorAll<HTMLElement>("[data-liquid-badge]")) {
-      const percent = Number(el.dataset.liquidBadge), tint = (el.dataset.tint || liquid) as Tint, id = `${light} ${tint} ${percent}`;
+      const percent = Number(el.dataset.liquidBadge), tint = el.dataset.tint || liquid, id = `${light} ${tint} ${percent}`;
       if (el.dataset.key === id || !hydrated(el)) continue;
       if (percent >= 100 && !main.renderer.crystalReady) { main.renderer.prepareCrystal(); if (!main.renderer.crystalFailed) continue; }
       const known = pictures.get(id);
-      const url = known ?? main.renderer.snap(Math.min(1, percent / 100), percent >= 100, LIGHTS[light], TINTS[tint], Math.max(0, percent - 100));
+      const url = known ?? main.renderer.snap(Math.min(1, percent / 100), percent >= 100, LIGHTS[light], liquidOf(tint), Math.max(0, percent - 100));
       if (!known) { pictures.set(id, url); main.body.refresh(); }
       el.dataset.key = id; el.style.setProperty("--snap", `url(${url})`);
       if (!known) return;

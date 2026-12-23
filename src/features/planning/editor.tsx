@@ -2,7 +2,6 @@
 import { useRef, useState, useTransition } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
-import { Button } from "@/components/ui/button";
 import { mutate, type MutationResult } from "./actions";
 import { localParts, type Subject, type Task, type Block } from "./logic";
 import type { PlanningCopy } from "@/features/i18n/phase3";
@@ -10,6 +9,7 @@ import { useCopy } from "@/features/i18n/use-copy";
 import { subjectLabel } from "@/features/i18n/phase2";
 import { isolate } from "@/lib/format/bidi";
 import { useLocale } from "@/features/i18n/locale-provider";
+import styles from "./planning.module.css";
 export type EditorState =
   | { entity: "subjects"; row?: Subject }
   | { entity: "tasks"; row?: Task; day?: string }
@@ -54,6 +54,7 @@ export function Editor({
   const [subjectId, setSubjectId] = useState(
     task?.subject_id || block?.subject_id || "",
   );
+  const [taskPriority, setTaskPriority] = useState(task?.priority || "medium");
   const blockZone = block?.time_zone || zone;
   const initial = block
     ? localParts(block.starts_at, blockZone)
@@ -115,7 +116,7 @@ export function Editor({
     <Dialog title={label} closeLabel={t.close} busy={pending} onClose={onClose}>
       <form
         ref={form}
-        className="grid gap-5 pt-6"
+        className={styles.form}
         onChange={() => setError(undefined)}
         onSubmit={(e) => {
           e.preventDefault();
@@ -151,10 +152,11 @@ export function Editor({
                   maxLength={200}
                   defaultValue={task?.title || ""}
                 />
-                <label className="grid gap-2 text-sm font-semibold">
+                <label>
                   {t.notes} ({t.optional})
                   <textarea
-                    className="field min-h-24"
+                    className="field"
+                    rows={2}
                     name="notes"
                     maxLength={5000}
                     defaultValue={task?.notes || ""}
@@ -162,7 +164,7 @@ export function Editor({
                 </label>
               </>
             )}
-            <label className="grid gap-2 text-sm font-semibold">
+            <label>
               {t.subject}
               <select
                 className="field"
@@ -179,7 +181,7 @@ export function Editor({
                 ))}
               </select>
             </label>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className={styles.pair}>
               <Field
                 label={
                   editor.entity === "tasks"
@@ -210,21 +212,17 @@ export function Editor({
             </div>
             {editor.entity === "tasks" ? (
               <>
-                <p className="muted text-xs">{t.dateOnly}</p>
-                <label className="grid gap-2 text-sm font-semibold">
-                  {t.priority}
-                  <select
-                    className="field"
-                    name="priority"
-                    defaultValue={task?.priority || "medium"}
-                  >
+                <p className={styles.note}>{t.dateOnly}</p>
+                <div className={styles.choice}>
+                  <span data-label="" id="task-priority">{t.priority}</span>
+                  <input type="hidden" name="priority" value={taskPriority} />
+                  <div className="lq-seg" data-seg="" role="group" aria-labelledby="task-priority">
+                    <span className="lq-lens" data-lens="" aria-hidden="true" />
                     {(["low", "medium", "high"] as const).map((p) => (
-                      <option key={p} value={p}>
-                        {t[p]}
-                      </option>
+                      <button key={p} type="button" data-on={taskPriority === p ? "1" : "0"} aria-pressed={taskPriority === p} onClick={() => setTaskPriority(p)}>{t[p]}</button>
                     ))}
-                  </select>
-                </label>
+                  </div>
+                </div>
               </>
             ) : (
               <>
@@ -235,8 +233,8 @@ export function Editor({
                     subjects.find((s) => s.id === subjectId)?.name || t.session
                   }
                 />
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="grid gap-2 text-sm font-semibold">
+                <div className={styles.pair}>
+                  <label>
                     {t.duration}
                     <select
                       className="field"
@@ -251,7 +249,7 @@ export function Editor({
                       <option value="custom">{t.custom}</option>
                     </select>
                   </label>
-                  <label className="grid gap-2 text-sm font-semibold">
+                  <label>
                     {t.repeat}
                     <select
                       className="field"
@@ -284,7 +282,7 @@ export function Editor({
                   readOnly
                   dir="ltr"
                 />
-                <p className="muted text-xs leading-6">{t.repeatHelp}</p>
+                <p className={styles.note}>{t.repeatHelp}</p>
               </>
             )}
           </>
@@ -295,29 +293,14 @@ export function Editor({
           </div>
         )}
         {waitingConnection && <p role="status">{locale === "ar" ? "بانتظار الاتصال. مدخلاتك موجودة؛ ارجع واضغط حفظ." : "Waiting for connection. Your inputs remain here; reconnect and press Save."}</p>}
-        <div className="flex flex-wrap justify-end gap-2 border-t pt-5">
-          {editor.row && (
-            <Button
-              variant="ghost"
-              className="me-auto"
-              disabled={pending}
-              onClick={onDelete}
-            >
-              {t.remove}
-            </Button>
-          )}
-          <Button variant="ghost" disabled={pending} onClick={onClose}>
-            {t.cancel}
-          </Button>
+        <div className={styles.formActions}>
           {error === "overlap" ? (
-            <Button disabled={pending} onClick={() => submit(true)}>
-              {pending ? t.saving : t.proceed}
-            </Button>
+            <button type="button" className="lq-b lq-p" disabled={pending} onClick={() => submit(true)}>{pending ? t.saving : t.proceed}</button>
           ) : (
-            <Button type="submit" disabled={pending}>
-              {pending ? t.saving : t.save}
-            </Button>
+            <button type="submit" className="lq-b lq-p" disabled={pending}>{pending ? t.saving : t.save}</button>
           )}
+          <button type="button" className="lq-b" disabled={pending} onClick={onClose}>{t.cancel}</button>
+          {editor.row && <button type="button" className={`lq-b ${styles.remove}`} disabled={pending} onClick={onDelete}>{t.remove}</button>}
         </div>
       </form>
     </Dialog>
@@ -353,7 +336,7 @@ export function DeleteDialog({
       onClose={onClose}
       busy={pending}
     >
-      <p className="muted py-6 leading-7">
+      <p className={styles.warning}>
         {entity === "subjects"
           ? t.subjectSafety
           : weekly
@@ -365,11 +348,10 @@ export function DeleteDialog({
           {t[error]}
         </p>
       )}
-      <div className="flex justify-end gap-2">
-        <Button variant="ghost" disabled={pending} onClick={onClose}>
-          {t.cancel}
-        </Button>
-        <Button
+      <div className={styles.formActions}>
+        <button
+          type="button"
+          className="lq-b lq-p"
           disabled={pending}
           onClick={() =>
             start(async () => {
@@ -392,7 +374,8 @@ export function DeleteDialog({
           }
         >
           {pending ? t.saving : t.remove}
-        </Button>
+        </button>
+        <button type="button" className="lq-b" disabled={pending} onClick={onClose}>{t.cancel}</button>
       </div>
     </Dialog>
   );

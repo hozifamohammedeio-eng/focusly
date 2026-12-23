@@ -139,11 +139,12 @@ export function formatTime(instant: string, locale: string, zone: string) {
 }
 export function formatRange(from: string, to: string, locale: string) {
   return dateFormatter(locale, {
-    dateStyle: "medium",
+    ...(locale.startsWith("ar") ? { day: "numeric", month: "long", year: "numeric" } : { dateStyle: "medium" }),
     timeZone: "UTC",
   }).formatRange(new Date(from + "T12:00:00Z"), new Date(to + "T12:00:00Z"))
     // ICU versions in Node and browsers differ in range separator spacing.
-    .replace(/[\u00a0\u2009\u202f]/g, " ");
+    .replace(/[\u00a0\u2009\u202f]/g, " ")
+    .replace(/(\d)–(\d)/g, "$1 – $2");
 }
 export function taskDay(task: Task, zone: string) {
   void zone; // Calendar day is stored; a later timezone change must not move it.

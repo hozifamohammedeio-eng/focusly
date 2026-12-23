@@ -10,7 +10,8 @@ import { useLocale } from "@/features/i18n/locale-provider";
 import { AI_NOTICE } from "@/features/legal/content";
 import { subjectLabel } from "@/features/i18n/phase2";
 import { useCopy } from "@/features/i18n/use-copy";
-import { dateAdd, formatDay, toInstant, type Subject } from "@/features/planning/logic";
+import { arabicCount } from "@/features/i18n/plural";
+import { dateAdd, formatDay, formatTime, toInstant, type Subject } from "@/features/planning/logic";
 import styles from "./planner.module.css";
 
 const keys = ["subjects", "fixed", "backlog", "time", "priorities", "review"] as const;
@@ -48,6 +49,13 @@ export default function PlannerDialog({ subjects, weekStart, zone, onClose }: {
     patch({ [field]: input[field].includes(value) ? input[field].filter(x => x !== value) : [...input[field], value] });
   const field = (label: string | undefined, name: string, value: string, onChange: (value: string) => void, placeholder: string | undefined = "", rows = 3) =>
     <label className={styles.field}><span>{label}</span><textarea className="field" name={name} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} rows={rows} maxLength={2000} /></label>;
+  /** One choice out of a few: the shared segmented group. */
+  const pick = <T extends string | number>(label: string | undefined, options: readonly T[], value: T, text: (option: T) => string | undefined, choose: (option: T) => void) =>
+    <fieldset><legend>{label}</legend><div className="lq-seg" data-seg=""><span className="lq-lens" data-lens="" aria-hidden="true" />
+      {options.map(option => <button type="button" key={option} data-on={value === option ? "1" : "0"} aria-pressed={value === option} onClick={() => choose(option)}>{text(option)}</button>)}</div></fieldset>;
+  const hours = (count: number) => locale === "ar" ? arabicCount(count, { one: "ساعة", two: "ساعتان", few: "ساعات", many: "ساعة" }) : `${count} ${t.hours}`;
+  const counted = (count: number, label: string | undefined) => locale === "ar" ? `${label}: ${count}` : `${count} ${label}`;
+  const shortDay = (day: string) => { const label = formatDay(day, locale, { weekday: "short" }); return locale === "ar" ? label.replace(/^ال/, "") : label; };
   function next() {
     if (!form.current?.reportValidity()) return;
     if (step === 1 && input.fixed.some(f => !f.title.trim() || !f.subjectId || !f.date || !f.start || !f.end ||
@@ -86,14 +94,14 @@ export default function PlannerDialog({ subjects, weekStart, zone, onClose }: {
     ...plan.sessions.filter(x => x.date === selectedDay).map(x => ({ id: x.id, subjectId: x.subjectId, title: x.title, start: x.start, end: x.end, fixed: false,
       backlog: plan.items.find(item => item.id === x.workItemId)?.isBacklog ?? false })),
   ].sort((a, b) => a.start.localeCompare(b.start)) : [];
-  return <dialog ref={dialog} className={styles.dialog} dir={locale === "ar" ? "rtl" : "ltr"} aria-labelledby="ai-planner-heading"
+  return <dialog ref={dialog} className={`lq-sheet ${styles.dialog}`} dir={locale === "ar" ? "rtl" : "ltr"} aria-labelledby="ai-planner-heading"
     onCancel={e => { e.preventDefault(); if (!busy) onClose(); }}>
-    <div className={styles.header}><div><p className={styles.eyebrow}>FOCUSLY · {t.cta}</p><h2 id="ai-planner-heading">{saved ? t.saved : plan ? t.ready : t.title}</h2></div>
-      <button type="button" className={styles.close} onClick={onClose} disabled={!!busy} aria-label={t.close}>×</button></div>
-    {!plan && !saved && <div className={styles.progress}><span>{t.step} {step + 1} {t.of} {keys.length} · {t[keys[step] ?? "review"]}</span>
-      <progress value={step + 1} max={keys.length} aria-label={`${t.step} ${step + 1} ${t.of} ${keys.length}`} /></div>}
-    {saved ? <div className={styles.saved}><p>{t.saved}</p><Link className={styles.primary} href="/app/planner" onClick={onClose}>{t.viewPlanner}</Link>
-      <button className={styles.secondary} type="button" onClick={onClose}>{t.close}</button></div> :
+    <div className={styles.header}><h2 id="ai-planner-heading">{saved ? t.saved : plan ? t.ready : `${t.step}\u00a0${step + 1}\u00a0${t.of}\u00a0${keys.length}: ${t[keys[step] ?? "review"]}`}</h2>
+      <button type="button" className={`lq-b lq-i ${styles.close}`} onClick={onClose} disabled={!!busy} aria-label={t.close}>×</button></div>
+    {!plan && !saved && <div className={styles.progress}><span className="lq-tube lq-flat" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={keys.length} aria-label={t.title}>
+      <span style={{ inlineSize: `${Math.round((step + 1) / keys.length * 100)}%` }} /></span></div>}
+    {saved ? <div className={styles.saved}><Link className="lq-b lq-p" href="/app/planner" onClick={onClose}>{t.viewPlanner}</Link>
+      <button className="lq-b" type="button" onClick={onClose}>{t.close}</button></div> :
     <form ref={form} onSubmit={e => e.preventDefault()} className={styles.content}>
       <p className={styles.aiNotice}>{AI_NOTICE[locale]}</p>
       {!plan && step === 0 && <section className={styles.stack} aria-label={t.subjects}>
@@ -112,48 +120,49 @@ export default function PlannerDialog({ subjects, weekStart, zone, onClose }: {
             <label className={styles.field}><span>{t.start}</span><input className="field" type="time" required value={f.start} onChange={e => updateFixed(f.id, { start: e.target.value })} /></label>
             <label className={styles.field}><span>{t.end}</span><input className="field" type="time" required value={f.end} onChange={e => updateFixed(f.id, { end: e.target.value })} /></label></div>
           <label className={styles.field}><span>{t.notes}</span><input className="field" value={f.notes} maxLength={1000} onChange={e => updateFixed(f.id, { notes: e.target.value })} /></label>
-          <button type="button" className={styles.textButton} onClick={() => patch({ fixed: input.fixed.filter(x => x.id !== f.id) })}>{t.remove}</button>
+          <button type="button" className="lq-b lq-s" onClick={() => patch({ fixed: input.fixed.filter(x => x.id !== f.id) })}>{t.remove}</button>
         </div>)}
-        <button type="button" className={styles.secondary} onClick={() => patch({ fixed: [...input.fixed, { id: newId(), subjectId: subjects[0]?.id ?? "", title: "", date: weekStart, start: "16:00", end: "17:00", notes: "" }] })} disabled={!subjects.length || input.fixed.length >= 20}>+ {t.addFixed}</button>
+        <button type="button" className="lq-b" onClick={() => patch({ fixed: [...input.fixed, { id: newId(), subjectId: subjects[0]?.id ?? "", title: "", date: weekStart, start: "16:00", end: "17:00", notes: "" }] })} disabled={!subjects.length || input.fixed.length >= 20}>{t.addFixed}</button>
       </section>}
       {!plan && step === 2 && <section className={styles.stack} aria-label={t.backlog}>{field(t.backlogPrompt, "backlog", input.backlog, value => patch({ backlog: value }), t.backlogPlaceholder, 6)}</section>}
       {!plan && step === 3 && <section className={styles.stack} aria-label={t.time}>
-        <fieldset><legend>{t.capacity}</legend><div className={styles.chips}>{[60, 120, 180, 240].map(n => <button className={styles.chip} type="button" aria-pressed={input.dailyMinutes === n} key={n} onClick={() => patch({ dailyMinutes: n })}>{n / 60} {t.hours}</button>)}</div>
-          <label className={styles.inlineField}><span>{t.minutes}</span><input type="number" className="field" min="30" max="480" value={input.dailyMinutes} onChange={e => patch({ dailyMinutes: Number(e.target.value) })} required /></label></fieldset>
-        <fieldset><legend>{t.preferred}</legend><div className={styles.chips}>{prefs.map(p => <button className={styles.chip} type="button" aria-pressed={input.preferred === p} key={p} onClick={() => patch({ preferred: p })}>{t[p]}</button>)}</div></fieldset>
-        <fieldset><legend>{t.sessionLength}</legend><div className={styles.chips}>{([25, 45, 60, 90] as const).map(n => <button className={styles.chip} type="button" aria-pressed={input.sessionMinutes === n} key={n} onClick={() => patch({ sessionMinutes: n })}>{n} {t.minutes}</button>)}</div></fieldset>
-        {(["daysOff", "busyDays"] as const).map(key => <fieldset key={key}><legend>{t[key]}</legend><div className={styles.chips}>{week.map(day => <button className={styles.chip} type="button" aria-pressed={input[key].includes(day)} key={day} onClick={() => toggle(key, day)}>{formatDay(day, locale, { weekday: "short" })}</button>)}</div></fieldset>)}
+        {pick(t.capacity, [60, 120, 180, 240], input.dailyMinutes, n => hours(n / 60), n => patch({ dailyMinutes: n }))}
+        <label className={styles.inlineField}><span>{t.minutes}</span><input type="number" className="field" min="30" max="480" value={input.dailyMinutes} onChange={e => patch({ dailyMinutes: Number(e.target.value) })} required /></label>
+        {pick(t.preferred, prefs, input.preferred, p => t[p], p => patch({ preferred: p }))}
+        {pick(t.sessionLength, [25, 45, 60, 90] as const, input.sessionMinutes, n => `${n} ${t.minutes}`, n => patch({ sessionMinutes: n }))}
+        {(["daysOff", "busyDays"] as const).map(key => <fieldset key={key}><legend>{t[key]}</legend><div className={styles.week}>{week.map(day => <button className={styles.chip} type="button" aria-pressed={input[key].includes(day)} key={day} onClick={() => toggle(key, day)}>{shortDay(day)}</button>)}</div></fieldset>)}
       </section>}
       {!plan && step === 4 && <section className={styles.stack} aria-label={t.priorities}>
         <fieldset><legend>{t.priorityPrompt}</legend><div className={styles.chips}>{subjects.map(s => <button className={styles.chip} type="button" aria-pressed={input.prioritySubjects.includes(s.id)} key={s.id} onClick={() => toggle("prioritySubjects", s.id)}><bdi>{subjectLabel(subjectCopy, s.name)}</bdi></button>)}</div></fieldset>
         {field(t.examPrompt, "exams", input.exams, value => patch({ exams: value }), t.examPlaceholder)}
-        <fieldset><legend>{t.style}</legend><div className={styles.chips}>{stylesList.map(s => <button className={styles.chip} type="button" aria-pressed={input.style === s} key={s} onClick={() => patch({ style: s })}>{t[s]}</button>)}</div></fieldset>
+        <fieldset><legend>{t.style}</legend><div className={styles.chips}>{stylesList.map(k => <button className={styles.chip} type="button" aria-pressed={input.style === k} key={k} onClick={() => patch({ style: k })}>{t[k]}</button>)}</div></fieldset>
       </section>}
       {!plan && step === 5 && <section className={styles.stack} aria-label={t.review}><h3>{t.summary}</h3>
-        <div className={styles.reviewGrid}><span>{Object.values(input.workload).filter(Boolean).length} {t.subjectsCount}</span><span>{input.fixed.length} {t.fixedCount}</span>
-          <span>{input.daysOff.length} {t.dayOffCount}</span><span>{input.dailyMinutes} {t.minutes} {t.perDay}</span>
+        <div className={styles.reviewGrid}><span>{counted(Object.values(input.workload).filter(Boolean).length, t.subjectsCount)}</span><span>{counted(input.fixed.length, t.fixedCount)}</span>
+          <span>{counted(input.daysOff.length, t.dayOffCount)}</span><span>{input.dailyMinutes} {t.minutes} {t.perDay}</span>
           {input.backlog.trim() && <span>{t.backlogStatus}</span>}</div>
-        {keys.slice(0, 5).map((key, i) => <button type="button" className={styles.reviewRow} key={key} onClick={() => setStep(i)}><span>{t[key]}</span><span>{t.edit} {locale === "ar" ? "←" : "→"}</span></button>)}
+        {keys.slice(0, 5).map((key, i) => <button type="button" className={styles.reviewRow} key={key} onClick={() => setStep(i)}><span>{t[key]}</span><span>{t.edit}</span></button>)}
       </section>}
       {plan && <section className={styles.preview} aria-label={t.ready}>
         <p className={styles.hint}>{plan.summary}</p>
         {plan.shortfall && <div className={styles.shortfall} role="note"><strong>{t.shortfall}</strong>
           <ul>{plan.shortfall.items.map((row, i) => <li key={i}><bdi>{row.title}</bdi> · <bdi>{row.minutes}</bdi> {t.minutes}</li>)}</ul></div>}
-        <div className={styles.days} role="group" aria-label={t.date}>{week.map(day => <button type="button" className={styles.chip} key={day} aria-pressed={selectedDay === day} onClick={() => setSelectedDay(day)}>{formatDay(day, locale, { weekday: "short", day: "numeric" })}</button>)}</div>
+        <div className={`lq-seg ${styles.days}`} data-seg="" role="group" aria-label={t.date}><span className="lq-lens" data-lens="" aria-hidden="true" />
+          {week.map(day => <button type="button" key={day} data-on={selectedDay === day ? "1" : "0"} aria-pressed={selectedDay === day} aria-label={formatDay(day, locale, { dateStyle: "full" })} onClick={() => setSelectedDay(day)}>{shortDay(day)}<b>{Number(day.slice(-2))}</b></button>)}</div>
         <div className={styles.timeline}>{dayEntries.length === 0 ? <p className={styles.hint}>{t.emptyDay}</p> : dayEntries.map(entry => <article className={styles.timelineRow} key={entry.id}>
-          <bdi dir="ltr" className={styles.timelineTime}>{entry.start}–{entry.end}</bdi><div><strong><bdi>{subjectLabel(subjectCopy, subjects.find(s => s.id === entry.subjectId)?.name ?? "")}</bdi></strong><p><bdi>{entry.title}</bdi></p>
+          <bdi className={styles.timelineTime}>{formatTime(`2026-01-01T${entry.start}:00Z`, locale, "UTC")}</bdi><div><strong><bdi>{subjectLabel(subjectCopy, subjects.find(s => s.id === entry.subjectId)?.name ?? "")}</bdi></strong><p><bdi>{entry.title}</bdi></p>
             {(entry.fixed || entry.backlog) && <small>{entry.fixed ? t.fixedLabel : t.backlogLabel}</small>}</div></article>)}</div>
         <details className={styles.why}><summary>{t.why}</summary><ul>{plan.reasoning.map((reason, i) => <li key={i}>{reason}</li>)}</ul></details>
         {field(t.adjustPrompt, "adjustment", adjustment, setAdjustment, t.adjustPlaceholder, 2)}
-        <div className={styles.previewActions}><button className={styles.secondary} type="button" disabled={!!busy || !adjustment.trim()} onClick={() => generate(plan, adjustment)}>{t.adjust}</button>
-          <button className={styles.secondary} type="button" disabled={!!busy} onClick={() => generate()}>{t.regenerate}</button></div>
+        <div className={styles.previewActions}><button className="lq-b" type="button" disabled={!!busy || !adjustment.trim()} onClick={() => generate(plan, adjustment)}>{t.adjust}</button>
+          <button className="lq-b" type="button" disabled={!!busy} onClick={() => { setPlan(null); setStep(5); }}>{t.summary}</button></div>
       </section>}
       {busy === "generate" && <p role="status" className={styles.loading}>{t.generating}</p>}
       {error && <p role="alert" className="form-error">{t[error]}</p>}
-      <div className={styles.footer}>{!plan && <><button className={styles.secondary} type="button" onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0 || !!busy}>{t.back}</button>
-        {step < 5 ? <button className={styles.primary} type="button" onClick={next} disabled={!!busy}>{t.next}</button> : <button className={styles.primary} type="button" onClick={() => generate()} disabled={!!busy || !subjects.length}>{t.generate}</button>}</>}
-        {plan && <><button className={styles.secondary} type="button" disabled={!!busy} onClick={() => { setPlan(null); setStep(5); }}>{t.edit}</button>
-          <button className={styles.primary} type="button" disabled={!!busy} onClick={save}>{busy === "save" ? t.saving : t.save}</button></>}</div>
+      <div className={styles.footer}>{plan ? <><button className="lq-b lq-p" type="button" disabled={!!busy} onClick={save}>{busy === "save" ? t.saving : t.save}</button>
+          <button className="lq-b" type="button" disabled={!!busy} onClick={() => generate()}>{t.regenerate}</button></>
+        : <>{step < 5 ? <button className="lq-b lq-p" type="button" onClick={next} disabled={!!busy}>{t.next}</button> : <button className="lq-b lq-p" type="button" onClick={() => generate()} disabled={!!busy || !subjects.length}>{t.generate}</button>}
+          <button className="lq-b" type="button" onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0 || !!busy}>{t.back}</button></>}</div>
     </form>}
   </dialog>;
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import styles from "@/features/planning/planning.module.css";
 import { createClient } from "@/lib/supabase/client";
 import { VAPID_PUBLIC_KEY } from "@/features/schedule/push-config";
 
@@ -294,14 +294,14 @@ export function PushNotifications({
 
   if (permission === "unsupported") {
     return (
-      <div className="grid gap-2">
-        <h2 className="text-lg font-semibold">
+      <div className={styles.notifications}>
+        <h2>
           {isArabic
             ? "إشعارات المواعيد"
             : "Schedule notifications"}
         </h2>
 
-        <p className="muted text-sm">
+        <p className={styles.sub}>
           {isArabic
             ? "لا يدعم هذا المتصفح إشعارات الويب."
             : "This browser does not support web notifications."}
@@ -311,24 +311,25 @@ export function PushNotifications({
   }
 
   return (
-    <div className="grid gap-4">
+    <div className={styles.notifications}>
       <div>
-        <h2 className="text-lg font-semibold">
+        <h2>
           {isArabic
             ? "إشعارات المواعيد"
             : "Schedule notifications"}
         </h2>
 
-        <p className="muted mt-1 text-sm">
+        <p className={styles.sub}>
           {isArabic
             ? "فعّل الإشعارات ليذكّرك Focusly بالدروس والمحاضرات."
             : "Enable notifications so Focusly can remind you about lessons and lectures."}
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <Button
+      <div className={styles.actions}>
+        <button
           type="button"
+          className="lq-b"
           onClick={enableNotifications}
           disabled={loading}
         >
@@ -347,12 +348,12 @@ export function PushNotifications({
                 : isArabic
                   ? "تفعيل الإشعارات"
                   : "Enable notifications"}
-        </Button>
+        </button>
 
         {permission === "granted" ? (
-          <Button
+          <button
             type="button"
-            variant="secondary"
+            className="lq-b"
             onClick={sendTestNotification}
             disabled={testing}
           >
@@ -363,12 +364,12 @@ export function PushNotifications({
               : isArabic
                 ? "إرسال إشعار تجريبي"
                 : "Send test notification 🔔"}
-          </Button>
+          </button>
         ) : null}
       </div>
 
       {message ? (
-        <p className="text-sm">
+        <p className={styles.sub} role="status">
           {message}
         </p>
       ) : null}
