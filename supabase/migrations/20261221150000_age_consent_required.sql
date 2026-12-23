@@ -26,7 +26,9 @@ begin
     'public.study_reflections','public.study_experience_preferences','public.progression_profiles','public.progression_reward_events',
     'public.user_achievements','public.user_challenges','public.user_city_buildings','public.city_transactions',
     'public.city_auto_events','public.weekly_ai_reports','private.ai_rate_usage','private.ai_plan_saves',
-    'companion_private.study_companion_plan_saves']
+    'companion_private.study_companion_plan_saves',
+    -- Created by a later migration, so skipped the first time; listed for when this file is run again after its rollback.
+    'public.city_v2_player','public.city_v2_session_targets','public.city_v2_floors','public.city_v2_upgrades']
   loop
     if to_regclass(target) is not null then
       execute format('create trigger require_age_consent before insert or update or delete on %s for each row execute function private.require_age_consent()', target);

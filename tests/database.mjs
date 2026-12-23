@@ -17,6 +17,7 @@ import { testLivingCity } from "./living-city-database.mjs";
 import { testStudyContinuity } from "./study-continuity-database.mjs";
 import { testAiQuota } from "./ai-quota-database.mjs";
 import { testAgeConsent } from "./age-consent-database.mjs";
+import { testAgeConsentRollback } from "./age-consent-rollback-database.mjs";
 import { testCityV2 } from "./city-v2-database.mjs";
 
 const { PGlite } = await import(pathToFileURL(resolve(process.argv[2])).href);
@@ -682,6 +683,7 @@ try {
   await testAiQuota({ db, equal, rejects, asUser, first, second });
   await testAgeConsent({ db, equal, rejects, asUser });
   await testCityV2({ db, equal, rejects, asUser });
+  await testAgeConsentRollback({ db, equal, rejects, asUser });
   console.log(
     `PASS: ${checks} PostgreSQL migration, transaction, and ownership assertions.`,
   );
