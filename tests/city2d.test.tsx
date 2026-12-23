@@ -129,7 +129,7 @@ test("2D city: the same card and actions as 3D: start a session, buy with the re
   const card = (k: number, coins: number, extra = {}) => flat("ar", k, p, { upgradeCosts: costs, focusSeconds, coins, onUpgrade: () => {}, ...extra });
   assert.match(card(2, 0), /href="\/app\/focus\?building=arch"/);
   assert.match(card(1, 40), /<button type="button" class="go">طوّره: حدايق معلّقة/);
-  assert.match(card(1, 40), /التكلفة 20 عملة\. رصيدك 40\./); assert.match(card(1, 40), /3 دقيقة/);
+  assert.match(card(1, 40), /التكلفة 20 عملة\. رصيدك 40\./); assert.match(card(1, 40), /3 دقايق/);
   assert.match(card(1, 14), /ناقصك 6\./); assert.match(card(1, 14), /class="go" disabled=""/);
   assert.match(card(1, 40, { busy: true }), /disabled="">بنحفظ…/);
   assert.match(card(0, 40), /disabled="">خلّص 1 من المباني عشان تبدأ البرج/);

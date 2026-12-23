@@ -47,7 +47,7 @@ export type City3DStrings = {
 };
 
 const arSessions = (n: number) => n === 1 ? "جلسة واحدة" : n === 2 ? "جلستين" : n < 11 ? `${n} جلسات` : `${n} جلسة`;
-const arMinutes = (n: number) => n === 1 ? "دقيقة واحدة" : n === 2 ? "دقيقتين" : n < 11 ? `${n} دقايق` : `${n} دقيقة`;
+const arMinutes = (n: number) => n === 0 ? "0 دقيقة" : n === 1 ? "دقيقة واحدة" : n === 2 ? "دقيقتين" : n < 11 ? `${n} دقايق` : `${n} دقيقة`;
 const arCoins = (n: number) => n === 1 ? "عملة واحدة" : n === 2 ? "عملتين" : n > 2 && n < 11 ? `${n} عملات` : `${n} عملة`;
 const enCoins = (n: number) => n === 1 ? "1 coin" : `${n} coins`;
 const enMinutes = (n: number) => n === 1 ? "1 minute" : `${n} minutes`;
@@ -61,7 +61,7 @@ export const city3dCopy: Record<Locale, City3DStrings> = {
     of: (n, need) => `${n} من ${need}`,
     floorsOf: (need, full) => `من ${need} ${need < 11 ? "أدوار" : "دور"}${full ? "، خلص" : ""}`,
     height: "الارتفاع", focusTime: "وقت التركيز", remaining: "الباقي", complete: "خلص",
-    metres: n => `${n} م`, minutes: m => m < 60 ? `${m} دقيقة` : `${+(m / 60).toFixed(1)} ساعة`,
+    metres: n => `${n} م`, minutes: m => m < 60 ? arMinutes(m) : `${+(m / 60).toFixed(1)} ساعة`,
     sessionsLeft: arSessions,
     startFocus: "جلسة تركيز = دور جديد", upgrade: name => `طوّره: ${name}`, maxed: "وصل لآخر تطوير",
     locked: (left, started) => `خلّص ${left} من المباني عشان ${started ? "تكمّل" : "تبدأ"} البرج`,
