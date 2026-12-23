@@ -1,4 +1,5 @@
 "use client";
+import { newId } from "@/lib/new-id";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { generateAiPlan, saveAiPlan } from "./actions";
@@ -25,7 +26,7 @@ export default function PlannerDialog({ subjects, weekStart, zone, onClose }: {
   const subjectCopy = useCopy();
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
-  const requestId = useRef(crypto.randomUUID());
+  const requestId = useRef(newId());
   const generationInFlight = useRef(false);
   const [step, setStep] = useState(0);
   const [input, setInput] = useState<PlannerInput>({ weekStart, zone, locale, workload: {}, backlog: "", exams: "",
@@ -64,7 +65,7 @@ export default function PlannerDialog({ subjects, weekStart, zone, onClose }: {
         () => generateAiPlan({ ...input, locale }, current, instruction), 35000);
       if (!execution.started) return;
       const result = execution.result;
-      if (result.ok) { setPlan(result.plan); requestId.current = crypto.randomUUID(); setSelectedDay(result.plan.sessions[0]?.date ?? weekStart); setAdjustment(""); }
+      if (result.ok) { setPlan(result.plan); requestId.current = newId(); setSelectedDay(result.plan.sessions[0]?.date ?? weekStart); setAdjustment(""); }
       else setError(result.error === "invalid" ? "invalid" : result.error);
     } catch (error) { setError(error instanceof PlannerRequestTimeout ? "provider" : "unavailable"); }
     finally { setBusy(null); }
@@ -113,7 +114,7 @@ export default function PlannerDialog({ subjects, weekStart, zone, onClose }: {
           <label className={styles.field}><span>{t.notes}</span><input className="field" value={f.notes} maxLength={1000} onChange={e => updateFixed(f.id, { notes: e.target.value })} /></label>
           <button type="button" className={styles.textButton} onClick={() => patch({ fixed: input.fixed.filter(x => x.id !== f.id) })}>{t.remove}</button>
         </div>)}
-        <button type="button" className={styles.secondary} onClick={() => patch({ fixed: [...input.fixed, { id: crypto.randomUUID(), subjectId: subjects[0]?.id ?? "", title: "", date: weekStart, start: "16:00", end: "17:00", notes: "" }] })} disabled={!subjects.length || input.fixed.length >= 20}>+ {t.addFixed}</button>
+        <button type="button" className={styles.secondary} onClick={() => patch({ fixed: [...input.fixed, { id: newId(), subjectId: subjects[0]?.id ?? "", title: "", date: weekStart, start: "16:00", end: "17:00", notes: "" }] })} disabled={!subjects.length || input.fixed.length >= 20}>+ {t.addFixed}</button>
       </section>}
       {!plan && step === 2 && <section className={styles.stack} aria-label={t.backlog}>{field(t.backlogPrompt, "backlog", input.backlog, value => patch({ backlog: value }), t.backlogPlaceholder, 6)}</section>}
       {!plan && step === 3 && <section className={styles.stack} aria-label={t.time}>

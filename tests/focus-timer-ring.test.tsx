@@ -93,3 +93,11 @@ test("desktop and 390px mobile dial sizes stay within the intended bounds", () =
   assert.match(css, /@media \(max-width: 600px\)[\s\S]*?\.dial\s*\{[^}]*clamp\(220px, 68vw, 280px\)/);
   assert.match(css, /\.timeLong\s*\{\s*font-size:\s*clamp\(1\.65rem, 7\.5vw, 2rem\)/);
 });
+
+test("a late recovery never brings the finished session back after \"new session\"", () => {
+  const source = readFileSync(new URL("../src/features/focus/timer.tsx", import.meta.url), "utf8");
+  assert.match(source, /const asked = generation\.current;/);
+  assert.match(source, /const stale = asked !== generation\.current;/);
+  assert.match(source, /const reset = \(\) => \{\s*generation\.current \+= 1;/);
+  assert.match(source, /if \(stale\) return;\s*current\.current =\s*result\.session;/);
+});

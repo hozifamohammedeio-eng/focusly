@@ -1,5 +1,6 @@
 "use client";
 
+import { newId } from "@/lib/new-id";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { announceStudyChange } from "@/features/planning/live-context";
@@ -130,7 +131,7 @@ export default function CompanionPanel({ name, greeting, onClose, onNamed, selec
     setDraft(""); setPlan(null); setAgentPending(undefined); setAgentChoice(undefined); setPlanMode(false);
     start(async () => {
       try {
-        const result = await agentMessage(text, locale, recent, memory, crypto.randomUUID(), { page, memory: sessionMemory });
+        const result = await agentMessage(text, locale, recent, memory, newId(), { page, memory: sessionMemory });
         showAgentResult(result);
         if (!result.ok) setDraft(text);
       }

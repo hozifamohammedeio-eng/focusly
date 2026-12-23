@@ -1,4 +1,5 @@
 "use client";
+import { newId } from "@/lib/new-id";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/features/i18n/locale-provider";
@@ -43,7 +44,7 @@ export function City3DLive({ initial }: { initial: CityV2State }) {
     const b = BUILDINGS[k], tier = (state.progress.upgrades[k] ?? 0) + 1;
     if (!b || lock.current) return;
     lock.current = true; setBusy(true); setMessage("");
-    const id = `${b.id}:${tier}`, request = requests.current.get(id) ?? crypto.randomUUID();
+    const id = `${b.id}:${tier}`, request = requests.current.get(id) ?? newId();
     requests.current.set(id, request);
     try {
       const reply = await upgradeCityBuilding(b.id, tier, request);

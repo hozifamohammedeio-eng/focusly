@@ -1,5 +1,6 @@
 "use client";
 
+import { newId } from "@/lib/new-id";
 import {
   useCallback,
   useEffect,
@@ -241,6 +242,10 @@ export function FocusTimer({
   const attempted =
     useRef("");
 
+  // Raised by "start a new session". A recovery that was already on its way then belongs to the old session.
+  const generation =
+    useRef(0);
+
   const startId =
     useRef("");
 
@@ -262,6 +267,7 @@ export function FocusTimer({
         if (!navigator.onLine) { setError(true); return; }
 
         busy.current = true;
+        const asked = generation.current;
 
         setPending(true);
         setError(false);
@@ -308,6 +314,7 @@ export function FocusTimer({
             return;
           }
 
+          const stale = asked !== generation.current;
           const newlyCompleted =
             result.session
               ?.completed &&
@@ -352,6 +359,8 @@ export function FocusTimer({
             Date.now() +
               offset.current,
           );
+
+          if (stale) return;
 
           current.current =
             result.session;
@@ -542,6 +551,7 @@ export function FocusTimer({
     );
 
   const reset = () => {
+    generation.current += 1;
     current.current =
       null;
 
@@ -1251,7 +1261,7 @@ export function FocusTimer({
                     !startId.current
                   ) {
                     startId.current =
-                      crypto.randomUUID();
+                      newId();
                   }
 
                   void sync(
