@@ -1,3 +1,4 @@
+import { minuteCount } from "@/features/i18n/plural";
 import { isolate } from "@/lib/format/bidi";
 import type { Locale } from "./model";
 
@@ -30,7 +31,7 @@ export const companionTone = {
   reminderSet: (locale: Locale, title: string, day: string, time: string) => locale === "ar"
     ? `حسنًا، سأذكّرك بـ«${isolate(title)}» الساعة ${time} يوم ${day}.` : `Got it — I'll remind you about ${isolate(title)} at ${time} on ${day}.`,
   goalSet: (locale: Locale, minutes: number) => locale === "ar"
-    ? `أصبح هدفك اليومي ${minutes} دقيقة` : `Your daily goal is now ${minutes} minutes`,
+    ? `أصبح هدفك اليومي ${minuteCount(minutes, "ar")}` : `Your daily goal is now ${minutes} minutes`,
   notFound: (locale: Locale) => locale === "ar"
     ? "لم أجد عنصرًا مطابقًا. اكتب اسمه أو يومه."
     : "I couldn't find a match. What's its name or day?",

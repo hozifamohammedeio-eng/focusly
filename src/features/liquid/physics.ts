@@ -16,6 +16,8 @@ const MOODS: Record<CompanionState, readonly [number, number, number]> = {
 /** The CSS size of the canvas element; the real size comes from the transform. */
 export const CANVAS_SIZE = 400;
 const MIN_QUALITY = 0.8;
+/** A drop this full may soon be a crystal. */
+const CRYSTAL_NEAR = 0.7;
 /** Lighter mode: a calm drop is painted 30 times a second and with fewer pixels. Its movement stays the same. */
 const SAVING_GAP = 30, SAVING_DPR = 1.15;
 
@@ -119,6 +121,8 @@ export class Body {
     // Off the screen: keep moving, paint nothing.
     const top = bounds.top + y - across / 2;
     if (top > innerHeight || top + across < 0) return;
+    // The crystal takes the graphics card seconds to build, and holds up a page opened meanwhile: only when one is near.
+    if (!face && this.time > 3.2 && (crystal || running || (s?.level ?? 0) >= CRYSTAL_NEAR)) this.renderer.prepareCrystal();
     this.paint(raw, still, saving, goal.s, strength, running, [s?.level, light, liquid, crystal, mood, x, y].join());
   }
 
@@ -170,7 +174,6 @@ export class Body {
   /** Cost control: a calm frame rate while focusing, then fewer frames, then (last) slightly softer pictures. */
   private paint(raw: number, still: boolean, saving: boolean, wanted: number, strength: number, running: boolean, signature: string) {
     const { face } = this;
-    if (!face && this.time > 3.2) this.renderer.prepareCrystal();
     this.frames++;
     if (!still) {
       this.unpainted += raw;

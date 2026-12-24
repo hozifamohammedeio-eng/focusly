@@ -10,7 +10,7 @@ import { useLocale } from "@/features/i18n/locale-provider";
 import { AI_NOTICE } from "@/features/legal/content";
 import { subjectLabel } from "@/features/i18n/phase2";
 import { useCopy } from "@/features/i18n/use-copy";
-import { arabicCount } from "@/features/i18n/plural";
+import { arabicCount, minuteCount } from "@/features/i18n/plural";
 import { dateAdd, formatDay, formatTime, toInstant, type Subject } from "@/features/planning/logic";
 import styles from "./planner.module.css";
 
@@ -146,7 +146,7 @@ export default function PlannerDialog({ subjects, weekStart, zone, onClose }: {
       {plan && <section className={styles.preview} aria-label={t.ready}>
         <p className={styles.hint}>{plan.summary}</p>
         {plan.shortfall && <div className={styles.shortfall} role="note"><strong>{t.shortfall}</strong>
-          <ul>{plan.shortfall.items.map((row, i) => <li key={i}><bdi>{row.title}</bdi> · <bdi>{row.minutes}</bdi> {t.minutes}</li>)}</ul></div>}
+          <ul>{plan.shortfall.items.map((row, i) => <li key={i}><bdi>{row.title}</bdi> · <bdi>{minuteCount(row.minutes, locale)}</bdi></li>)}</ul></div>}
         <div className={`lq-seg ${styles.days}`} data-seg="" role="group" aria-label={t.date}><span className="lq-lens" data-lens="" aria-hidden="true" />
           {week.map(day => <button type="button" key={day} data-on={selectedDay === day ? "1" : "0"} aria-pressed={selectedDay === day} aria-label={formatDay(day, locale, { dateStyle: "full" })} onClick={() => setSelectedDay(day)}>{shortDay(day)}<b>{Number(day.slice(-2))}</b></button>)}</div>
         <div className={styles.timeline}>{dayEntries.length === 0 ? <p className={styles.hint}>{t.emptyDay}</p> : dayEntries.map(entry => <article className={styles.timelineRow} key={entry.id}>

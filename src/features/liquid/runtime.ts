@@ -13,7 +13,7 @@ const STILL_DELAY = 200;
  * The animation loop. Loaded after the first paint (see liquid-host.tsx), it owns both canvases, the
  * touch physics and the badge pictures, and gives everything back when it is stopped.
  */
-export function startLiquid(page: HTMLElement, screen: HTMLElement): () => void {
+export function startLiquid(page: HTMLElement, screen: HTMLElement, onLost?: () => void): () => void {
   const root = document.documentElement, off = new AbortController(), touch = new Touch();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)"), opaque = matchMedia("(prefers-reduced-transparency: reduce)");
   const made: { renderer: DropRenderer; body: Body }[] = [];
@@ -36,7 +36,9 @@ export function startLiquid(page: HTMLElement, screen: HTMLElement): () => void 
   function fail() {
     if (failed) return;
     failed = true; root.dataset.liquid = "off";
+    const lost = made.some(({ renderer }) => renderer.lost);
     made.forEach(({ renderer }) => { renderer.canvas.remove(); });
+    if (lost) onLost?.();
   }
   const main = make(page, false), face = main && make(screen, true);
   if (!main || !face) fail();

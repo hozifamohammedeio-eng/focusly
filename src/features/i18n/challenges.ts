@@ -40,7 +40,7 @@ export const challengesCopy: Record<"en" | "ar", Copy> = {
     },
   },
   ar: {
-    title: "تحدياتك", all: "الكل", of: (n, target, unit) => `${n} من ${target} ${unit}`, done: (n, total) => `اكتمل ${n} من ${total}`,
+    title: "تحدياتك", all: "الكل", of: (n, target, unit) => target === "2" ? `${n} من ${unit === "مادة" ? "مادتين" : "مهمتين"}` : `${n} من ${target} ${unit}`, done: (n, total) => `اكتمل ${n} من ${total}`,
     daily: "اليومية", weekly: "الأسبوعية", dailyDescription: "بداية جديدة كل يوم",
     weeklyDescription: "خطوات ثابتة من السبت إلى الجمعة",
     completed: "مكتمل", inProgress: "قيد التقدم", pending: "وصلت للهدف · في انتظار تسجيل الإكمال",

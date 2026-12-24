@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LocaleProvider } from "../src/features/i18n/locale-provider";
-import { statisticsWeek, subjectShare, weeklyGoal } from "../src/features/focus/statistics-view";
+import { statisticsWeek, subjectShare, weeklyGoal, wholeMinutes } from "../src/features/focus/statistics-view";
 import { dashboardFocusWeek } from "../src/features/dashboard/overview";
 import { groupSessions, weekDays, type Progress } from "../src/features/focus/logic";
 import { dayInZone, weekStart, type Subject } from "../src/features/planning/logic";
@@ -58,6 +58,25 @@ test("weekly visualization names all seven days, marks today and keeps zero hone
   assert.match(rendered, /Friday: 0 min/);
   assert.match(rendered, /<dt>Sessions<\/dt><dd>2<\/dd>.*<dt>Study days<\/dt><dd>2 <small>of 7<\/small>.*<dt>Streak<\/dt><dd>2 <small>days<\/small>/);
   assert.doesNotMatch(rendered, /from last week|vs last week|\+18%/i);
+});
+
+test("the days add up to the week, and the subjects to the total", () => {
+  assert.deepEqual(wholeMinutes([2020, 210]), [34, 3], "33:40 and 3:30 are 37 minutes together");
+  for (const parts of [[], [0, 0], [59], [59, 59, 59], [30, 30], [61, 119, 0, 3599, 59, 1, 1500]]) {
+    const shown = wholeMinutes(parts);
+    assert.equal(shown.reduce((sum, value) => sum + value, 0), Math.floor(parts.reduce((sum, value) => sum + value, 0) / 60));
+    shown.forEach((value, index) => assert.ok(Math.abs(value - parts[index]! / 60) < 1, "never a whole minute away from the truth"));
+  }
+  const week = { ...progress, days: [{ day: "2026-09-26", seconds: 2020, sessions: 1 }, { day: "2026-10-01", seconds: 210, sessions: 1 }] };
+  const rendered = html(week);
+  assert.match(rendered, /<span>37<\/span><small>min<\/small>/); assert.match(rendered, /Saturday: 34 min/); assert.match(rendered, /Thursday: 3 min, Today/);
+  assert.match(html({ ...progress, days: [{ day: "2026-09-26", seconds: 40, sessions: 1 }] }), /Saturday: Less than 1 min/);
+});
+
+test("the Arabic streak is a word for one and two, and a number from three", () => {
+  assert.match(html(progress, "ar"), /<dt>السلسلة<\/dt><dd><span class="word">يومان<\/span>/);
+  assert.match(html({ ...progress, streak: 1 }, "ar"), /<span class="word">يوم واحد<\/span>/);
+  assert.match(html({ ...progress, streak: 3 }, "ar"), /<dd>3 <small>أيام<\/small>/); assert.match(html({ ...progress, streak: 11 }, "ar"), /<dd>11 <small>يومًا<\/small>/);
 });
 
 test("subject shares preserve unassigned and removed-subject attribution", () => {
@@ -147,12 +166,21 @@ test("three recent sessions first, the rest on request", () => {
 });
 
 test("the created report shows its period and a short summary built from its own content", async () => {
-  const { reportPeriod, reportSummary } = await import("../src/features/focus/weekly-ai-report");
+  const { changeText, reportPeriod, reportSummary } = await import("../src/features/focus/weekly-ai-report");
   // The function answers with full timestamps; the days are the reader's own.
-  assert.equal(reportPeriod("2026-12-17T12:46:15.337+00:00", "2026-12-24T12:46:15.337+00:00", false, "Africa/Cairo"), "Dec 17 – 24, 2026");
-  assert.equal(reportPeriod("2026-12-17T22:30:00Z", "2026-12-24T22:30:00Z", false, "Africa/Cairo"), "Dec 18 – 25, 2026");
-  assert.match(reportPeriod("2026-12-17T12:46:15Z", "2026-12-24T12:46:15Z", true, "Africa/Cairo")!, /17.*24 ديسمبر 2026/);
-  for (const bad of [undefined, "", "nonsense"]) assert.equal(reportPeriod(bad, "2026-12-24T12:46:15Z", true, "Africa/Cairo"), null);
+  const row = (from: string | undefined, to: string, more = {}) => ({ ...(from === undefined ? {} : { period_start: from }), period_end: to, ...more }) as Parameters<typeof reportPeriod>[0];
+  // Seven dates, today included: the window of 7 × 24 hours touches an eighth.
+  assert.equal(reportPeriod(row("2026-12-17T12:46:15.337+00:00", "2026-12-24T12:46:15.337+00:00"), false, "Africa/Cairo"), "Dec 18 – 24, 2026");
+  assert.equal(reportPeriod(row("2026-12-17T22:30:00Z", "2026-12-24T22:30:00Z"), false, "Africa/Cairo"), "Dec 19 – 25, 2026");
+  assert.match(reportPeriod(row("2026-12-17T12:46:15Z", "2026-12-24T12:46:15Z"), true, "Africa/Cairo")!, /18.*24 ديسمبر 2026/);
+  for (const bad of [undefined, "", "nonsense"]) assert.equal(reportPeriod(row(bad, "2026-12-24T12:46:15Z"), true, "Africa/Cairo"), null);
+  // The function's own seven days win; time from the part of the eighth day is in the total, so then the hours are named.
+  const days = Array.from({ length: 7 }, (_, i) => ({ date: `2026-12-${18 + i}`, minutes: i === 5 ? 34 : i === 6 ? 3 : 0 }));
+  const saved = (total: number, sessions: number) => row("2026-12-17T12:46:15Z", "2026-12-24T12:46:15Z", { source_summary: { days }, report: { metrics: { total_minutes: total, focus_sessions: sessions } } });
+  assert.equal(reportPeriod(saved(37, 2), false, "Africa/Cairo"), "Dec 18 – 24, 2026"); assert.equal(reportPeriod(saved(36, 2), false, "Africa/Cairo"), "Dec 18 – 24, 2026");
+  assert.match(reportPeriod(saved(62, 3), false, "Africa/Cairo")!, /December 17.*2:46 PM.*December 24.*2:46 PM/);
+  assert.deepEqual([35, 2, 1, 0, -2, -5].map(n => changeText(n, true)), ["أكثر بـ35 دقيقة", "أكثر بدقيقتين", "أكثر بدقيقة واحدة", "بدون تغيير", "أقل بدقيقتين", "أقل بـ5 دقائق"]);
+  assert.deepEqual([35, 0, -5].map(n => changeText(n, false)), ["+35 min", "No change", "-5 min"]);
   const content = { metrics: { best_day: { date: "2026-12-23", minutes: 75 }, subjects: [{ name: "Physics", minutes: 20 }, { name: "Mathematics", minutes: 55 }] }, next_week: ["Study on three days."] } as unknown as Parameters<typeof reportSummary>[0];
   assert.deepEqual(reportSummary(content, false), [["Strongest day", "Wednesday, 1h 15m"], ["Top subject", "Mathematics"], ["For next week", "Study on three days."]]);
   assert.deepEqual(reportSummary({ metrics: { best_day: { date: "2026-12-23", minutes: 0 }, subjects: [] }, next_week: [] } as unknown as Parameters<typeof reportSummary>[0], true), [], "an empty week claims nothing");

@@ -7,7 +7,9 @@ import {
 import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
 import { phase2, subjectLabel } from "@/features/i18n/phase2";
-import { dayInZone, formatRange } from "@/features/planning/logic";
+import { latinDigits } from "@/lib/format/latin";
+import { arabicCount, minuteCount } from "@/features/i18n/plural";
+import { dateAdd, dayInZone, formatRange } from "@/features/planning/logic";
 import frame from "@/styles/pages.module.css";
 import styles from "./weekly-report.module.css";
 
@@ -50,6 +52,7 @@ type GeneratedReport = {
 };
 
 type ReportRow = {
+  source_summary?: { days?: { date: string; minutes: number }[] };
   id?: string;
   generated_at?: string;
   period_start?: string;
@@ -93,9 +96,7 @@ function formatMinutes(
   const mins = value % 60;
 
   if (hours === 0) {
-    return ar
-      ? `${mins} دقيقة`
-      : `${mins} min`;
+    return minuteCount(mins, ar ? "ar" : "en");
   }
 
   if (mins === 0) {
@@ -109,11 +110,30 @@ function formatMinutes(
     : `${hours}h ${mins}m`;
 }
 
-/** The report's days in the reader's time zone. The function answers with full timestamps, not calendar days. */
-export function reportPeriod(from: string | undefined, to: string | undefined, ar: boolean, zone = Intl.DateTimeFormat().resolvedOptions().timeZone): string | null {
-  const [start, end] = [from, to].map((value) => (value ? Date.parse(value) : NaN));
+/**
+ * What the report covers. The function counts back exactly 7 × 24 hours, so its window starts in the middle of an eighth
+ * day, while its day-by-day numbers are the seven dates up to today. The card names those seven dates. Only when time was
+ * recorded on the part of the eighth day does it name the window with its hours, because the total then includes it.
+ */
+export function reportPeriod(row: ReportRow, ar: boolean, zone = Intl.DateTimeFormat().resolvedOptions().timeZone): string | null {
+  const start = Date.parse(row.period_start ?? ""), end = Date.parse(row.period_end ?? "");
   if (Number.isNaN(start) || Number.isNaN(end)) return null;
-  return formatRange(dayInZone(start!, zone), dayInZone(end!, zone), ar ? "ar-EG-u-nu-latn" : "en-US");
+  const locale = ar ? "ar-EG-u-nu-latn" : "en-US", days = row.source_summary?.days ?? [];
+  const { total_minutes: total = 0, focus_sessions: sessions = 0 } = row.report?.metrics ?? {};
+  // Each session is rounded on its own in the daily numbers: half a minute per session is not a missing session.
+  const outside = days.length > 0 && total - days.reduce((sum, day) => sum + day.minutes, 0) > (sessions + 1) / 2;
+  if (outside) return new Intl.DateTimeFormat(latinDigits(locale), { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: zone })
+    .formatRange(start, end).replace(/[\u00a0\u2009\u202f]/g, " ");
+  const last = days.at(-1)?.date ?? dayInZone(end, zone);
+  return formatRange(days[0]?.date ?? dateAdd(last, -6), last, locale);
+}
+
+/** More or less than the week before, in words: "أكثر بدقيقتين", "أقل بـ35 دقيقة". */
+export function changeText(change: number, ar: boolean): string {
+  const size = Math.abs(change);
+  if (!ar) return change === 0 ? "No change" : `${change > 0 ? "+" : "-"}${formatMinutes(size, ar)}`;
+  if (change === 0) return "بدون تغيير";
+  return `${change > 0 ? "أكثر" : "أقل"} ${size === 1 ? "بدقيقة واحدة" : size === 2 ? "بدقيقتين" : `بـ${formatMinutes(size, ar)}`}`;
 }
 
 function formatDate(
@@ -505,19 +525,7 @@ function PdfReport({
                   : "Vs previous week"
               }
               value={
-                change > 0
-                  ? `+${formatMinutes(
-                      change,
-                      ar,
-                    )}`
-                  : change < 0
-                    ? `-${formatMinutes(
-                        Math.abs(change),
-                        ar,
-                      )}`
-                    : ar
-                      ? "بدون تغيير"
-                      : "No change"
+                changeText(change, ar)
               }
             />
           </div>
@@ -1100,19 +1108,9 @@ export function WeeklyAiReport({
     metrics?.change_minutes ?? 0;
 
   const changeLabel =
-    changeMinutes > 0
-      ? ar
-        ? `+${changeMinutes} دقيقة`
-        : `+${changeMinutes} min`
-      : changeMinutes < 0
-        ? ar
-          ? `${changeMinutes} دقيقة`
-          : `${changeMinutes} min`
-        : ar
-          ? "بدون تغيير"
-          : "No change";
+    changeText(changeMinutes, ar);
 
-  const period = reportPeriod(report?.period_start, report?.period_end, ar);
+  const period = report ? reportPeriod(report, ar) : null;
 
   return (
     <>
@@ -1261,7 +1259,7 @@ export function WeeklyAiReport({
                           value={`${metrics.completed_tasks ?? 0}`}
                           note={
                             ar
-                              ? `${metrics.focus_sessions ?? 0} جلسة تركيز`
+                              ? arabicCount(metrics.focus_sessions ?? 0, { one: "جلسة تركيز واحدة", two: "جلستا تركيز", few: "جلسات تركيز", many: "جلسة تركيز" })
                               : `${metrics.focus_sessions ?? 0} focus sessions`
                           }
                         />

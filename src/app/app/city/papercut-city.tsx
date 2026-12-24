@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cityCopy } from "@/features/i18n/city";
-import { dayWord } from "@/features/i18n/plural";
+import { arabicWord, dayCount } from "@/features/i18n/plural";
 import type { papercutState } from "@/features/city/papercut";
 import styles from "./papercut-city.module.css";
 
@@ -58,8 +58,8 @@ export function PapercutCity({ scene, locale, fromLevel, onSelect }: {
     </svg>
     <div className={styles.info}>
       <div><p className={styles.eyebrow}>{cityCopy[locale].names.focus_tower}</p><strong>{stage}</strong><span>{cityCopy[locale].level} <bdi dir="ltr">{scene.level} / 3</bdi></span></div>
-      <div><p className={styles.eyebrow}>{ar ? "دراسة اليوم" : "TODAY'S FOCUS"}</p><strong><bdi dir="ltr">{scene.todayMinutes} / {scene.goalMinutes}</bdi> {ar ? "دقيقة" : "min"}</strong><span>{ar ? "من هدفك اليومي" : "of your daily goal"}</span></div>
-      <div><p className={styles.eyebrow}>{ar ? "الاستمرارية" : "CONSISTENCY"}</p><strong>{scene.streak} {dayWord(scene.streak, locale)}</strong><span>{ar ? "نوافذ يضيئها تقدّمك" : "Your progress lights the windows"}</span></div>
+      <div><p className={styles.eyebrow}>{ar ? "دراسة اليوم" : "TODAY'S FOCUS"}</p><strong><bdi dir="ltr">{scene.todayMinutes} / {scene.goalMinutes}</bdi> {ar ? arabicWord(scene.goalMinutes, { few: "دقائق", many: "دقيقة" }) : "min"}</strong><span>{ar ? "من هدفك اليومي" : "of your daily goal"}</span></div>
+      <div><p className={styles.eyebrow}>{ar ? "الاستمرارية" : "CONSISTENCY"}</p><strong>{dayCount(scene.streak, locale)}</strong><span>{ar ? "نوافذ يضيئها تقدّمك" : "Your progress lights the windows"}</span></div>
       <button type="button" onClick={onSelect} aria-controls="city-building-details">{ar ? "تفاصيل برج الاستمرار" : "Streak Tower details"}</button>
     </div>
   </section>;

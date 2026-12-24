@@ -9,8 +9,13 @@ export function arabicWord(count: number, words: ArabicWords): string {
 export function arabicCount(count: number, words: ArabicWords & { one: string; two: string }): string {
   return count === 1 ? words.one : count === 2 ? words.two : `${count} ${arabicWord(count, words)}`;
 }
-/** The word for "day" after a number: Arabic uses أيام for 3–10, يومًا for 11–99 (repeating every hundred), otherwise يوم. */
-export function dayWord(count: number, locale: "ar" | "en"): string {
-  if (locale === "ar") return arabicWord(count, { few: "أيام", many: "يومًا", other: "يوم" });
-  return count === 1 ? "day" : "days";
+/** A number of days: "يوم واحد", "يومان", "3 أيام", "11 يومًا", "100 يوم". In Arabic one and two are words, without a digit. */
+export function dayCount(count: number, locale: "ar" | "en"): string {
+  if (locale === "ar") return arabicCount(count, { one: "يوم واحد", two: "يومان", few: "أيام", many: "يومًا", other: "يوم" });
+  return `${count} ${count === 1 ? "day" : "days"}`;
+}
+/** A number of minutes: "دقيقة واحدة", "دقيقتان", "3 دقائق", "11 دقيقة". */
+export function minuteCount(count: number, locale: "ar" | "en"): string {
+  if (locale === "ar") return arabicCount(count, { one: "دقيقة واحدة", two: "دقيقتان", few: "دقائق", many: "دقيقة" });
+  return `${count} min`;
 }

@@ -6,7 +6,10 @@ import ts from "typescript";
 import { fileURLToPath } from "node:url";
 import { explainPlan } from "../src/features/ai-planner/explain";
 import { city3dCopy } from "../src/features/i18n/city3d";
-import { arabicCount, dayWord } from "../src/features/i18n/plural";
+import { arabicCount, dayCount, minuteCount } from "../src/features/i18n/plural";
+import { challengesCopy } from "../src/features/i18n/challenges";
+import { dashboardCopy } from "../src/features/i18n/dashboard";
+import { statisticsCopy } from "../src/features/i18n/statistics";
 import { companionCopy } from "../src/features/study-companion/copy";
 import { fastDecision } from "../src/features/study-companion/tools/fast-path";
 import { directToolCommand, resolveDay } from "../src/features/study-companion/tools/registry";
@@ -63,7 +66,13 @@ test("counted Arabic nouns follow the number", () => {
   const floors = { one: "طابق واحد", two: "طابقان", few: "طوابق", many: "طابقًا", other: "طابق" };
   assert.deepEqual([1, 2, 3, 10, 11, 60, 100, 103].map(n => arabicCount(n, floors)),
     ["طابق واحد", "طابقان", "3 طوابق", "10 طوابق", "11 طابقًا", "60 طابقًا", "100 طابق", "103 طوابق"]);
-  assert.equal(`5 ${dayWord(5, "ar")}`, "5 أيام"); assert.equal(`14 ${dayWord(14, "ar")}`, "14 يومًا");
+  assert.deepEqual([1, 2, 3, 5, 10, 11, 14, 100].map(n => dayCount(n, "ar")), ["يوم واحد", "يومان", "3 أيام", "5 أيام", "10 أيام", "11 يومًا", "14 يومًا", "100 يوم"]);
+  assert.deepEqual([1, 2, 3, 10, 11, 37, 100].map(n => minuteCount(n, "ar")), ["دقيقة واحدة", "دقيقتان", "3 دقائق", "10 دقائق", "11 دقيقة", "37 دقيقة", "100 دقيقة"]);
+  assert.deepEqual([1, 2, 3, 10, 11].map(n => statisticsCopy.ar.sessionCount(n)), ["جلسة واحدة", "جلستان", "3 جلسات", "10 جلسات", "11 جلسة"]);
+  assert.deepEqual([60, 120, 180, 660, 90].map(m => city3dCopy.ar.minutes(m)), ["ساعة واحدة", "ساعتان", "3 ساعات", "11 ساعة", "1.5 ساعة"]);
+  assert.deepEqual([5, 120].map(n => dashboardCopy.ar.ofGoal(String(n))), ["من 5 دقائق اليوم", "من 120 دقيقة اليوم"]);
+  assert.equal(challengesCopy.ar.of("1", "2", challengesCopy.ar.entries.daily_tasks_2.unit), "1 من مهمتين"); assert.equal(challengesCopy.ar.of("1", "2", challengesCopy.ar.entries.weekly_subjects_2.unit), "1 من مادتين");
+  assert.equal(challengesCopy.ar.of("5", "25", "دقيقة"), "5 من 25 دقيقة");
   const t = city3dCopy.ar;
   assert.equal(t.floorsOf(3, false), "من 3 طوابق"); assert.equal(t.floorsOf(60, false), "من 60 طابقًا");
   assert.equal(t.minutes(2), "دقيقتان"); assert.equal(t.plan.willOpen(2), "ستبني هذه الجلسة طابقًا إذا أكملت دقيقتين");

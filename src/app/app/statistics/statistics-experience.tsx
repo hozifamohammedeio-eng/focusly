@@ -7,9 +7,9 @@ import { LiquidStage } from "@/features/liquid/liquid-stage";
 import { useCopy } from "@/features/i18n/use-copy";
 import { subjectLabel } from "@/features/i18n/phase2";
 import { statisticsCopy } from "@/features/i18n/statistics";
-import { dayWord } from "@/features/i18n/plural";
+import { dayCount } from "@/features/i18n/plural";
 import { formatDuration, type Progress } from "@/features/focus/logic";
-import { statisticsWeek, subjectShare, weeklyGoal } from "@/features/focus/statistics-view";
+import { statisticsWeek, subjectShare, weeklyGoal, wholeMinutes } from "@/features/focus/statistics-view";
 import { ReviewList } from "@/features/study-continuity/reflections";
 import { reflectionCopy, reviewItems, type Reflection } from "@/features/study-continuity/model";
 import { formatDay, type Subject } from "@/features/planning/logic";
@@ -60,6 +60,10 @@ export function StatisticsExperience({ progress, subjects, dailyGoal = null, ref
     const subject = subjects.find(item => item.id === id);
     return subject ? subjectLabel(p2, subject.name) : t.missingSubject;
   };
+  // The days add up to the week, and the subjects to the total.
+  const dayMinutes = wholeMinutes(week.days.map(day => day.seconds)), subjectMinutes = wholeMinutes(progress.subjects.map(row => row.seconds));
+  const spent = (minutes: number, seconds: number) => duration(minutes > 0 ? minutes * 60 : Math.min(seconds, 59));
+  const streak = /^(\d+) (.+)$/.exec(dayCount(week.streak, locale)) ?? ["", "", dayCount(week.streak, locale)];
   const empty = progress.totalSessions === 0;
   const maxDay = Math.max(3600, ...week.days.map(day => day.seconds));
   const minutes = Math.floor(week.seconds / 60), hours = Math.floor(minutes / 60), rest = minutes % 60;
@@ -93,16 +97,16 @@ export function StatisticsExperience({ progress, subjects, dailyGoal = null, ref
           <dl className={styles.facts}>
             <div><dt>{t.sessions}</dt><dd>{number(week.sessions)}</dd></div>
             <div><dt>{t.studyDays}</dt><dd>{number(week.activeDays)} <small>{t.ofSeven}</small></dd></div>
-            <div><dt>{t.streak}</dt><dd>{number(week.streak)} <small>{dayWord(week.streak, locale)}</small></dd></div>
+            <div><dt>{t.streak}</dt><dd>{streak[1] ? <>{streak[1]} <small>{streak[2]}</small></> : <span className={styles.word}>{streak[2]}</span>}</dd></div>
           </dl>
         </header>
         <section className={styles.week} aria-label={t.week}>
           <div className={styles.chart} role="list" aria-label={t.week}>
-            {week.days.map(day => <div key={day.day} className={styles.day} data-today={day.day === progress.today ? "" : undefined} role="listitem"
-              aria-label={`${formatDay(day.day, locale, { weekday: "long" })}: ${duration(day.seconds)}${day.day === progress.today ? `, ${t.today}` : ""}`}>
+            {week.days.map((day, index) => <div key={day.day} className={styles.day} data-today={day.day === progress.today ? "" : undefined} role="listitem"
+              aria-label={`${formatDay(day.day, locale, { weekday: "long" })}: ${spent(dayMinutes[index]!, day.seconds)}${day.day === progress.today ? `, ${t.today}` : ""}`}>
               <span className="lq-tube" aria-hidden="true">{day.seconds > 0 && <span style={{ blockSize: `${Math.max(7, day.seconds / maxDay * 100)}%` }} />}</span>
               <span>{shortDay(day.day)}</span>
-              <span>{day.seconds >= 60 ? `${number(Math.floor(day.seconds / 60))} ${t.minutes}` : day.seconds ? "<1" : "–"}</span>
+              <span>{dayMinutes[index]! > 0 ? `${number(dayMinutes[index]!)} ${t.minutes}` : day.seconds ? "<1" : "–"}</span>
             </div>)}
           </div>
           {week.seconds === 0 && <p className={frame.sub}>{t.noWeek}</p>}
@@ -114,14 +118,14 @@ export function StatisticsExperience({ progress, subjects, dailyGoal = null, ref
       <div className={frame.two}>
         <section className={`${frame.card} ${frame.column}`} aria-labelledby="statistics-subjects">
           <div className={styles.cardHead}><h2 id="statistics-subjects">{t.subjectTitle}</h2><p className={frame.small}>{t.allTime} · {duration(progress.totalSeconds)}</p></div>
-          {progress.subjects.length ? <ul className={styles.subjects}>{progress.subjects.map(row => {
+          {progress.subjects.length ? <ul className={styles.subjects}>{progress.subjects.map((row, index) => {
             const share = subjectShare(row.seconds, progress.totalSeconds);
             return <li key={row.subject_id ?? "unassigned"}>
               <div className={frame.pair}>
                 <span className={styles.subject}><bdi>{subjectName(row.subject_id)}</bdi>
                   {review.some(item => item.subjectId === row.subject_id) && <button type="button" className={styles.tag} aria-haspopup="dialog" aria-label={`${t.reviewTag}: ${isolate(subjectName(row.subject_id))}`} onClick={() => setReviewing({ subject: row.subject_id })}>{t.reviewTag}</button>}
                 </span>
-                <span>{duration(row.seconds)} · {number(share)}%</span>
+                <span>{spent(subjectMinutes[index]!, row.seconds)} · {number(share)}%</span>
               </div>
               <div className="lq-tube lq-flat" role="progressbar" aria-label={`${isolate(subjectName(row.subject_id))} ${t.share}`} aria-valuenow={share} aria-valuemin={0} aria-valuemax={100}><span style={{ inlineSize: `${share}%` }} /></div>
             </li>;

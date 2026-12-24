@@ -51,6 +51,7 @@ export type City3DStrings = {
 
 const arSessions = (n: number, two = "جلستين") => arabicCount(n, { one: "جلسة واحدة", two, few: "جلسات", many: "جلسة" });
 const arMinutes = (n: number, two = "دقيقتين") => arabicCount(n, { one: "دقيقة واحدة", two, few: "دقائق", many: "دقيقة" });
+const arHours = (n: number) => Number.isInteger(n) ? arabicCount(n, { one: "ساعة واحدة", two: "ساعتان", few: "ساعات", many: "ساعة" }) : `${n} ساعة`;
 const arCoins = (n: number, two = "عملتين") => arabicCount(n, { one: "عملة واحدة", two, few: "عملات", many: "عملة" });
 const arFloors = (n: number) => arabicCount(n, { one: "طابق واحد", two: "طابقان", few: "طوابق", many: "طابقًا", other: "طابق" });
 const arFloorWord = (n: number) => arabicWord(n, { few: "طوابق", many: "طابقًا", other: "طابق" });
@@ -66,7 +67,7 @@ export const city3dCopy: Record<Locale, City3DStrings> = {
     of: (n, need) => `${n} من ${need}`,
     floorsOf: (need, full) => `من ${need} ${arFloorWord(need)}${full ? "، مكتمل" : ""}`,
     height: "الارتفاع", focusTime: "وقت التركيز", remaining: "المتبقي", complete: "مكتمل",
-    metres: n => `${n} م`, minutes: m => m < 60 ? arMinutes(m, "دقيقتان") : `${+(m / 60).toFixed(1)} ساعة`,
+    metres: n => `${n} م`, minutes: m => m < 60 ? arMinutes(m, "دقيقتان") : arHours(+(m / 60).toFixed(1)),
     sessionsLeft: n => arSessions(n, "جلستان"),
     startFocus: "ابدأ جلسة لبناء طابق", upgrade: name => `تطوير: ${name}`, maxed: "اكتملت كل التطويرات",
     locked: (left, started) => `أكمل ${arabicCount(left, { one: "مبنى واحدًا", two: "مبنيين", few: "مبانٍ", many: "مبنى" })} ${started ? "لمتابعة البرج" : "لبدء البرج"}`,

@@ -10,7 +10,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
 } });
 const { ApiError } = await import("@google/genai");
 const { companionProviderBusy, providerFailureKind } = await import("../src/features/study-companion/provider.ts");
-const { dayWord } = await import("../src/features/i18n/plural.ts");
+const { dayCount } = await import("../src/features/i18n/plural.ts");
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const apiError = (status) => new ApiError({ status, message: "secret student text" });
 
@@ -25,9 +25,9 @@ test("the server log carries only the error kind and status", () => {
   assert.doesNotMatch(JSON.stringify(logged), /secret/);
 });
 test("Arabic uses أيام only for 3 to 10 and يومًا for 11 to 99", () => {
-  const ar = [0, 1, 2, 3, 10, 11, 100, 103].map((n) => dayWord(n, "ar"));
-  assert.deepEqual(ar, ["يوم", "يوم", "يوم", "أيام", "أيام", "يومًا", "يوم", "أيام"]);
-  assert.equal(dayWord(1, "en"), "day"); assert.equal(dayWord(2, "en"), "days");
+  const ar = [0, 1, 2, 3, 10, 11, 100, 103].map((n) => dayCount(n, "ar"));
+  assert.deepEqual(ar, ["0 يوم", "يوم واحد", "يومان", "3 أيام", "10 أيام", "11 يومًا", "100 يوم", "103 أيام"]);
+  assert.equal(dayCount(1, "en"), "1 day"); assert.equal(dayCount(2, "en"), "2 days");
 });
 test("the completion card and the reflection editor no longer share a React key", () => {
   const timer = read("../src/features/focus/timer.tsx");

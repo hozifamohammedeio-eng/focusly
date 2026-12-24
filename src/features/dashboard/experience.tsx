@@ -11,7 +11,8 @@ import { useLocale } from "@/features/i18n/locale-provider";
 import { useCopy } from "@/features/i18n/use-copy";
 import { subjectLabel } from "@/features/i18n/phase2";
 import { dashboardCopy } from "@/features/i18n/dashboard";
-import { dayWord } from "@/features/i18n/plural";
+import { dayCount, minuteCount } from "@/features/i18n/plural";
+import { wholeMinutes } from "@/features/focus/statistics-view";
 import { city3dCopy } from "@/features/i18n/city3d";
 import { achievementCopy } from "@/features/i18n/achievements";
 import type { DashboardData } from "./data";
@@ -41,6 +42,8 @@ export function DashboardExperience({ data }: { data: DashboardData }) {
   const greeting = hour < 12 ? t.morning : hour < 18 ? t.afternoon : t.evening;
   const todayTasks = data.tasks ? dashboardTodayTasks(data.tasks, data.today, data.zone) : null;
   const focus = data.progress ? dashboardFocusWeek(data.progress) : null;
+  /** The days add up to the week above them. */
+  const weekMinutes = wholeMinutes(focus?.days.map(day => day.seconds) ?? []);
   const goal = focus ? goalProgress(focus.todaySeconds, data.goal) : null;
   const [choice, setChoice] = useState(0);
   const candidates = data.tasks ? suggestedTasks(data.tasks, data.today, data.zone) : [];
@@ -72,7 +75,7 @@ export function DashboardExperience({ data }: { data: DashboardData }) {
         {suggest && candidates.length > 1 && <button type="button" className="lq-b lq-s" onClick={() => setChoice(value => value + 1)}>{t.anotherTask}</button>}
         {suggest ? <p className={styles.softNote}>{periods[taskPeriod(suggest, data.today, data.zone)]} · {t.priority}: {t.priorities[suggest.priority]}
           {suggest.due_at && <> · {t.due} <bdi>{formatTime(suggest.due_at, locale, data.zone)}</bdi></>}
-          {typeof suggest.estimated_minutes === "number" && Number.isFinite(suggest.estimated_minutes) && <> · <bdi>{number(suggest.estimated_minutes)}</bdi> {t.minutes}</>}</p>
+          {typeof suggest.estimated_minutes === "number" && Number.isFinite(suggest.estimated_minutes) && <> · <bdi>{minuteCount(suggest.estimated_minutes, locale)}</bdi></>}</p>
           : focus?.todaySeconds === 0 && <p className={styles.softNote}>{t.focusEmpty}</p>}
       </div>
     </section>
@@ -97,11 +100,11 @@ export function DashboardExperience({ data }: { data: DashboardData }) {
         <div className={styles.sectionHead}><h2 id="dashboard-week">{t.week}</h2><Link className="lq-b lq-s" href="/app/statistics" aria-label={t.openStatistics}>{t.details}</Link></div>
         {!focus ? <p role="status" className={styles.empty}>{t.noData}</p> : <>
           <p className={styles.bigNumber}>{duration(focus.weekSeconds)}</p>
-          <div className={styles.week} role="list" aria-label={t.week}>{focus.days.map(day => <div key={day.day} role="listitem" aria-label={`${formatDay(day.day, locale, { weekday: "long" })}: ${day.seconds ? formatDuration(day.seconds, locale) : `0 ${t.minutes}`}`}>
+          <div className={styles.week} role="list" aria-label={t.week}>{focus.days.map((day, index) => <div key={day.day} role="listitem" aria-label={`${formatDay(day.day, locale, { weekday: "long" })}: ${duration(weekMinutes[index]! > 0 ? weekMinutes[index]! * 60 : Math.min(day.seconds, 59))}`}>
             <span className="lq-tube" aria-hidden="true">{day.seconds > 0 && <span style={{ blockSize: `${Math.max(8, Math.min(100, day.seconds / Math.max(3600, ...focus.days.map(item => item.seconds)) * 100))}%` }} />}</span>
             <small aria-hidden="true">{formatDay(day.day, locale, { weekday: "narrow" })}</small>
           </div>)}</div>
-          <p className={styles.softNote}>{focus.weekSeconds === 0 ? t.weekEmpty : <>{t.studyDays}: {number(focus.studyDays)} · {t.streak}: {number(focus.streak)} {dayWord(focus.streak, locale)}</>}</p>
+          <p className={styles.softNote}>{focus.weekSeconds === 0 ? t.weekEmpty : <>{t.studyDays}: {number(focus.studyDays)} · {t.streak}: {dayCount(focus.streak, locale)}</>}</p>
         </>}
       </section>
 

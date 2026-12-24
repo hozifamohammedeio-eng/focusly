@@ -1,3 +1,4 @@
+import { arabicWord } from "./plural";
 import { isolate } from "@/lib/format/bidi";
 import type { Locale } from "./messages";
 
@@ -73,7 +74,7 @@ export const dashboardCopy: Record<Locale, Copy> = {
     noData: "غير متاح", viewAll: "عرض الكل", openTasks: "فتح المهام",
     openChallenges: "فتح التحديات", openAchievements: "فتح الإنجازات", openCity: "فتح المدينة",
     openStatistics: "فتح الإحصاءات",
-    hello: (greeting, name) => `${greeting} يا ${isolate(name)}`, ofGoal: (goal) => `دقيقة من ${goal} اليوم`, startTask: "ابدأ",
+    hello: (greeting, name) => `${greeting} يا ${isolate(name)}`, ofGoal: (goal) => `من ${goal} ${arabicWord(Number(goal), { few: "دقائق", many: "دقيقة" })} اليوم`, startTask: "ابدأ",
     anotherTask: "اختيار مهمة أخرى", otherTasks: "مهام أخرى", overdue: "متأخرة", upcoming: "قادمة", priority: "الأولوية",
     priorities: { high: "عالية", medium: "متوسطة", low: "منخفضة" }, details: "التفاصيل",
   },

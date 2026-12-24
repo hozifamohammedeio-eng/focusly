@@ -55,7 +55,10 @@ test("without WebGL a sphere drawn by the stylesheet shows the same level", () =
   assert.match(css, /html:not\(\[data-liquid="on"\]\) \[data-liquid-face\]::after \{/);
   const runtime = read("features/liquid/runtime.ts");
   assert.match(runtime, /webglcontextlost/); assert.match(runtime, /root\.dataset\.liquid = "off"/);
-  assert.match(read("features/liquid/liquid-host.tsx"), /import\("\.\/runtime"\)/, "the engine is not part of the first load");
+  const host = read("features/liquid/liquid-host.tsx");
+  assert.match(host, /import\("\.\/runtime"\)/, "the engine is not part of the first load");
+  assert.match(host, /startLiquid\(page\.current, screen\.current, again\)/, "glass the phone took away is made again");
+  assert.match(host, /if \(quick < 3\)/, "but not for ever");
 });
 
 test("the engine never writes to an element React has not hydrated yet", () => {
@@ -68,7 +71,11 @@ test("the engine never writes to an element React has not hydrated yet", () => {
 test("the new labels exist in both languages", () => {
   for (const copy of [shellCopy, dashboardCopy] as const) assert.deepEqual(Object.keys(copy.ar).sort(), Object.keys(copy.en).sort());
   for (const key of ["groups", "tiles", "lights"] as const) for (const [name, text] of Object.entries(shellCopy.ar[key])) assert.match(text, /[\u0600-\u06ff]/, `${key}.${name}`);
-  assert.equal(dashboardCopy.ar.ofGoal("120"), "دقيقة من 120 اليوم");
+  assert.equal(dashboardCopy.ar.ofGoal("120"), "من 120 دقيقة اليوم");
+});
+
+test("the crystal is built only when one is near: it holds up the next page", () => {
+  assert.match(read("features/liquid/physics.ts"), /\(crystal \|\| running \|\| \(s\?\.level \?\? 0\) >= CRYSTAL_NEAR\)\) this\.renderer\.prepareCrystal\(\)/);
 });
 
 test("the crystal's loop has no branch: some AMD drivers draw blocks where one is", () => {

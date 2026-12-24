@@ -70,6 +70,9 @@ export class DropRenderer {
     return this.ready(this.drop) ? "ready" : this.drop.bad ? "failed" : "wait";
   }
 
+  /** The phone took the graphics memory back, for example while the app was in the background. */
+  get lost() { return this.gl.isContextLost(); }
+
   /** The crystal is prepared on request, off to the side: never during the first paint. */
   prepareCrystal() { this.crystal ??= this.make(true); }
   get crystalReady() { return this.ready(this.crystal) !== null; }
