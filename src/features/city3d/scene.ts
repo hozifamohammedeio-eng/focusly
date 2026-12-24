@@ -9,6 +9,7 @@
 import * as T from "three";
 import { createSlowWatch } from "./capability";
 import { BUILDINGS, TOUR_SKY, TOTAL_FLOORS, UPGRADE_COUNT, type CityProgress, type TimeOfDay } from "./model";
+import { clearOfPill } from "./tip-place";
 
 export type SceneQuality = { shadows: boolean; groundSize: number; bloom: boolean; maxDpr: number; /** Frames a second while nobody touches the city; 0 = every frame. */ calmFps: number };
 export const HIGH_QUALITY: SceneQuality = { shadows: true, groundSize: 3072, bloom: true, maxDpr: 1.5, calmFps: 0 };
@@ -18,6 +19,8 @@ export const LIGHT_QUALITY: SceneQuality = { ...HIGH_QUALITY, maxDpr: 1.15, calm
 export type SceneOverlay = {
   tip: HTMLElement; lead: SVGSVGElement; fade: HTMLElement;
   card: () => HTMLElement | null; intro: () => HTMLElement | null;
+  /** The time-of-day pill: the hover tip keeps clear of it. */
+  pill: () => HTMLElement | null;
   /** [building name, "n of m"] for the hover tip. */
   tipText: (k: number, floors: number) => [string, string];
 };
@@ -595,7 +598,8 @@ export function createCityScene(canvas: HTMLCanvasElement, options: SceneOptions
       const P = S.p[show]!, [x, y] = scr(show, L[show]!.height + 4);
       if (tip.dataset.k !== show + "." + P.s) { tip.dataset.k = show + "." + P.s; const [name, count] = overlay.tipText(show, P.s); tip.textContent = name + " · "; const b = document.createElement("b"); b.textContent = count; tip.append(b); }
       const tw = tip.offsetWidth, hi = y < 130;
-      tip.style.transform = `translate(${clamp(hi ? (side > 0 ? x - tw - 34 : x + 34) : x - tw / 2, 8, W - tw - 8)}px,${clamp(y - 34, W > 620 ? 84 : 96, H - 120)}px)`;
+      const left = clamp(hi ? (side > 0 ? x - tw - 34 : x + 34) : x - tw / 2, 8, W - tw - 8);
+      tip.style.transform = `translate(${left}px,${clearOfPill(left, clamp(y - 34, W > 620 ? 84 : 96, H - 120), tw, tip.offsetHeight, overlay.pill())}px)`;
     }
     const ld = overlay.lead, card = overlay.card(), on = S.sel >= 0 && W > 620 && !!card; ld.toggleAttribute("hidden", !on);
     if (on && card) {

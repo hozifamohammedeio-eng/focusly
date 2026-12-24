@@ -379,7 +379,7 @@ export function Workspace({ data, view, study = null }: { data: PlanningData; vi
                     {study && <p className={styles.meta}><span>{seconds >= 60 ? <><bdi>{formatDuration(seconds, locale)}</bdi> · <bdi dir="ltr">{number(share)}%</bdi></> : t.noStudyYet}</span></p>}
                   </div>
                   {archived ? (
-                    <button type="button" className="lq-b lq-s" disabled={pending} aria-label={`${t.restore}: ${isolate(s.name)}`} onClick={() => {
+                    <button type="button" className="lq-b lq-s" disabled={pending} aria-label={`${t.restore}: ${isolate(subjectLabel(p2, s.name))}`} onClick={() => {
                       const f = new FormData();
                       f.set("entity", "subjects");
                       f.set("action", "restore");
@@ -387,7 +387,7 @@ export function Workspace({ data, view, study = null }: { data: PlanningData; vi
                       run(f);
                     }}>{t.restore}</button>
                   ) : (
-                    <button type="button" className="lq-b lq-s" onClick={() => setEditor({ entity: "subjects", row: s })} aria-label={`${t.edit}: ${isolate(s.name)}`}>{t.edit}</button>
+                    <button type="button" className="lq-b lq-s" onClick={() => setEditor({ entity: "subjects", row: s })} aria-label={`${t.edit}: ${isolate(subjectLabel(p2, s.name))}`}>{t.edit}</button>
                   )}
                 </li>
               );

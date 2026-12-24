@@ -30,7 +30,7 @@ const IN = styles.in ?? "in";
 export function City3DExperience({ introSeen, onIntroShown, onIntroOver, initialSel = -1, onSelect, onProblem, on2D, todOverride = null, className, ...city }: City3DProps) {
   const { locale, progress } = city;
   const t = city3dCopy[locale], dir = locale === "ar" ? "rtl" : "ltr";
-  const canvas = useRef<HTMLCanvasElement>(null), tip = useRef<HTMLDivElement>(null), lead = useRef<SVGSVGElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null), tip = useRef<HTMLDivElement>(null), pill = useRef<HTMLDivElement>(null), lead = useRef<SVGSVGElement>(null);
   const fade = useRef<HTMLDivElement>(null), card = useRef<HTMLElement>(null), intro = useRef<HTMLElement>(null);
   const marks = useRef<HTMLDivElement>(null), next = useRef<HTMLButtonElement>(null), scene = useRef<CityScene | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
@@ -75,7 +75,7 @@ export function City3DExperience({ introSeen, onIntroShown, onIntroOver, initial
         instance = createCityScene(el, {
           progress: latest.current.progress, tod: clockTod(), dir, calm: reducedMotion, quality: lightMode() ? LIGHT_QUALITY : HIGH_QUALITY,
           overlay: {
-            tip: tip.current, lead: lead.current, fade: fade.current, card: () => card.current, intro: () => intro.current,
+            tip: tip.current, lead: lead.current, fade: fade.current, card: () => card.current, intro: () => intro.current, pill: () => pill.current,
             tipText: (k, floors) => { const c = city3dCopy[latest.current.locale], m = BUILDINGS[k]!; return [c.names[m.id], c.of(floors, m.need)]; },
           },
           onPick: k => select(k),
@@ -137,7 +137,7 @@ export function City3DExperience({ introSeen, onIntroShown, onIntroOver, initial
       <header className={styles.header}>
         <h1 className={styles.title}>{t.title}</h1><p className={styles.sum}>{t.summary(hero, BUILDINGS[0]!.need, done, others)}</p>
       </header>
-      {sky && <div className={`lq-glass ${styles.tod}`}><b>{t.phases[sky.key]}</b>{sky.live && <span dir="ltr">{time}</span>}</div>}
+      {sky && <div ref={pill} className={`lq-glass ${styles.tod}`}><b>{t.phases[sky.key]}</b>{sky.live && <span dir="ltr">{time}</span>}</div>}
       <div className={styles.dock}>
         {sel >= 0 && <BuildingCard {...city} sel={sel} fresh={fresh} cardRef={card} onClose={() => { const k = sel; select(-1); (marks.current?.children[k] as HTMLElement | undefined)?.focus(); }} />}
         <div className={styles.chips}>

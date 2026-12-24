@@ -4,6 +4,8 @@ import test from "node:test";
 import { clearPasswordMismatch, markPasswordMismatch } from "../src/features/auth/password-match";
 import { authError } from "../src/features/auth/state";
 import { phase2 } from "../src/features/i18n/phase2";
+import { phase5 } from "../src/features/i18n/phase5";
+import { clearOfPill } from "../src/features/city3d/tip-place";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 // Behaves like the browser: a custom error blocks the submit event until it is cleared.
@@ -50,4 +52,19 @@ test("on a phone the city message starts below the time-of-day pill", () => {
   const message = css.match(/@media \(max-width: 679px\) \{[\s\S]*?\.status\.status \{ inset-block-start: calc\(var\(--fx-topbar-height\) \+ (\d+)px\)/);
   assert.ok(pill && message);
   assert.ok(Number(message[1]) >= Number(pill[1]) + Number(pill[2]) + 8);
+});
+
+test("the building label moves under the time-of-day pill only when it would sit on it", () => {
+  const pill = { offsetLeft: 20, offsetTop: 88, offsetWidth: 103, offsetHeight: 34 };
+  assert.equal(clearOfPill(101, 96, 166, 34, pill), 130, "the phone case seen live");
+  assert.equal(clearOfPill(130, 96, 166, 34, pill), 96, "beside the pill");
+  assert.equal(clearOfPill(20, 300, 166, 34, pill), 300, "far below it");
+  assert.equal(clearOfPill(20, 96, 166, 34, null), 96);
+  assert.match(read("../src/features/city3d/city3d-experience.tsx"), /pill: \(\) => pill\.current/);
+});
+
+test("settings and subject buttons speak plain, localized words", () => {
+  for (const locale of ["ar", "en"] as const) assert.doesNotMatch(JSON.stringify(phase5[locale]), /Supabase Auth/);
+  const subjects = read("../src/features/planning/workspace.tsx");
+  assert.doesNotMatch(subjects, /isolate\(s\.name\)/);
 });
