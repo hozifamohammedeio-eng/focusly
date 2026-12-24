@@ -5,6 +5,12 @@ export const reflectionCopy = {
   en: { title: "Where did I stop?", optional: "Optional and never required for rewards. Finishing a session does not complete its task.", note: "Note for next time", assessment: "Your assessment of your understanding", none: "No assessment", understood: "Understood", practice: "Needs practice", revisit: "Revisit", save: "Save", saving: "Saving…", saved: "Saved", failed: "Couldn't save. Your inputs remain here; please retry.", offline: "Waiting for connection. Reconnect and press Save.", unavailable: "Study notes are unavailable right now.", remove: "Delete note and assessment", review: "Things to review", reviewHint: "These are your assessments, not mastery inferred from time or XP.", start: "Start a session", empty: "No assessments need review.", latest: "Last time you stopped here", untitled: "Study session" },
 } as const;
 
+/** The last note written for this task, or for this subject when no task is chosen. */
+export function resumeRow(rows: Reflection[] | null, taskId: string | null, subjectId: string | null): Reflection | undefined {
+  return rows?.filter(item => item.note && (taskId ? item.taskId === taskId : subjectId ? item.subjectId === subjectId && item.taskId === null : false))
+    .sort((a, b) => (b.endedAt ?? "").localeCompare(a.endedAt ?? ""))[0];
+}
+
 /** Latest assessment for the canonical task/subject supersedes older assessments. */
 export function reviewItems(rows: Reflection[]): Reflection[] {
   const seen = new Set<string>();

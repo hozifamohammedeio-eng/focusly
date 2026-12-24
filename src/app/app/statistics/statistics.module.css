@@ -1,23 +1,51 @@
-/* Progress: the week as one large number and seven tubes. The frame is in src/styles/pages.module.css. */
-.lead { align-content: start; gap: 14px; }
+/* Progress: the week as one large number and seven tubes, then the subjects and the last sessions. The frame is in src/styles/pages.module.css. */
+.lead { display: grid; align-content: start; gap: 20px; min-inline-size: 0; }
+.lead .now { color: var(--fx-muted); font-size: 16px; font-weight: 400 !important; line-height: 1.6; }
+.goal { display: grid; gap: 8px; }
+.goal p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; color: var(--fx-muted); font-size: 14px; line-height: 1.6; }
+.facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; }
+.facts dt { color: var(--fx-muted); font-size: 13px; line-height: 1.6; }
+.facts dd { font-size: 32px; font-weight: 300; line-height: 1.3; }
+.facts small { color: var(--fx-muted); font-size: 14px !important; font-weight: 400; }
 .total { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; font-size: 72px; font-weight: 200 !important; line-height: 1.05; letter-spacing: -0.03em; }
 .total small { font-size: 20px !important; font-weight: 400; letter-spacing: 0; }
 .total small:not(:last-child) { margin-inline-end: 10px; }
 .week { display: grid; gap: 14px; min-inline-size: 0; }
 .chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; text-align: center; font-size: 13px; line-height: 1.6; }
-.day { display: grid; gap: 4px; min-inline-size: 0; }
+.day { display: grid; align-content: start; gap: 4px; min-inline-size: 0; }
 .day > :global(.lq-tube) { block-size: 120px; margin-block-end: 4px; }
 .day > span:last-child { color: var(--fx-muted); }
 .day[data-today] > span:not(:global(.lq-tube)) { color: var(--fx-accent-text); font-weight: 500; }
 .subjects { display: grid; gap: 18px; }
 .subjects li { display: grid; gap: 8px; }
 .recent { padding-block: 14px 6px; }
-.recent h2 { padding-block: 8px 4px; }
-.why { display: grid; gap: 18px; }
-.why dt { font-weight: 500; }
-.why dd { color: var(--fx-muted); font-size: 14px; line-height: 1.6; }
-.empty { display: grid; justify-items: center; gap: 10px; padding-block: 30px; text-align: center; }
-.empty p { max-inline-size: 44ch; color: var(--fx-muted); line-height: 1.7; }
-.empty > a { margin-block-start: 12px; }
-@media (min-width: 680px) { .total { font-size: 96px; } .day > :global(.lq-tube) { block-size: 170px; } .why { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; } }
+.recent .cardHead { padding-block: 8px 4px; }
+.cardHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+.subject { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+/* Small to look at, a full-size target to press. */
+.tag { position: relative; padding: 4px 10px; border: 0; border-radius: 12px; background: var(--fx-lens); color: var(--fx-ink); font: inherit; font-size: 12px; line-height: 1.4; white-space: nowrap; cursor: pointer; }
+.tag::after { content: ""; position: absolute; inset: -9px -4px; }
+.how { align-self: center !important; }
+
+/* ---- the points and coins sheet ---- */
+.guide { margin: 0 0 18px; }
+.guide > div { padding-block: 12px; border-block-end: 1px solid var(--fx-edge); }
+.guide > div:last-child { border-block-end: 0; }
+.guide dt { color: var(--fx-ink); }
+.guide dd { margin: 0; color: var(--fx-muted); font-size: 14px; line-height: 1.7; }
+.wide { inline-size: 100%; }
+
+/* ---- before the first session ---- */
+.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+.stage { flex: none; inline-size: 100%; block-size: clamp(170px, 100dvh - 560px, 280px); }
+.emptyText { display: grid; justify-items: center; gap: 14px; min-inline-size: 0; }
+.emptyText p { max-inline-size: 26em; color: var(--fx-muted); line-height: 1.6; }
+.emptyText > a { margin-block-start: 8px; }
+@media (min-width: 680px) { .total { font-size: 96px; } .day > :global(.lq-tube) { block-size: 170px; } }
+@media (min-width: 1024px), (min-width: 680px) and (orientation: landscape) {
+  .weekRow { align-items: center; }
+  .empty { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; min-block-size: calc(100dvh - 360px); text-align: start; }
+  .stage { order: 2; block-size: clamp(220px, 100dvh - 360px, 520px); }
+  .emptyText { justify-items: start; }
+}
 @media (max-width: 379px) { .total { font-size: 60px; } .chart { gap: 5px; font-size: 12px; } }

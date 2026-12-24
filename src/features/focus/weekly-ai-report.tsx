@@ -6,6 +6,10 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
+import { phase2, subjectLabel } from "@/features/i18n/phase2";
+import { dayInZone, formatRange } from "@/features/planning/logic";
+import frame from "@/styles/pages.module.css";
+import styles from "./weekly-report.module.css";
 
 type Locale = "ar" | "en";
 
@@ -64,6 +68,21 @@ function subjectName(name: string, ar: boolean) {
   return name === "Other" ? (ar ? "بدون مادة" : "No subject") : name;
 }
 
+/** Three short facts from the saved report. A fact the report doesn't have is left out, never filled in. */
+export function reportSummary(content: GeneratedReport, ar: boolean): [string, string][] {
+  const best = content.metrics?.best_day;
+  const top = [...(content.metrics?.subjects ?? [])].sort((a, b) => b.minutes - a.minutes)[0];
+  const next = content.next_week?.[0];
+  const rows: [string, string][] = [];
+  if (best && best.minutes > 0) {
+    const day = new Intl.DateTimeFormat(ar ? "ar-EG-u-nu-latn" : "en-US", { weekday: "long" }).format(new Date(`${best.date}T12:00:00`));
+    rows.push([ar ? "أقوى يوم" : "Strongest day", `${day}${ar ? "،" : ","} ${formatMinutes(best.minutes, ar)}`]);
+  }
+  if (top && top.minutes > 0) rows.push([ar ? "أكثر مادة" : "Top subject", subjectLabel(phase2[ar ? "ar" : "en"], subjectName(top.name, ar))]);
+  if (next) rows.push([ar ? "للأسبوع القادم" : "For next week", next]);
+  return rows;
+}
+
 function formatMinutes(
   minutes: number | undefined,
   ar: boolean,
@@ -88,6 +107,13 @@ function formatMinutes(
   return ar
     ? `${hours} س ${mins} د`
     : `${hours}h ${mins}m`;
+}
+
+/** The report's days in the reader's time zone. The function answers with full timestamps, not calendar days. */
+export function reportPeriod(from: string | undefined, to: string | undefined, ar: boolean, zone = Intl.DateTimeFormat().resolvedOptions().timeZone): string | null {
+  const [start, end] = [from, to].map((value) => (value ? Date.parse(value) : NaN));
+  if (Number.isNaN(start) || Number.isNaN(end)) return null;
+  return formatRange(dayInZone(start!, zone), dayInZone(end!, zone), ar ? "ar-EG-u-nu-latn" : "en-US");
 }
 
 function formatDate(
@@ -806,6 +832,9 @@ export function WeeklyAiReport({
           : "The AI assistant isn't available right now.",
     );
 
+  /** The full report under the short summary. */
+  const [open, setOpen] = useState(false);
+
   const [cached, setCached] =
     useState(false);
 
@@ -890,15 +919,18 @@ export function WeeklyAiReport({
       const { jsPDF } =
         jsPdfModule;
 
+      // A canvas can't read a CSS variable, and a sheet to print is white whatever light the app is in.
+      const paper = "#ffffff";
+
       const canvas =
         await html2canvas(
           pdfRef.current,
           {
             scale: 2,
             useCORS: true,
-            backgroundColor:
-              "var(--fx-raised)",
+            backgroundColor: paper,
             logging: false,
+            onclone: (copy: Document) => { copy.documentElement.dataset.light = "day"; },
           },
         );
 
@@ -967,8 +999,7 @@ export function WeeklyAiReport({
           );
         }
 
-        context.fillStyle =
-          "var(--fx-raised)";
+        context.fillStyle = paper;
 
         context.fillRect(
           0,
@@ -1046,6 +1077,8 @@ export function WeeklyAiReport({
   const metrics =
     content?.metrics;
 
+  const short = content ? reportSummary(content, ar) : [];
+
   const generatedLabel =
     report?.generated_at
       ? new Intl.DateTimeFormat(
@@ -1079,331 +1112,275 @@ export function WeeklyAiReport({
           ? "بدون تغيير"
           : "No change";
 
+  const period = reportPeriod(report?.period_start, report?.period_end, ar);
+
   return (
     <>
       <section
         dir={ar ? "rtl" : "ltr"}
-        className="surface"
+        className={`${frame.card} ${styles.report}`}
+        aria-labelledby="weekly-report-title"
       >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <p className="muted mb-1 text-sm">
-              {ar
-                ? "تقرير Focusly الأسبوعي"
-                : "Focusly Weekly Report"}
-            </p>
-
-            <h2 className="text-xl font-semibold sm:text-2xl">
-              {ar
-                ? "تحليل أسبوع الدراسة"
-                : "Weekly study analysis"}
-            </h2>
-
-            <p className="mt-2 max-w-2xl text-sm leading-6 muted">
-              {ar
-                ? "تحليل مبني على نشاط الدراسة المسجّل داخل Focusly خلال آخر 7 أيام، ومصمم ليكون واضحًا للطالب وولي الأمر."
-                : "An analysis based on the last 7 days of study activity recorded in Focusly, designed to be useful for both students and guardians."}
+        <div className={styles.head}>
+          <div className={styles.intro}>
+            <h2 id="weekly-report-title">{ar ? "تقريرك الأسبوعي" : "Your weekly report"}</h2>
+            <p>
+              {period
+                ? period
+                : ar ? "ملخص واضح لك ولولي أمرك عن آخر 7 أيام." : "A clear summary of the last 7 days, for you and your guardian."}
             </p>
           </div>
-
-          <div className="flex flex-wrap gap-2">
+          <div className={styles.actions}>
             {content ? (
-              <button
-                type="button"
-                onClick={
-                  downloadPdf
-                }
-                disabled={
-                  downloading ||
-                  loading
-                }
-                className="lq-b"
-              >
-                {downloading
-                  ? ar
-                    ? "جارٍ تجهيز PDF..."
-                    : "Preparing PDF..."
-                  : ar
-                    ? "تنزيل PDF"
-                    : "Download PDF"}
+              <button type="button" className="lq-b" onClick={downloadPdf} disabled={downloading || loading}>
+                {downloading ? ar ? "جارٍ تجهيز PDF..." : "Preparing PDF..." : ar ? "تنزيل PDF" : "Download PDF"}
               </button>
             ) : null}
-
-            <button
-              type="button"
-              onClick={
-                generateReport
-              }
-              disabled={
-                loading ||
-                downloading
-              }
-              className="lq-b lq-p"
-            >
-              {loading
-                ? ar
-                  ? "جارٍ التحليل..."
-                  : "Analyzing..."
-                : report
-                  ? ar
-                    ? "تحديث التقرير"
-                    : "Refresh report"
-                  : ar
-                    ? "إنشاء التقرير الأسبوعي"
-                    : "Generate weekly report"}
+            <button type="button" className={content ? "lq-b" : "lq-b lq-p"} onClick={generateReport} disabled={loading || downloading}>
+              {loading ? ar ? "جارٍ التحليل..." : "Analyzing..." : content ? ar ? "تحديث" : "Refresh" : ar ? "إنشاء التقرير" : "Create report"}
             </button>
           </div>
         </div>
 
-        <div className="fx-inset muted mt-4 p-4 text-xs leading-5">
-          {ar
-            ? "يعتمد التقرير فقط على البيانات المسجّلة داخل Focusly، ولا يقيّم ذكاء الطالب أو قدراته الشخصية ولا يقارنه بطلاب آخرين."
-            : "This report only uses activity recorded in Focusly. It does not assess intelligence or personal ability and does not compare the student with others."}
-        </div>
-
-        {error ? (
-          <div
-            role="alert"
-            className="mt-5 fx-inset p-4 text-sm"
-          >
-            {error}
-          </div>
-        ) : null}
+        {error ? <p role="alert" className={styles.error}>{error}</p> : null}
 
         {content ? (
-          <div className="mt-6 space-y-5">
-            <section className="fx-inset p-5">
-              <div className="flex flex-wrap items-center gap-2">
-                {cached ? (
-                  <span className="muted text-xs">
-                    {ar
-                      ? "تقرير محفوظ"
-                      : "Saved report"}
-                  </span>
-                ) : null}
+          <>
+            {short.length ? (
+              <div role="status"><dl className={styles.short}>
+                {short.map(([label, value]) => <div key={label}><dt>{label}</dt><dd dir="auto">{value}</dd></div>)}
+              </dl></div>
+            ) : null}
+            <p className={styles.note}>
+              {ar
+                ? "يعتمد التقرير فقط على البيانات المسجّلة داخل Focusly، ولا يقيّم ذكاء الطالب أو قدراته الشخصية ولا يقارنه بطلاب آخرين."
+                : "This report only uses activity recorded in Focusly. It does not assess intelligence or personal ability and does not compare the student with others."}
+            </p>
+            <button type="button" className={`${frame.link} ${styles.more}`} aria-expanded={open} aria-controls="weekly-report-full" onClick={() => setOpen(!open)}>
+              {open ? ar ? "إخفاء التقرير الكامل" : "Hide the full report" : ar ? "عرض التقرير كاملًا" : "Show the full report"}
+            </button>
+            {open ? (
+              <div id="weekly-report-full" className="space-y-5">
+                <section className="fx-inset p-5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {cached ? (
+                      <span className="muted text-xs">
+                        {ar
+                          ? "تقرير محفوظ"
+                          : "Saved report"}
+                      </span>
+                    ) : null}
 
-                {generatedLabel ? (
-                  <span className="text-xs muted">
-                    {ar
-                      ? `تم الإنشاء: ${generatedLabel}`
-                      : `Generated: ${generatedLabel}`}
-                  </span>
-                ) : null}
-              </div>
-
-              <h3 className="mt-4 text-xl font-semibold">
-                {content.headline ||
-                  (ar
-                    ? "ملخص الأسبوع"
-                    : "Weekly summary")}
-              </h3>
-
-              {content.summary ? (
-                <p className="mt-3 leading-7 muted">
-                  {
-                    content.summary
-                  }
-                </p>
-              ) : null}
-            </section>
-
-            {metrics ? (
-              <>
-                <section>
-                  <p className="mb-3 text-sm font-medium">
-                    {ar
-                      ? "أرقام الأسبوع"
-                      : "This week at a glance"}
-                  </p>
-
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <MetricCard
-                      label={
-                        ar
-                          ? "إجمالي الدراسة"
-                          : "Study time"
-                      }
-                      value={formatMinutes(
-                        metrics.total_minutes,
-                        ar,
-                      )}
-                      note={
-                        ar
-                          ? `مقارنة بالأسبوع السابق: ${changeLabel}`
-                          : `Vs previous week: ${changeLabel}`
-                      }
-                    />
-
-                    <MetricCard
-                      label={
-                        ar
-                          ? "تحقيق الهدف الأسبوعي"
-                          : "Weekly goal"
-                      }
-                      value={`${metrics.goal_achievement_percent ?? 0}%`}
-                      note={
-                        ar
-                          ? `الهدف: ${formatMinutes(
-                              metrics.weekly_goal_minutes,
-                              ar,
-                            )}`
-                          : `Goal: ${formatMinutes(
-                              metrics.weekly_goal_minutes,
-                              ar,
-                            )}`
-                      }
-                    />
-
-                    <MetricCard
-                      label={
-                        ar
-                          ? "أيام الدراسة"
-                          : "Active study days"
-                      }
-                      value={`${metrics.active_days ?? 0} / 7`}
-                    />
-
-                    <MetricCard
-                      label={
-                        ar
-                          ? "المهام المكتملة"
-                          : "Completed tasks"
-                      }
-                      value={`${metrics.completed_tasks ?? 0}`}
-                      note={
-                        ar
-                          ? `${metrics.focus_sessions ?? 0} جلسة تركيز`
-                          : `${metrics.focus_sessions ?? 0} focus sessions`
-                      }
-                    />
+                    {generatedLabel ? (
+                      <span className="text-xs muted">
+                        {ar
+                          ? `تم الإنشاء: ${generatedLabel}`
+                          : `Generated: ${generatedLabel}`}
+                      </span>
+                    ) : null}
                   </div>
+
+                  <h3 className="mt-4 text-xl font-semibold">
+                    {content.headline ||
+                      (ar
+                        ? "ملخص الأسبوع"
+                        : "Weekly summary")}
+                  </h3>
+
+                  {content.summary ? (
+                    <p className="mt-3 leading-7 muted">
+                      {
+                        content.summary
+                      }
+                    </p>
+                  ) : null}
                 </section>
 
+                {metrics ? (
+                  <>
+                    <section>
+                      <p className="mb-3 text-sm font-medium">
+                        {ar
+                          ? "أرقام الأسبوع"
+                          : "This week at a glance"}
+                      </p>
+
+                      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <MetricCard
+                          label={
+                            ar
+                              ? "إجمالي الدراسة"
+                              : "Study time"
+                          }
+                          value={formatMinutes(
+                            metrics.total_minutes,
+                            ar,
+                          )}
+                          note={
+                            ar
+                              ? `مقارنة بالأسبوع السابق: ${changeLabel}`
+                              : `Vs previous week: ${changeLabel}`
+                          }
+                        />
+
+                        <MetricCard
+                          label={
+                            ar
+                              ? "تحقيق الهدف الأسبوعي"
+                              : "Weekly goal"
+                          }
+                          value={`${metrics.goal_achievement_percent ?? 0}%`}
+                          note={
+                            ar
+                              ? `الهدف: ${formatMinutes(
+                                  metrics.weekly_goal_minutes,
+                                  ar,
+                                )}`
+                              : `Goal: ${formatMinutes(
+                                  metrics.weekly_goal_minutes,
+                                  ar,
+                                )}`
+                          }
+                        />
+
+                        <MetricCard
+                          label={
+                            ar
+                              ? "أيام الدراسة"
+                              : "Active study days"
+                          }
+                          value={`${metrics.active_days ?? 0} / 7`}
+                        />
+
+                        <MetricCard
+                          label={
+                            ar
+                              ? "المهام المكتملة"
+                              : "Completed tasks"
+                          }
+                          value={`${metrics.completed_tasks ?? 0}`}
+                          note={
+                            ar
+                              ? `${metrics.focus_sessions ?? 0} جلسة تركيز`
+                              : `${metrics.focus_sessions ?? 0} focus sessions`
+                          }
+                        />
+                      </div>
+                    </section>
+
+                    <div className="grid gap-5 lg:grid-cols-2">
+                      <section className="fx-inset p-5">
+                        <p className="text-sm muted">
+                          {ar
+                            ? "أعلى يوم دراسة"
+                            : "Strongest study day"}
+                        </p>
+
+                        <p className="mt-2 text-lg font-semibold">
+                          {formatDate(
+                            metrics.best_day
+                              ?.date,
+                            ar,
+                          )}
+                        </p>
+
+                        <p className="mt-1 text-sm muted">
+                          {formatMinutes(
+                            metrics.best_day
+                              ?.minutes,
+                            ar,
+                          )}
+                        </p>
+                      </section>
+
+                      <section className="fx-inset p-5">
+                        <p className="text-sm muted">
+                          {ar
+                            ? "أقل يوم دراسة"
+                            : "Lowest study day"}
+                        </p>
+
+                        <p className="mt-2 text-lg font-semibold">
+                          {formatDate(
+                            metrics.least_day
+                              ?.date,
+                            ar,
+                          )}
+                        </p>
+
+                        <p className="mt-1 text-sm muted">
+                          {formatMinutes(
+                            metrics.least_day
+                              ?.minutes,
+                            ar,
+                          )}
+                        </p>
+                      </section>
+                    </div>
+
+                    <SubjectDistribution
+                      subjects={
+                        metrics.subjects
+                      }
+                      ar={ar}
+                    />
+                  </>
+                ) : null}
+
                 <div className="grid gap-5 lg:grid-cols-2">
-                  <section className="fx-inset p-5">
-                    <p className="text-sm muted">
-                      {ar
-                        ? "أعلى يوم دراسة"
-                        : "Strongest study day"}
-                    </p>
+                  <ReportList
+                    title={
+                      ar
+                        ? "أبرز نقاط الأسبوع"
+                        : "Weekly highlights"
+                    }
+                    items={
+                      content.highlights
+                    }
+                  />
 
-                    <p className="mt-2 text-lg font-semibold">
-                      {formatDate(
-                        metrics.best_day
-                          ?.date,
-                        ar,
-                      )}
-                    </p>
-
-                    <p className="mt-1 text-sm muted">
-                      {formatMinutes(
-                        metrics.best_day
-                          ?.minutes,
-                        ar,
-                      )}
-                    </p>
-                  </section>
-
-                  <section className="fx-inset p-5">
-                    <p className="text-sm muted">
-                      {ar
-                        ? "أقل يوم دراسة"
-                        : "Lowest study day"}
-                    </p>
-
-                    <p className="mt-2 text-lg font-semibold">
-                      {formatDate(
-                        metrics.least_day
-                          ?.date,
-                        ar,
-                      )}
-                    </p>
-
-                    <p className="mt-1 text-sm muted">
-                      {formatMinutes(
-                        metrics.least_day
-                          ?.minutes,
-                        ar,
-                      )}
-                    </p>
-                  </section>
+                  <ReportList
+                    title={
+                      ar
+                        ? "نقاط تحتاج إلى انتباه"
+                        : "Areas to watch"
+                    }
+                    items={
+                      content.attention
+                    }
+                  />
                 </div>
 
-                <SubjectDistribution
-                  subjects={
-                    metrics.subjects
+                <ReportList
+                  title={
+                    ar
+                      ? "اقتراحات الأسبوع القادم"
+                      : "Next week"
                   }
-                  ar={ar}
+                  items={
+                    content.next_week
+                  }
                 />
-              </>
+
+                {content.guardian_note ? (
+                  <section className="fx-inset p-5">
+                    <p className="muted mb-1 text-sm">
+                      {ar
+                        ? "ملخص لولي الأمر"
+                        : "Guardian summary"}
+                    </p>
+
+                    <p className="leading-7 muted">
+                      {
+                        content.guardian_note
+                      }
+                    </p>
+                  </section>
+                ) : null}
+              </div>
             ) : null}
-
-            <div className="grid gap-5 lg:grid-cols-2">
-              <ReportList
-                title={
-                  ar
-                    ? "أبرز نقاط الأسبوع"
-                    : "Weekly highlights"
-                }
-                items={
-                  content.highlights
-                }
-              />
-
-              <ReportList
-                title={
-                  ar
-                    ? "نقاط تحتاج إلى انتباه"
-                    : "Areas to watch"
-                }
-                items={
-                  content.attention
-                }
-              />
-            </div>
-
-            <ReportList
-              title={
-                ar
-                  ? "اقتراحات الأسبوع القادم"
-                  : "Next week"
-              }
-              items={
-                content.next_week
-              }
-            />
-
-            {content.guardian_note ? (
-              <section className="fx-inset p-5">
-                <p className="muted mb-1 text-sm">
-                  {ar
-                    ? "ملخص لولي الأمر"
-                    : "Guardian summary"}
-                </p>
-
-                <p className="leading-7 muted">
-                  {
-                    content.guardian_note
-                  }
-                </p>
-              </section>
-            ) : null}
-          </div>
-        ) : (
-          <div className="mt-6 fx-inset px-5 py-8 text-center">
-            <p className="font-medium">
-              {ar
-                ? "لا يوجد تقرير أسبوعي بعد."
-                : "No weekly report yet."}
-            </p>
-
-            <p className="mt-2 text-sm muted">
-              {ar
-                ? "اضغط إنشاء التقرير لتحليل آخر 7 أيام من الدراسة."
-                : "Generate a report to analyze the last 7 days of study activity."}
-            </p>
-          </div>
-        )}
+          </>
+        ) : null}
       </section>
 
       {/* In <body>: inside the page wrapper (which is transformed) "fixed" is relative to the page, and in RTL the

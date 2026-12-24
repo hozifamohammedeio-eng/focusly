@@ -84,6 +84,13 @@ export function stalePaused(s: FocusSession, now: number) {
     s.timer_state === "paused" && now - Date.parse(s.updated_at) > 7 * 86400000
   );
 }
+export const focusPresets: readonly number[] = [25, 45, 50, 60];
+/** One press of the custom length: to the next multiple of five, always between 5 and 180 minutes. */
+export function stepMinutes(minutes: number, direction: 1 | -1) {
+  const from = Math.min(180, Math.max(5, Number.isFinite(minutes) ? minutes : 5));
+  const next = direction === 1 ? Math.floor(from / 5) * 5 + 5 : Math.ceil(from / 5) * 5 - 5;
+  return Math.min(180, Math.max(5, next));
+}
 export function timerDigits(seconds: number) {
   const n = Math.max(0, Math.ceil(seconds));
   return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;

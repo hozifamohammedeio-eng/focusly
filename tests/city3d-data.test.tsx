@@ -14,7 +14,7 @@ registerHooks({ load(url, context, nextLoad) {
 const stateModule = await import("../src/features/city3d/state");
 const model = await import("../src/features/city3d/model");
 const flagModule = await import("../src/features/city3d/flag");
-const { FocusPlan, FocusOutcome, FocusBuilding, chosenBuilding } = await import("../src/features/city3d/focus-plan");
+const { FocusNote, FocusPlan, FocusOutcome, FocusBuilding, chosenBuilding } = await import("../src/features/city3d/focus-plan");
 const { city3dCopy } = await import("../src/features/i18n/city3d");
 const { cityV2Read, floorForecast, suggestedBuilding } = stateModule;
 const { BUILDINGS } = model;
@@ -81,8 +81,25 @@ test("before the session: will it build, where, and how many floors are left tod
   assert.match(plan(read, "lib", null), /إذا أكملت 25 دقيقة/);
   assert.match(plan(cityV2Read(answer({ lib: 3 })), "lib", 25), /مكتبة الصبر: مكتمل/);
   assert.match(plan(read, "hero", 25), /برج المواظبة: مقفل حتى الآن/);
-  assert.match(plan({ kind: "error" }, null, 25), /لا يمكننا تأكيد/);
-  assert.equal(plan({ kind: "legacy" }, null, 25), "");
+});
+
+test("the one line under the start button says what this session builds, or why it doesn't", () => {
+  const read = cityV2Read(answer({ lib: 1 }));
+  const note = (r: Read, choice: Parameters<typeof chosenBuilding>[1], minutes: number | null, locale: "ar" | "en" = "ar") =>
+    renderToStaticMarkup(<FocusNote locale={locale} read={r} choice={choice} minutes={minutes} />);
+  assert.match(note(read, "lib", 25), /role="status" data-builds="true".*ستبني الطابق 2 في مكتبة الصبر/);
+  assert.match(note(read, "lib", 25, "en"), /You&#x27;ll build floor 2 in Patience Library/);
+  assert.match(note(read, "lib", null), /أكمل 25 دقيقة لتبني طابقًا/);
+  assert.match(note(read, "lib", 20), /data-builds="false".*اختر 25 دقيقة أو أكثر لتبني طابقًا/);
+  assert.match(note(read, "none", 25), /جلسة بدون بناء/);
+  assert.match(note(cityV2Read(answer({ lib: 1 }, { today: { day: "2026-12-22", cap: 8, floors: 8 } })), "lib", 25), /وصلت إلى حد اليوم: 8 طوابق/);
+});
+
+test("a city that is off or can't be read leaves no trace before the session: no note, no field, no error", () => {
+  for (const kind of ["error", "legacy"] as const) {
+    assert.equal(plan({ kind }, null, 25), "");
+    assert.equal(renderToStaticMarkup(<FocusNote locale="ar" read={{ kind }} choice={null} minutes={25} />), "");
+  }
 });
 
 test("during and after the session: only what the server saved", () => {

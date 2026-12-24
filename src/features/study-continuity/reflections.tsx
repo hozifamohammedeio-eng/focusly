@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { announceStudyChange } from "@/features/planning/live-context";
 import { saveReflection, sessionReflection } from "./actions";
-import { reflectionCopy, reviewItems, type Assessment, type Reflection } from "./model";
+import { reflectionCopy, resumeRow, reviewItems, type Assessment, type Reflection } from "./model";
 
 export function ReflectionEditor({ sessionId, open = false }: { sessionId: string; open?: boolean }) {
   const { locale } = useLocale(); const t = reflectionCopy[locale];
@@ -47,22 +47,22 @@ export function ReflectionEditor({ sessionId, open = false }: { sessionId: strin
 
 export function ResumeNote({ rows, taskId, subjectId }: { rows: Reflection[] | null; taskId: string | null; subjectId: string | null }) {
   const { locale } = useLocale(); const t = reflectionCopy[locale];
-  const row = rows?.filter(item => item.note && (taskId ? item.taskId === taskId : subjectId ? item.subjectId === subjectId && item.taskId === null : false))
-    .sort((a, b) => (b.endedAt ?? "").localeCompare(a.endedAt ?? ""))[0];
+  const row = resumeRow(rows, taskId, subjectId);
   return row ? <section className="study-reflection mt-4 rounded-2xl border p-4"><h2 className="font-semibold">{t.latest}</h2>
     <p dir="auto" className="mt-2 whitespace-pre-wrap break-words">{row.note}</p><ReflectionEditor key={row.sessionId} sessionId={row.sessionId} /></section> : null;
 }
 
-export function ReviewList({ rows }: { rows: Reflection[] | null }) {
+/** `bare` = inside a sheet, which already has the title and the frame. */
+export function ReviewList({ rows, bare = false }: { rows: Reflection[] | null; bare?: boolean }) {
   const { locale } = useLocale(); const t = reflectionCopy[locale];
   const review = rows ? reviewItems(rows) : null;
-  return <section className="surface study-reflection mt-5 rounded-2xl border p-5"><h2 className="text-lg font-semibold">{t.review}</h2><p className="muted mt-2 text-sm">{t.reviewHint}</p>
+  const content = <><p className="muted mt-2 text-sm">{t.reviewHint}</p>
     {!review ? <p role="status">{t.unavailable}</p> : !review.length ? <p>{t.empty}</p> : <ul className="mt-4 grid gap-4">{review.map(row => <li key={row.sessionId} className="min-w-0 border-b pb-3">
       <p dir="auto" className="break-words font-semibold">{row.title ?? t.untitled}</p><p>{row.assessment ? t[row.assessment] : ""}</p>
       {row.note && <p dir="auto" className="whitespace-pre-wrap break-words">{row.note}</p>}
       {row.taskCompleted && <p className="muted text-sm">{locale === "ar" ? "المهمة مكتملة. المراجعة تبدأ جلسة للمادة بدون إعادة فتح المهمة." : "The task is complete. Review starts a subject session without reopening the task."}</p>}
       <Link className="mt-2 inline-block underline" href={row.taskId && !row.taskCompleted ? `/app/focus?task=${row.taskId}` : row.subjectId ? `/app/focus?subject=${row.subjectId}` : "/app/focus"}>{t.start}</Link>
       <ReflectionEditor key={row.sessionId} sessionId={row.sessionId} />
-    </li>)}</ul>}
-  </section>;
+    </li>)}</ul>}</>;
+  return bare ? <div>{content}</div> : <section className="surface study-reflection mt-5 rounded-2xl border p-5"><h2 className="text-lg font-semibold">{t.review}</h2>{content}</section>;
 }

@@ -12,6 +12,13 @@ export function statisticsWeek(progress: Progress) {
   };
 }
 
+/** The student's own daily goal over seven days, the same sum as in the weekly report. No goal saved = no goal shown. */
+export function weeklyGoal(seconds: number, dailyMinutes: number | null | undefined) {
+  if (!dailyMinutes || dailyMinutes <= 0) return null;
+  const goalSeconds = dailyMinutes * 7 * 60;
+  return { goalSeconds, percent: Math.round(seconds / goalSeconds * 100) };
+}
+
 export function subjectShare(seconds: number, totalSeconds: number) {
   return totalSeconds > 0 ? Math.round(seconds / totalSeconds * 100) : 0;
 }

@@ -34,7 +34,9 @@ export type City3DStrings = {
     floor: (name: string, n: number, need: number, minutes: number) => string; tooShort: (minutes: number) => string;
     cap: (n: number) => string; none: string; allComplete: string; left: (n: number, cap: number) => string;
     pick: string; without: string; wasComplete: (name: string) => string; wasLocked: (name: string) => string;
-    unavailable: string; unavailableAfter: string; activeIn: (name: string, minutes: number) => string; activeNone: string;
+    /** The one line under the start button. */
+    note: { floor: (n: number, name: string) => string; open: (minutes: number) => string; short: (minutes: number) => string; cap: (n: number) => string; none: string; complete: string };
+    unavailableAfter: string; activeIn: (name: string, minutes: number) => string; activeNone: string;
     grew: string; see: string; waiting: string; built: (name: string, n: number, need: number) => string; outcome: Record<FloorOutcome, string>;
   };
   buildingLine: (name: string, floors: number, need: number, upgrades: number) => string;
@@ -96,7 +98,7 @@ export const city3dCopy: Record<Locale, City3DStrings> = {
       left: (n, cap) => `المتبقي اليوم: ${n} من ${cap} ${arFloorWord(cap)}`,
       pick: "المبنى", without: "ابدأ بدون بناء",
       wasComplete: name => `${name}: مكتمل. اختر مبنى آخر أو ابدأ بدون بناء.`, wasLocked: name => `${name}: مقفل حتى الآن. اختر مبنى آخر أو ابدأ بدون بناء.`,
-      unavailable: "تعذّرت قراءة حالة المدينة الآن، لذلك لا يمكننا تأكيد أن الجلسة ستبني طابقًا. وتُحتسب نقاط XP والعملات كالمعتاد.",
+      note: { floor: (n, name) => `ستبني الطابق ${n} في ${name}`, open: m => `أكمل ${arMinutes(m)} لتبني طابقًا`, short: m => `اختر ${arMinutes(m)} أو أكثر لتبني طابقًا`, cap: n => `وصلت إلى حد اليوم: ${arFloors(n)}`, none: "جلسة بدون بناء", complete: "اكتملت كل المباني" },
       unavailableAfter: "حُفظت جلستك. تعذّرت قراءة حالة المدينة الآن.",
       activeIn: (name, m) => `البناء في ${name}. يُضاف الطابق عند إنهاء الجلسة بعد ${arMinutes(m)} تركيز أو أكثر.`, activeNone: "هذه الجلسة بدون بناء.",
       grew: "توسّعت مدينتك", see: "عرض مدينتك",
@@ -165,7 +167,7 @@ export const city3dCopy: Record<Locale, City3DStrings> = {
       left: (n, cap) => `${n} of ${cap} floors left today`,
       pick: "Building", without: "Start without building",
       wasComplete: name => `${name} is complete. Pick another building or start without building.`, wasLocked: name => `${name} is still locked. Pick another building or start without building.`,
-      unavailable: "We can't read your city right now, so we can't say whether this session will build a floor. XP and coins work as usual.",
+      note: { floor: (n, name) => `You'll build floor ${n} in ${name}`, open: m => `Reach ${enMinutes(m)} to build a floor`, short: m => `Choose ${enMinutes(m)} or more to build a floor`, cap: n => `You've reached today's limit of ${n} floors`, none: "This session won't build", complete: "Every building is complete" },
       unavailableAfter: "Your session is saved. We can't read your city right now.",
       activeIn: (name, m) => `Building in ${name}. The floor is added when you end the session after ${enMinutes(m)} of focus or more.`, activeNone: "This session isn't building.",
       grew: "Your city just grew", see: "See your city",

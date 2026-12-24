@@ -15,7 +15,8 @@ registerHooks({ resolve(specifier, context, nextResolve) {
   return nextLoad(url, context);
 } });
 
-const { FocusDial, stopwatchDigits, orbFill } = await import("../src/features/focus/timer");
+const { FocusDial, DurationStepper, stopwatchDigits, orbFill } = await import("../src/features/focus/timer");
+const { stepMinutes, focusPresets } = await import("../src/features/focus/logic");
 const css = readFileSync(new URL("../src/features/focus/timer.module.css", import.meta.url), "utf8");
 
 function dial(value: string, progress: number | null, ariaLabel = "Focus") {
@@ -111,6 +112,26 @@ test("phone and desktop sizes of the drop and the time are the designed ones", (
   assert.match(css, /@media \(min-width: 680px\) \{\s*\.page\.page \{ --stage: 400px; --clock: 92px; --clock-long: 60px;/);
   assert.match(css, /--stage: clamp\(220px, 100dvh - 300px, 560px\)/);
   assert.match(css, /\.live \{\s*--stage: clamp\(170px, 100dvh - 400px, 460px\);/);
+});
+
+test("the custom length moves in fives, stays between 5 and 180 and accepts any typed minute", () => {
+  assert.deepEqual([25, 27, 175, 180].map(m => stepMinutes(m, 1)), [30, 30, 180, 180]);
+  assert.deepEqual([25, 27, 10, 5].map(m => stepMinutes(m, -1)), [20, 25, 5, 5]);
+  assert.deepEqual([stepMinutes(0, 1), stepMinutes(500, -1), stepMinutes(Number.NaN, 1)], [10, 175, 10], "an unfinished or wild number comes back into range");
+  assert.deepEqual([...focusPresets], [25, 45, 50, 60]);
+  const html = renderToStaticMarkup(<DurationStepper minutes={27} onChange={() => {}} locale="ar" />);
+  assert.match(html, /<input[^>]*type="number"[^>]*min="5"[^>]*max="180"[^>]*step="1"[^>]*required=""[^>]*aria-label="مدة الجلسة بالدقائق، من 5 إلى 180"[^>]*value="27"/);
+  assert.match(html, /aria-label="أقل بخمس دقائق"/); assert.match(html, /aria-label="أكثر بخمس دقائق"/);
+});
+
+test("setup reads: mode, drop, length, start, building note, summary; the fields live in the settings sheet", () => {
+  const source = readFileSync(new URL("../src/features/focus/timer.tsx", import.meta.url), "utf8");
+  const setup = source.slice(source.indexOf("className={styles.setup}"), source.indexOf("</TimerClock>"));
+  const at = ["styles.modes", "<FocusDial", "styles.presets", 'type="submit"', "<FocusNote", "styles.summary}"].map(part => setup.indexOf(part));
+  assert.ok(at.every(index => index > -1)); assert.deepEqual(at, [...at].sort((a, b) => a - b));
+  assert.doesNotMatch(setup, /<select|<FocusTaskPicker|<FocusPlan/);
+  const sheet = source.slice(source.indexOf("{settingsOpen &&"), source.indexOf("{confirm ?"));
+  for (const part of ["{t.subject}", "<FocusTaskPicker", "<FocusPlan", "<ResumeNote"]) assert.ok(sheet.includes(part), part);
 });
 
 test("a session or a break is alone on the screen, with a way back to Home", () => {

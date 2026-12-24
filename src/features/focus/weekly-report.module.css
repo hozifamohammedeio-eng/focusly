@@ -1,0 +1,13 @@
+/* The weekly report: a compact card, then three facts, then the full report on request. */
+.report { display: flex; flex-direction: column; gap: 18px; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.intro { flex: 1 1 200px; min-inline-size: 0; }
+.intro p, .note { color: var(--fx-muted); font-size: 14px; line-height: 1.6; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.error { line-height: 1.6; }
+.short { display: grid; gap: 16px 28px; padding-block-start: 18px !important; border-block-start: 1px solid var(--fx-edge); }
+.short dt { color: var(--fx-muted); font-size: 14px; line-height: 1.6; }
+.short dd { font-size: 18px; line-height: 1.5; overflow-wrap: anywhere; text-align: -webkit-match-parent; text-align: match-parent; }
+.note { font-size: 13px; }
+.more { margin-block: -8px; }
+@media (min-width: 680px) { .short { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }

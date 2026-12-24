@@ -108,6 +108,9 @@ test("Liquid shell: a floating bar at the bottom, at the top on wide screens, an
   assert.match(css, /\n\.dock \{[^}]*position: fixed;[^}]*inset-block-end: calc\(16px \+ env\(safe-area-inset-bottom, 0px\)\);[^}]*inset-inline: 16px 94px;[^}]*max-inline-size: 480px;/, "beside the assistant, mirrored in RTL through logical properties");
   assert.match(css, /@media \(min-width: 1024px\), \(min-width: 680px\) and \(orientation: landscape\) \{\s*\.dock \{ inset-inline: 16px; inset-block: 12px auto; \}/, "wide screens: top centre");
   assert.match(css, /\.content \{[^}]*padding-block: var\(--fx-topbar-height\) calc\(var\(--fx-bottom-bar\) \+ env\(safe-area-inset-bottom, 0px\) \+ var\(--fx-space-6\)\);/, "padding clears the header and the bar");
+  assert.match(css, /\.topbar::before \{[^}]*linear-gradient\(180deg, var\(--fx-bg\) 80%, transparent\)/, "the page is out of sight behind the header");
+  assert.match(css, /\.floor \{[^}]*block-size: calc\(112px \+ env\(safe-area-inset-bottom, 0px\)\)/, "and behind the bar and the assistant's button");
+  assert.match(css, /\.content \{ padding-inline: clamp\(0px, 84px - \(100vw - var\(--fx-content-max\) - 96px\) \/ 2, 84px\); \}/, "on wide screens the button stands beside the page");
   assert.match(css, /data-scrolled="1"[^{]*\.topbar:not\(:focus-within\)/, "keyboard focus always brings the header back");
   assert.doesNotMatch(css, /(margin|padding|inset)-(left|right)\s*:|(^|[;{\s])(left|right)\s*:/m, "no physical directions");
   const tokens = source("styles/tokens.css");

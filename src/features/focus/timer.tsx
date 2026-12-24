@@ -18,7 +18,6 @@ import {
   ButtonLink,
 } from "@/components/ui/button";
 
-import { Field } from "@/components/ui/field";
 import { Dialog } from "@/components/ui/dialog";
 import { LiquidStage } from "@/features/liquid/liquid-stage";
 
@@ -53,6 +52,8 @@ import {
   remainingSeconds,
   timerDigits,
   formatDuration,
+  focusPresets,
+  stepMinutes,
   type FocusSession,
   type Progress,
 } from "./logic";
@@ -62,12 +63,12 @@ import { GoalCard } from "./progress-ui";
 import { CompletionMoment } from "./completion-card";
 import { announceStudyChange } from "@/features/planning/live-context";
 import { ReflectionEditor, ResumeNote } from "@/features/study-continuity/reflections";
-import type { Reflection } from "@/features/study-continuity/model";
+import { resumeRow, type Reflection } from "@/features/study-continuity/model";
 import { studyMessageText, type StudyMessage } from "@/features/study-continuity/motivation";
 import { FocusTaskPicker } from "./task-picker";
 import { completionAlreadyShowsCityGrowth, isNewCompletion } from "./completion";
 
-import { FocusBuilding, FocusOutcome, FocusPlan, chosenBuilding, type BuildingChoice } from "@/features/city3d/focus-plan";
+import { FocusBuilding, FocusNote, FocusOutcome, FocusPlan, chosenBuilding, type BuildingChoice } from "@/features/city3d/focus-plan";
 import type { CityV2Read } from "@/features/city3d/state";
 import type { BuildingId } from "@/features/city3d/model";
 import { city3dCopy } from "@/features/i18n/city3d";
@@ -196,6 +197,10 @@ export function FocusTimer({
   ] = useState(
     settings.focus_minutes,
   );
+
+  // "Custom" stays chosen while its number happens to equal a preset. A saved length outside the presets starts there.
+  const [custom, setCustom] = useState(!focusPresets.includes(settings.focus_minutes));
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [
     subject,
@@ -556,6 +561,7 @@ export function FocusTimer({
     current.current =
       null;
 
+    setSettingsOpen(false);
     setSession(null);
     setRest(null);
 
@@ -611,7 +617,7 @@ export function FocusTimer({
       <AchievementRewardToast awards={achievementAwards} onDismiss={dismissAchievementAwards} />
       <CityGrowthToast growth={cityGrowth} onDismiss={dismissCityGrowth} suppressAnnouncement={completionAlreadyShowsCityGrowth(completion, cityGrowth)} />
       {recovered > 0 && city && <Notice><p>{city3dCopy[locale].recovered(recovered)}</p></Notice>}
-      {(!session || session.timer_state === "paused") && <ResumeNote rows={reflections} taskId={session?.task_id ?? (task || null)} subjectId={session?.subject_id ?? (subject || null)} />}
+      {session?.timer_state === "paused" && <ResumeNote rows={reflections} taskId={session.task_id} subjectId={session.subject_id} />}
       {/* The drop is the page's title for the eye; the words stay for screen readers. */}
       <header className="sr-only">
         <h1>{t.focusTitle}</h1>
@@ -884,10 +890,11 @@ export function FocusTimer({
                     60,
                 );
 
-          const availableTask = availableTasks.find((item) => item.id === task)?.title ?? "";
+          const picked = [subject ? name(subject) : "", availableTasks.find((item) => item.id === task)?.title ?? ""].filter(Boolean);
+          const lastNote = resumeRow(reflections, task || null, subject || null)?.note;
 
           return (
-            <section className={styles.setup}>
+            <section className={styles.setup} data-custom={(mode === "countdown" && custom) || undefined}>
               <div className={`lq-seg ${styles.modes}`} data-seg="" role="group" aria-label={locale === "ar" ? "نوع الجلسة" : "Session type"}>
                 <span className="lq-lens" data-lens="" aria-hidden="true" />
                 <button type="button" data-on={mode === "countdown" ? "1" : "0"} aria-pressed={mode === "countdown"} onClick={() => setMode("countdown")}>
@@ -901,10 +908,9 @@ export function FocusTimer({
               <FocusDial
                 value={previewValue}
                 progress={mode === "countdown" ? 1 : null}
-                {...(subject ? { subject: name(subject) } : {})}
-                task={task ? availableTask : ""}
                 status={locale === "ar" ? "جاهز للتركيز" : "Ready to focus"}
                 ariaLabel={t.focus}
+                caption={false}
                 satellites
               />
 
@@ -927,85 +933,92 @@ export function FocusTimer({
                 }}
               >
                 {mode === "countdown" ? (
-                  <div className={`lq-seg ${styles.presets}`} data-seg="" role="group" aria-label={locale === "ar" ? "مدة الجلسة" : "Session duration"}>
-                    <span className="lq-lens" data-lens="" aria-hidden="true" />
-                    {[25, 45, 50, 60].map((value) => (
-                      <button key={value} type="button" data-on={minutes === value ? "1" : "0"} aria-pressed={minutes === value} onClick={() => setMinutes(value)}>
-                        <strong>{value}</strong>
-                        <span>{locale === "ar" ? "د" : "min"}</span>
+                  <>
+                    <div className={`lq-seg ${styles.presets}`} data-seg="" role="group" aria-label={locale === "ar" ? "مدة الجلسة" : "Session duration"}>
+                      <span className="lq-lens" data-lens="" aria-hidden="true" />
+                      {focusPresets.map((value) => (
+                        <button key={value} type="button" data-on={!custom && minutes === value ? "1" : "0"} aria-pressed={!custom && minutes === value} onClick={() => { setCustom(false); setMinutes(value); }}>
+                          <strong>{value}</strong>
+                          <span>{locale === "ar" ? "د" : "min"}</span>
+                        </button>
+                      ))}
+                      <button type="button" data-on={custom ? "1" : "0"} aria-pressed={custom} onClick={() => setCustom(true)}>
+                        {locale === "ar" ? "مخصصة" : "Custom"}
                       </button>
-                    ))}
-                  </div>
+                    </div>
+                    {custom ? <DurationStepper minutes={minutes} onChange={setMinutes} locale={locale} /> : null}
+                  </>
                 ) : (
-                  <div className={styles.openInfo}>
-                    <h2>{locale === "ar" ? "دراسة بدون وقت محدد" : "Study without a time limit"}</h2>
-                    <p>
-                      {locale === "ar"
-                        ? "يبدأ العدّاد من الصفر، ويُحفظ وقتك الفعلي عند إنهاء الجلسة."
-                        : "Start from zero. Your actual study time is saved when you finish."}
-                    </p>
-                  </div>
+                  <p className={styles.openInfo}>
+                    {locale === "ar"
+                      ? "يبدأ العدّاد من الصفر، ويُحفظ وقتك الفعلي عند إنهاء الجلسة."
+                      : "The clock starts from zero. Your actual study time is saved when you finish."}
+                  </p>
                 )}
 
                 <Button type="submit" disabled={pending} className={styles.wide}>
                   {pending ? t.saving : locale === "ar" ? "ابدأ التركيز" : "Start focus"}
                 </Button>
 
-                {city && <FocusPlan part="card" locale={locale} read={city} choice={buildingChoice} onChoice={setBuildingChoice} minutes={mode === "stopwatch" ? null : minutes} disabled={pending} />}
+                {city && <FocusNote locale={locale} read={city} choice={buildingChoice} minutes={mode === "stopwatch" ? null : minutes} />}
 
-                {mode === "countdown" ? (
-                  <Field
-                    label={t.customLabel}
-                    name="duration"
-                    type="number"
-                    min={5}
-                    max={180}
-                    step={1}
-                    required
-                    onInvalid={event => event.currentTarget.setCustomValidity(locale === "ar" ? "اكتب مدة من 5 إلى 180 دقيقة." : "Enter a duration from 5 to 180 minutes.")}
-                    onInput={event => event.currentTarget.setCustomValidity("")}
-                    value={minutes}
-                    onChange={(event) => setMinutes(Number(event.target.value))}
-                    hint={t.customRange}
-                  />
-                ) : null}
-
-                <label className={styles.selectLabel}>
-                  <span>{t.subject}</span>
-
-                  <select
-                    className="field"
-                    value={subject}
-                    onChange={(event) => {
-                      setSubject(event.target.value);
-                      setTask("");
-                    }}
-                  >
-                    <option value="">{t.general}</option>
-
-                    {subjects
-                      .filter((item) => !item.archived_at)
-                      .map((item) => (
-                        <option value={item.id} key={item.id}>
-                          {name(item.id)}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-
-                <FocusTaskPicker
-                  tasks={tasks} today={progress.today} zone={progress.zone} locale={locale}
-                  value={task} onChange={setTask} subject={subject}
-                  labels={{ linked: t.linkedTask, noTask: t.noTask, hint: t.taskHintToday, empty: t.noTasksToday }}
-                  labelClassName={styles.selectLabel} hintClassName={styles.fieldHint}
-                />
-
-                {city && <FocusPlan part="pick" locale={locale} read={city} choice={buildingChoice} onChoice={setBuildingChoice} minutes={mode === "stopwatch" ? null : minutes} disabled={pending} />}
+                <button type="button" className={styles.summary} aria-haspopup="dialog" onClick={() => setSettingsOpen(true)}>
+                  <span className={styles.summaryText}>
+                    <small dir={lastNote ? "auto" : undefined}>{lastNote ? <>{locale === "ar" ? "توقفت عند: " : "You stopped at: "}<bdi>{lastNote}</bdi></> : locale === "ar" ? "ستدرس" : "You'll study"}</small>
+                    <span>{picked.length ? picked.map((part, index) => <span key={index}>{index > 0 && " · "}<bdi>{part}</bdi></span>) : locale === "ar" ? "جلسة عامة" : "General session"}</span>
+                  </span>
+                  <span className={styles.change}>
+                    {locale === "ar" ? "تغيير" : "Change"}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6" /></svg>
+                  </span>
+                </button>
               </form>
             </section>
           );
         }}
       </TimerClock>
+
+      {settingsOpen && loaded && !session && !rest ? (
+        <Dialog title={locale === "ar" ? "إعدادات الجلسة" : "Session settings"} closeLabel={phase3[locale].close} onClose={() => setSettingsOpen(false)}>
+          <div className={styles.fields}>
+            <label className={styles.selectLabel}>
+              <span>{t.subject}</span>
+
+              <select
+                className="field"
+                value={subject}
+                onChange={(event) => {
+                  setSubject(event.target.value);
+                  setTask("");
+                }}
+              >
+                <option value="">{t.general}</option>
+
+                {subjects
+                  .filter((item) => !item.archived_at)
+                  .map((item) => (
+                    <option value={item.id} key={item.id}>
+                      {name(item.id)}
+                    </option>
+                  ))}
+              </select>
+            </label>
+
+            <FocusTaskPicker
+              tasks={tasks} today={progress.today} zone={progress.zone} locale={locale}
+              value={task} onChange={setTask} subject={subject}
+              labels={{ linked: t.linkedTask, noTask: t.noTask, hint: t.taskHintToday, empty: t.noTasksToday }}
+              labelClassName={styles.selectLabel} hintClassName={styles.fieldHint}
+            />
+
+            {city && <FocusPlan locale={locale} read={city} choice={buildingChoice} onChoice={setBuildingChoice} minutes={mode === "stopwatch" ? null : minutes} disabled={pending} />}
+
+            <ResumeNote rows={reflections} taskId={task || null} subjectId={subject || null} />
+
+            <Button className={styles.wide} onClick={() => setSettingsOpen(false)}>{locale === "ar" ? "تم" : "Done"}</Button>
+          </div>
+        </Dialog>
+      ) : null}
 
       {confirm ? (
         <Dialog
@@ -1052,6 +1065,39 @@ export function FocusTimer({
 }
 
 
+/** Any whole number of minutes from 5 to 180 can be typed; the buttons and the arrow keys move in fives. */
+export function DurationStepper({ minutes, onChange, locale }: { minutes: number; onChange: (minutes: number) => void; locale: "ar" | "en" }) {
+  const input = useRef<HTMLInputElement>(null);
+  const ar = locale === "ar";
+  const step = (direction: 1 | -1) => {
+    input.current?.setCustomValidity("");
+    onChange(stepMinutes(minutes, direction));
+  };
+  const sign = (path: string) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d={path} /></svg>;
+  return (
+    <div className={styles.stepper}>
+      <button type="button" className="lq-b lq-i" aria-disabled={minutes <= 5} aria-label={ar ? "أقل بخمس دقائق" : "5 minutes less"} onClick={() => step(-1)}>{sign("M6 12h12")}</button>
+      <span className={styles.stepValue}>
+        <input
+          ref={input} name="duration" type="number" inputMode="numeric" min={5} max={180} step={1} required
+          aria-label={ar ? "مدة الجلسة بالدقائق، من 5 إلى 180" : "Session length in minutes, from 5 to 180"}
+          value={minutes || ""}
+          onChange={(event) => onChange(Number(event.target.value))}
+          onInvalid={(event) => event.currentTarget.setCustomValidity(ar ? "اكتب مدة من 5 إلى 180 دقيقة." : "Enter a duration from 5 to 180 minutes.")}
+          onInput={(event) => event.currentTarget.setCustomValidity("")}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+            event.preventDefault();
+            step(event.key === "ArrowUp" ? 1 : -1);
+          }}
+        />
+        <span aria-hidden="true">{ar ? "دقيقة" : "min"}</span>
+      </span>
+      <button type="button" className="lq-b lq-i" aria-disabled={minutes >= 180} aria-label={ar ? "أكثر بخمس دقائق" : "5 minutes more"} onClick={() => step(1)}>{sign("M6 12h12M12 6v12")}</button>
+    </div>
+  );
+}
+
 /** Fill level for a fixed timer: empty at the start, full at completion (progress is the REMAINING fraction). */
 export function orbFill(progress: number | null, reduced = false): number {
   if (progress === null) return 30; // Open Study has no end: a calm, constant level.
@@ -1075,7 +1121,7 @@ function motionReduced() {
  * fraction (1 at the start, 0 at the end) and null for Open Study. Purely presentational: the clock
  * and every rule about it live in the timer above.
  */
-export function FocusDial({ value, progress, subject, task, status, ariaLabel, title, running = false, satellites = false }: {
+export function FocusDial({ value, progress, subject, task, status, ariaLabel, title, caption = true, running = false, satellites = false }: {
   value: string;
   progress: number | null;
   subject?: string;
@@ -1084,6 +1130,8 @@ export function FocusDial({ value, progress, subject, task, status, ariaLabel, t
   ariaLabel: string;
   /** Shown under the drop instead of the status while a session or a break is on. */
   title?: string;
+  /** false = only the drop and the time. The status is still part of the label for screen readers. */
+  caption?: boolean;
   running?: boolean;
   satellites?: boolean;
 }) {
@@ -1108,8 +1156,8 @@ export function FocusDial({ value, progress, subject, task, status, ariaLabel, t
           <span>{digits}</span>
         </div>
       </LiquidStage>
-      {title ? <p className={styles.liveTitle}><bdi>{title}</bdi></p> : <p className={styles.status}>{status}</p>}
-      {(subject || task) ? <p className={styles.context}>{[task, subject].filter(Boolean).map((part, index) => <span key={index}>{index > 0 && " · "}<bdi>{part}</bdi></span>)}</p> : null}
+      {title ? <p className={styles.liveTitle}><bdi>{title}</bdi></p> : caption ? <p className={styles.status}>{status}</p> : null}
+      {caption && (subject || task) ? <p className={styles.context}>{[task, subject].filter(Boolean).map((part, index) => <span key={index}>{index > 0 && " · "}<bdi>{part}</bdi></span>)}</p> : null}
     </div>
   );
 }

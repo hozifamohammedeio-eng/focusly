@@ -28,6 +28,15 @@
   transition: transform 0.7s var(--fx-ease), opacity 0.5s;
 }
 .topbar > * { pointer-events: auto; }
+/* The page goes out of sight before it reaches the logo, the numbers and the menu. It comes and goes with the header. */
+.topbar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -6px;
+  background: linear-gradient(180deg, var(--fx-bg) 80%, transparent);
+  pointer-events: none;
+}
 .logo { display: inline-flex; align-items: center; min-block-size: 44px; text-decoration: none; }
 .actions { display: flex; align-items: center; gap: 10px; }
 .stats { gap: 13px; padding: 0; padding-inline: 18px 5px; font-size: 14px; }
@@ -68,13 +77,13 @@
 .dock svg { transition: transform 0.5s var(--fx-ease-spring); }
 .dock [data-on="1"] svg { transform: scale(1.13); }
 
-/* The page fades out under the bar instead of being cut by it. */
+/* The page fades out before it reaches the bar and the assistant's button, so neither ever lies on a word or a control. */
 .floor {
   position: fixed;
   z-index: 30;
   inset: auto 0 0;
-  block-size: 56px;
-  background: linear-gradient(0deg, var(--fx-bg) 25%, transparent);
+  block-size: calc(112px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(0deg, var(--fx-bg) calc(100% - 22px), transparent);
   pointer-events: none;
 }
 
@@ -121,7 +130,10 @@
 }
 @media (min-width: 1024px), (min-width: 680px) and (orientation: landscape) {
   .dock { inset-inline: 16px; inset-block: 12px auto; }
-  .floor { display: none; }
+  /* The bar is at the top here and stays when the header steps aside: so does the fade above the page. */
+  .floor { inset-block: 0 auto; block-size: calc(var(--fx-topbar-height) + 6px); background: linear-gradient(180deg, var(--fx-bg) 86%, transparent); }
+  /* The assistant's button (28px + 84px) stands beside the page, never on it: with the page's own 48px this keeps 132px free. */
+  .content { padding-inline: clamp(0px, 84px - (100vw - var(--fx-content-max) - 96px) / 2, 84px); }
 }
 /* A narrow landscape screen: the header keeps the mark, the avatar and the menu button beside the bar. */
 @media (min-width: 680px) and (max-width: 1023px) and (orientation: landscape) {
@@ -134,12 +146,14 @@
 /* A focus session or a break is alone on the screen. The page keeps a link back to Home. */
 :global(html:has([data-focus-live])) :is(.topbar, .dock) { visibility: hidden; opacity: 0; pointer-events: none; }
 :global(html:has([data-focus-live])) .topbar { transform: translateY(-60px); }
-:global(html:has([data-focus-live], [data-city-full])) .floor { display: none; }
+:global(html:has([data-focus-live], [data-city-full])) .floor,
+:global(html:has([data-city-full])) .topbar::before { display: none; }
+:global(html:has([data-city-full])) .content { padding-inline: 0; }
 /* The city lies behind the header: the mark is white over a dark sky and dark over a bright one, whatever the light of the app. */
 :global(html:has([data-city-full]:not([data-sky="day"]))) .logo > span { color: #ffffff !important; }
 :global(html:has([data-city-full][data-sky="day"])) .logo > span { color: #0d1514 !important; }
 /* The quiet label colour is made for the page, not for a sky seen through the glass. */
 :global(html:has([data-city-full])) .dock a[data-on] { color: var(--fx-ink); }
-:global(html:has([data-focus-live])) .content { padding-block: 0; }
+:global(html:has([data-focus-live])) .content { padding: 0; }
 
 .accountText { display: block; overflow: hidden; text-overflow: ellipsis; text-align: -webkit-match-parent; text-align: match-parent; }

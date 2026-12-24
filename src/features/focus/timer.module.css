@@ -46,20 +46,31 @@
 /* Without the engine the plain sphere has its own surface, 78% of the stage high. */
 :global(html:not([data-liquid="on"])) .time { --wl: clamp(0%, calc(50% + (50 - var(--lv)) * 0.0078 * var(--stage, 300px)), 100%); }
 
-/* ---- before the session ---- */
+/* ---- before the session: mode, drop, length, start, building note, summary ---- */
 .setup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .modes { margin-block-end: 8px; }
 .form { display: flex; flex-direction: column; gap: 20px; min-inline-size: 0; }
+.presets button { padding-inline: 4px; }
 .presets strong { font-size: 18px; font-weight: 400; }
 .presets span:not([data-lens]) { font-size: 13px; }
-.openInfo { display: grid; gap: 4px; }
-.openInfo h2 { font-size: 20px; font-weight: 400 !important; line-height: 1.4; }
-.openInfo p { color: var(--fx-muted); font-size: 14px; line-height: 1.6; }
+.openInfo { color: var(--fx-muted); font-size: 14px; line-height: 1.6; text-align: center; text-wrap: balance; }
 .wide { inline-size: 100%; }
+.stepper { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.stepValue { display: flex; align-items: baseline; gap: 8px; color: var(--fx-muted); }
+.stepValue input { inline-size: 92px; block-size: 52px; padding: 0; border: 0; border-block-end: 1px solid var(--fx-muted); border-radius: 0; background: none; color: var(--fx-ink); font: inherit; font-size: 34px; font-weight: 300; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+.stepValue input::-webkit-inner-spin-button, .stepValue input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; appearance: none; }
+.summary { display: flex; align-items: center; gap: 14px; inline-size: 100%; min-inline-size: 0; min-block-size: 72px; padding: 12px 22px; border: 0; border-radius: 28px; background: var(--fx-raised); box-shadow: inset 0 0 0 0.5px var(--fx-edge); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.summaryText { flex: 1; min-inline-size: 0; }
+.summaryText > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.summaryText > small { color: var(--fx-muted); font-size: 13px; line-height: 1.6; text-align: -webkit-match-parent; text-align: match-parent; }
+.change { display: flex; flex: none; align-items: center; gap: 4px; color: var(--fx-accent-text); font-size: 14px; }
+.summary:hover .change { text-decoration: underline; text-underline-offset: 5px; }
+[dir="rtl"] .change svg { transform: scaleX(-1); }
+
+/* ---- session settings, in a sheet ---- */
+.fields { display: grid; gap: 18px; min-inline-size: 0; }
 .selectLabel { display: grid; gap: 7px; }
-.form label, .fieldHint { color: var(--fx-muted); font-size: 14px !important; font-weight: 400 !important; line-height: 1.6; }
-.form p { font-size: 13px; line-height: 1.6; }
-.form .openInfo p { font-size: 14px; }
+.fields label, .fieldHint { color: var(--fx-muted); font-size: 14px !important; font-weight: 400 !important; line-height: 1.6; }
 
 /* ---- a session or a break: nothing else on the screen ---- */
 .live {
@@ -100,6 +111,13 @@
 @media (max-width: 679px) and (max-height: 740px) {
   .page.page { --stage: 240px; --clock: 52px; padding-block-start: 0; }
 }
+/* On a phone everything fits one screen: the drop takes what the controls leave, and the time keeps its share of the drop. */
+@media (max-width: 679px) {
+  .setup { --stage: clamp(170px, 100dvh - 580px, 264px); --clock: calc(var(--stage) * 0.235); --clock-long: calc(var(--stage) * 0.152); gap: 16px; }
+  .setup[data-custom] { --stage: clamp(170px, 100dvh - 650px, 264px); }
+  .modes { margin-block-end: 0; }
+  .form { gap: 16px; }
+}
 @media (min-width: 680px) {
   .page.page { --stage: 400px; --clock: 92px; --clock-long: 60px; gap: 30px; padding-inline: 44px; }
   .modes { justify-self: center; inline-size: 100%; max-inline-size: 560px; }
@@ -109,8 +127,7 @@
   .setup, .result { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px 56px; align-items: center; }
   .modes { grid-column: 1 / -1; }
   /* The drop stays in view beside a longer column. */
-  .setup > .dialWrap, .resultStage { position: sticky; inset-block-start: 100px; align-self: start; }
-  .setup > .dialWrap { padding-block-start: 40px; }
+  .resultStage { position: sticky; inset-block-start: 100px; align-self: start; }
 }
 @media (min-width: 680px) and (max-height: 560px) {
   .page.page { --stage: calc(100dvh - 130px); --clock: 52px; --clock-long: 36px; }
