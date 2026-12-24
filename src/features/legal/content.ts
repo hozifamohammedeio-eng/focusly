@@ -21,7 +21,7 @@ export type LegalDocument = { title: string; updated: string; intro: string; sec
 export const privacy: Record<LegalLocale, LegalDocument> = {
   ar: {
     title: "سياسة الخصوصية",
-    updated: "آخر تحديث: 23 ديسمبر 2026",
+    updated: "آخر تحديث: 24 ديسمبر 2026",
     intro: "Focusly موقع لتنظيم الدراسة. تشرح هذه الصفحة بلغة بسيطة ما البيانات التي نحفظها عنك، وفيمَ نستخدمها، ومن يطّلع عليها.",
     sections: [
       { title: "بيانات حسابك", items: [
@@ -90,7 +90,7 @@ export const privacy: Record<LegalLocale, LegalDocument> = {
   },
   en: {
     title: "Privacy policy",
-    updated: "Last updated: 23 December 2026",
+    updated: "Last updated: 24 December 2026",
     intro: "Focusly is a study planning website. This page explains in plain words what we store about you, why, and who processes it.",
     sections: [
       { title: "Your account", items: [
@@ -162,7 +162,7 @@ export const privacy: Record<LegalLocale, LegalDocument> = {
 export const terms: Record<LegalLocale, LegalDocument> = {
   ar: {
     title: "شروط الاستخدام",
-    updated: "آخر تحديث: 23 ديسمبر 2026",
+    updated: "آخر تحديث: 24 ديسمبر 2026",
     intro: "باستخدامك Focusly فإنك توافق على هذه الشروط. إذا كنت لا توافق، فلا تستخدم الموقع.",
     sections: [
       { title: "الخدمة", paragraphs: [
@@ -198,7 +198,7 @@ export const terms: Record<LegalLocale, LegalDocument> = {
   },
   en: {
     title: "Terms of use",
-    updated: "Last updated: 23 December 2026",
+    updated: "Last updated: 24 December 2026",
     intro: "By using Focusly you agree to these terms. If you do not agree, do not use the site.",
     sections: [
       { title: "The service", paragraphs: [

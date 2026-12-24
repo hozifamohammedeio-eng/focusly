@@ -91,3 +91,29 @@ commit;   -- or: rollback;
 Primary keys: `id` for most tables; `key` for `challenge_catalog` and `city_building_catalog`; `user_id` for
 `progression_profiles`, `study_companion_preferences`, `user_settings`; `reward_event_id` for `city_auto_events`;
 `(user_id, request_id)` for `city_transactions`. The manifest of each new backup lists the primary key of every table.
+
+## Part 3: Accounts (emergency only)
+
+Only for accounts that are really gone. Get approval and take a fresh backup first.
+
+1. `node scripts/backup-accounts.mjs --export <file.enc> D:\Focusly\_tmp\accounts.json`. This file is **not encrypted**:
+   delete it as soon as you finish.
+2. In the SQL editor, paste it between the two `$json$` markers. Accounts that still exist are never changed.
+   ```sql
+   begin;
+   set local session_replication_role = replica;  -- the new-account trigger must not run
+   do $$
+   declare backup json := $json$PASTE HERE$json$; t text; cols text;
+   begin
+     foreach t in array array['users','identities'] loop
+       select string_agg(quote_ident(attname), ', ' order by attnum) into cols from pg_attribute
+         where attrelid = ('auth.' || t)::regclass and attnum > 0 and not attisdropped and attgenerated = '';
+       execute format('insert into auth.%1$I (%2$s) select %2$s from json_populate_recordset(null::auth.%1$I, $1->%1$L) on conflict do nothing', t, cols) using backup;
+     end loop;
+   end $$;
+   commit;
+   ```
+3. Restore the `public` tables after this (Part 2), then sign in with one account.
+
+Rehearsed on 2026-12-24 on the TEST project: the same statement into temporary copies of both tables gave identical
+rows. Writing into the real `auth` tables was not rehearsed.

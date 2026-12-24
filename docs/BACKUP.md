@@ -2,7 +2,7 @@
 
 `scripts/backup-prod.mjs` copies every table of the production `public` schema to JSON files on drive D:.
 It is **read-only**: it only sends HTTP `GET`/`HEAD` requests (enforced in code and by a test). The `auth` schema
-(password hashes) is never exported.
+(password hashes) is never exported by it. Accounts have their own encrypted backup, see below.
 
 ## One-time setup: the credential
 
@@ -65,5 +65,20 @@ fails safely; run it again at a quiet time.
 | `BACKUP_ROOT` | `D:/Focusly/_backups` | must be on drive D: |
 | `BACKUP_KEEP` | `14` | how many backups to keep |
 | `EXPECTED_PROJECT_REF` | `lxlpnynpatnsfvvvxwwx` | safety check: refuses any other project |
+
+## Accounts: a separate, encrypted backup (run by hand)
+
+`scripts/backup-accounts.mjs` saves `auth.users` and `auth.identities` (both are needed to sign in again) in one
+encrypted file: a copy in `D:\Focusly\_backups\accounts` and a copy on a USB drive. Never put it in a cloud folder.
+Sessions are not saved, so after a restore everybody signs in again.
+
+1. Practise first with made-up accounts (no network, no token): `node scripts/backup-accounts.mjs --practice E:`
+2. Create an access token in Supabase: https://supabase.com/dashboard/account/tokens . Choose the shortest expiry.
+3. In your own terminal: `node scripts/backup-accounts.mjs E:` and type the token, then a password (12+ characters,
+   English keyboard), twice. Typing is hidden; neither is saved anywhere. **A forgotten password cannot be recovered.**
+4. Delete the token on the same page. It can control every project of the account.
+5. Check a copy at any time: `node scripts/backup-accounts.mjs --check <file>`
+
+It sends one request, to Supabase's read-only query endpoint (Beta), which runs as `supabase_read_only_user`.
 
 To restore, see [RESTORE.md](RESTORE.md).

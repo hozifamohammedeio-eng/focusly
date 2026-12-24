@@ -72,6 +72,6 @@ test("the next step comes before the optional note on the result screen", () => 
   assert.ok(at('startBreak("short")') < at("<ReflectionEditor")); assert.ok(at("onClick={reset}") < at("<ReflectionEditor")); assert.ok(at("<ReflectionEditor") < at("<GoalCard"));
 });
 test("both legal documents carry the approved date in both languages, and the notice is the approved one", () => {
-  for (const [name, document] of Object.entries({ privacy, terms })) { assert.equal(document.ar.updated, "آخر تحديث: 23 ديسمبر 2026", name); assert.equal(document.en.updated, "Last updated: 23 December 2026", name); }
+  for (const [name, document] of Object.entries({ privacy, terms })) { assert.equal(document.ar.updated, "آخر تحديث: 24 ديسمبر 2026", name); assert.equal(document.en.updated, "Last updated: 24 December 2026", name); }
   assert.match(AI_NOTICE.ar, /^لا تكتب معلومات شخصية أو حساسة\./);
 });
