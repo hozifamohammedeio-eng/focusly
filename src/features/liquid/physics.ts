@@ -16,10 +16,12 @@ const MOODS: Record<CompanionState, readonly [number, number, number]> = {
 /** The CSS size of the canvas element; the real size comes from the transform. */
 export const CANVAS_SIZE = 400;
 const MIN_QUALITY = 0.8;
+/** Lighter mode: a calm drop is painted 30 times a second and with fewer pixels. Its movement stays the same. */
+const SAVING_GAP = 30, SAVING_DPR = 1.15;
 
 export type Pull = { ox: number; oy: number; dx: number; dy: number };
 export type Frame = {
-  dt: number; raw: number; still: boolean; /** The screen changed its size: be at the new place at once. */ jump?: boolean; light: Light; liquid: Liquid; mood: CompanionState;
+  dt: number; raw: number; still: boolean; /** The screen changed its size: be at the new place at once. */ jump?: boolean; /** Weak device: paint less often and smaller. */ saving?: boolean; light: Light; liquid: Liquid; mood: CompanionState;
   /** Pointer in viewport coordinates. */
   pointer: { x: number; y: number }; pull: Pull | null;
   target: HTMLElement | null; values: StageValues | null;
@@ -44,6 +46,7 @@ export class Body {
   private seen = false;
   private pinned = false;
   private signature = "";
+  private unpainted = 0;
   private blink = 3;
 
   constructor(private readonly layer: HTMLElement, private readonly renderer: DropRenderer, private readonly face: boolean) {
@@ -63,7 +66,7 @@ export class Body {
     this.layer.style.position = on ? "fixed" : "";
   }
 
-  frame({ dt, raw, still, jump, light, liquid, mood, pointer, pull: anyPull, target, values, exit }: Frame) {
+  frame({ dt, raw, still, jump, saving = false, light, liquid, mood, pointer, pull: anyPull, target, values, exit }: Frame) {
     const { u, face, layer } = this, bounds = layer.getBoundingClientRect(), s = values;
     const goal = this.goal(target, exit, bounds);
     const first = !this.seen;
@@ -116,7 +119,7 @@ export class Body {
     // Off the screen: keep moving, paint nothing.
     const top = bounds.top + y - across / 2;
     if (top > innerHeight || top + across < 0) return;
-    this.paint(raw, still, goal.s, strength, running, [s?.level, light, liquid, crystal, mood, x, y].join());
+    this.paint(raw, still, saving, goal.s, strength, running, [s?.level, light, liquid, crystal, mood, x, y].join());
   }
 
   private goal(target: HTMLElement | null, exit: HTMLElement | null, bounds: DOMRect): Record<Axis, number> {
@@ -165,12 +168,15 @@ export class Body {
   }
 
   /** Cost control: a calm frame rate while focusing, then fewer frames, then (last) slightly softer pictures. */
-  private paint(raw: number, still: boolean, wanted: number, strength: number, running: boolean, signature: string) {
+  private paint(raw: number, still: boolean, saving: boolean, wanted: number, strength: number, running: boolean, signature: string) {
     const { face } = this;
     if (!face && this.time > 3.2) this.renderer.prepareCrystal();
     this.frames++;
     if (!still) {
-      if ((running || (face && this.place.s < 160)) && this.frames % 2 && strength < 0.02) return;
+      this.unpainted += raw;
+      // Dragged or gliding: every frame. Calm: 30 a second.
+      if (saving && strength < 0.02 && this.unpainted < SAVING_GAP) return;
+      if (!saving && (running || (face && this.place.s < 160)) && this.frames % 2 && strength < 0.02) return;
       if (this.skip && this.frames % this.skip) return;
       this.slow = this.slow * 0.95 + Math.min(raw, 160) * 0.05;
       if (this.slow > 27 && this.frames > 60) {
@@ -179,8 +185,9 @@ export class Body {
         else this.skip = Math.min(3, this.skip + 1);
         this.frames = 0; this.slow = 16;
       }
+      this.unpainted = 0;
     }
-    const pixels = Math.max(wanted, face ? 90 : 160) * Math.min(devicePixelRatio || 1, 2) * this.quality;
+    const pixels = Math.max(wanted, face ? 90 : 160) * Math.min(devicePixelRatio || 1, saving ? SAVING_DPR : 2) * this.quality;
     const size = clamp(Math.round(pixels / 16) * 16, face ? 176 : 320, 1280);
     if (still) { const key = `${size},${signature}`; if (key === this.signature) return; this.signature = key; }
     if (this.colours) this.renderer.paint(size, this.time, this.u, this.colours);

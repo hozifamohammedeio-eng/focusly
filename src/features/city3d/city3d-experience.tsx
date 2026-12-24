@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { city3dCopy } from "@/features/i18n/city3d";
 import { latinDigits } from "@/lib/format/latin";
+import { lightMode } from "@/features/performance/device";
 import { BuildingCard, reducedMotion, type CityActions } from "./building-card";
 import { BUILDINGS, UPGRADE_COUNT, TOUR_SKY, completedBuildings, skyAt, type TimeOfDay } from "./model";
 import type { CityScene } from "./scene";
@@ -65,23 +66,25 @@ export function City3DExperience({ introSeen, onIntroShown, onIntroOver, initial
 
   // Lazy 3D: three.js is only downloaded on this page. A failed import or lost WebGL shows a retry, never a broken page.
   useEffect(() => {
-    let alive = true, instance: CityScene | null = null;
+    let alive = true, failed = false, instance: CityScene | null = null;
     const el = canvas.current; if (!el) return;
     setStatus("loading");
-    void import("./scene").then(({ createCityScene }) => {
+    void import("./scene").then(async ({ createCityScene, HIGH_QUALITY, LIGHT_QUALITY }) => {
       if (!alive || !tip.current || !lead.current || !fade.current) return;
       try {
         instance = createCityScene(el, {
-          progress: latest.current.progress, tod: clockTod(), dir, calm: reducedMotion,
+          progress: latest.current.progress, tod: clockTod(), dir, calm: reducedMotion, quality: lightMode() ? LIGHT_QUALITY : HIGH_QUALITY,
           overlay: {
             tip: tip.current, lead: lead.current, fade: fade.current, card: () => card.current, intro: () => intro.current,
             tipText: (k, floors) => { const c = city3dCopy[latest.current.locale], m = BUILDINGS[k]!; return [c.names[m.id], c.of(floors, m.need)]; },
           },
           onPick: k => select(k),
           onSlow: () => onProblem?.("slow"),
-          onFailure: () => { instance?.dispose(); scene.current = null; if (alive) { setTour(-1); setStatus("failed"); } },
+          onFailure: () => { failed = true; instance?.dispose(); scene.current = null; if (alive) { setTour(-1); setStatus("failed"); } },
         });
       } catch { if (alive) setStatus("failed"); return; }
+      await instance.ready;
+      if (!alive || failed) return;
       scene.current = instance; setStatus("ready");
       if (!introSeen && !autoShown.current) { autoShown.current = true; beginTour(); onIntroShown?.(); }
       else if (latest.current.sel >= 0) instance.select(latest.current.sel);

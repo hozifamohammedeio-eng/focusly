@@ -10,8 +10,10 @@ import * as T from "three";
 import { createSlowWatch } from "./capability";
 import { BUILDINGS, TOUR_SKY, TOTAL_FLOORS, UPGRADE_COUNT, type CityProgress, type TimeOfDay } from "./model";
 
-export type SceneQuality = { shadows: boolean; groundSize: number; bloom: boolean; maxDpr: number };
-export const HIGH_QUALITY: SceneQuality = { shadows: true, groundSize: 3072, bloom: true, maxDpr: 1.5 };
+export type SceneQuality = { shadows: boolean; groundSize: number; bloom: boolean; maxDpr: number; /** Frames a second while nobody touches the city; 0 = every frame. */ calmFps: number };
+export const HIGH_QUALITY: SceneQuality = { shadows: true, groundSize: 3072, bloom: true, maxDpr: 1.5, calmFps: 0 };
+/** For weak devices: the same city, light and shadows, with fewer pixels and a calmer frame rate. */
+export const LIGHT_QUALITY: SceneQuality = { ...HIGH_QUALITY, maxDpr: 1.15, calmFps: 30 };
 
 export type SceneOverlay = {
   tip: HTMLElement; lead: SVGSVGElement; fade: HTMLElement;
@@ -27,6 +29,8 @@ export type SceneOptions = {
 };
 
 export type CityScene = {
+  /** Resolves when the first picture is on the canvas. Until then the driver prepares the shaders in the background. */
+  ready: Promise<void>;
   setProgress(p: CityProgress, pulse?: number): void;
   select(k: number): void;
   setTod(t: TimeOfDay, fade?: boolean): void;
@@ -561,7 +565,7 @@ export function createCityScene(canvas: HTMLCanvasElement, options: SceneOptions
   canvas.addEventListener("keydown", onKey); canvas.addEventListener("webglcontextlost", onLost);
   const ro = new ResizeObserver(() => size()); ro.observe(canvas);
 
-  /* ---------- loop: paused when the tab is hidden; still frames only when calm ---------- */
+  /* ---------- loop: paused when the tab is hidden or the city is off the screen; still frames only when calm ---------- */
   let last = 0, slow = 0, cnt = 0, raf = 0;
   const watch = createSlowWatch(() => options.onSlow?.());
   const tv = new T.Vector3(), lastCam = new T.Vector3(), lastView = [0, 0];
@@ -605,20 +609,49 @@ export function createCityScene(canvas: HTMLCanvasElement, options: SceneOptions
     lastCam.copy(cam.position); lastView[0] = VO.x; lastView[1] = VO.y;
     if (!still || dirty || camMoved || grow) { draw(); dirty = false; }
   }
+  let waited = 0;
   function loop(t: number) {
     raf = requestAnimationFrame(loop);
-    const raw = (t - last) / 1000; last = t; step(Math.min(raw, 0.08)); watch.frame(raw, dpr <= 0.7);
+    const raw = (t - last) / 1000; last = t; waited += raw; watch.frame(raw, dpr <= 0.7);
+    // Slow drifting needs fewer pictures than a camera somebody moves (`idle` starts again with every touch).
+    const resting = Q0.calmFps > 0 && idle > 3 && !ptr.size && !pulse && !grow;
+    if (!resting || waited > 0.9 / Q0.calmFps) { step(Math.min(waited, 0.08)); waited = 0; }
     if (raw < 0.5) { slow += raw; if (++cnt === 50) { if (slow / 50 > 0.036 && dpr > 0.7) { dpr = Math.max(0.7, dpr * 0.8); size(); } cnt = slow = 0; } }
   }
-  function start() { if (raf || !alive) return; watch.reset(); raf = requestAnimationFrame(t => { last = t; loop(t); }); }
+  let prepared = false, onScreen = true;
+  function start() { if (raf || !alive || !prepared || !onScreen || document.hidden) return; watch.reset(); raf = requestAnimationFrame(t => { last = t; loop(t); }); }
   function stop() { cancelAnimationFrame(raf); raf = 0; }
   const onVisible = () => { if (document.hidden) stop(); else { dirty = true; start(); } };
   document.addEventListener("visibilitychange", onVisible);
+  const io = new IntersectionObserver(e => { onScreen = e.at(-1)!.isIntersecting; if (onScreen) { dirty = true; start(); } else stop(); }); io.observe(canvas);
 
   delete overlay.tip.dataset.k; // The label outlives a scene: rewrite it, the language may have changed.
-  applyTod(); size(); step(-1); if (!document.hidden) start();
+  /** Compiling every shader inside the first draw froze the page for seconds: ask for them first, draw when they are done. */
+  async function prepare() {
+    const gl = G.getContext() as WebGL2RenderingContext;
+    /** Lets the graphics card finish what it was given, without making the page wait for it. */
+    const settle = async () => {
+      const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+      for (let i = 0; done && alive && i < 300 && gl.getSyncParameter(done, gl.SYNC_STATUS) !== gl.SIGNALED; i++) await new Promise(next => setTimeout(next, 16));
+      gl.deleteSync(done);
+    };
+    const reflect = pm as unknown as { _setSize?(n: number): void; _allocateTargets?(): T.WebGLRenderTarget; _ggxMaterial?: T.Material };
+    size(); G.setRenderTarget(main);
+    const wait = [G.compileAsync(envScene, cam)], spare = new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(new Array(9).fill(0), 3)); // positions only, like its own meshes
+    // The reflection filter is private to three.js. If a later version renames it, it simply compiles at first use.
+    if (reflect._setSize && reflect._allocateTargets) { reflect._setSize(256); reflect._allocateTargets().dispose(); if (reflect._ggxMaterial) wait.push(G.compileAsync(new T.Mesh(spare, reflect._ggxMaterial), cam)); }
+    await Promise.all(wait); if (!alive) return;
+    applyTod(); setCity(-1); setMarks(-1); textures.forEach(t => G.initTexture(t));
+    G.setRenderTarget(main); const parts = [G.compileAsync(scene, cam)];
+    for (const m of [bright, blur]) parts.push(G.compileAsync(new T.Mesh(quad.geometry, m), qc));
+    G.setRenderTarget(null); parts.push(G.compileAsync(new T.Mesh(quad.geometry, post), qc));
+    await Promise.all(parts); await settle(); spare.dispose(); if (!alive) return;
+    prepared = true; dirty = true; step(-1); start();
+  }
+  const ready = prepare();
 
   return {
+    ready,
     setProgress(p, pulseAt) {
       real = p.floors.map((s, k) => ({ s, u: p.upgrades[k] ?? 0 }));
       if (!touring) restore();
@@ -644,7 +677,7 @@ export function createCityScene(canvas: HTMLCanvasElement, options: SceneOptions
     refit() { frame(); dirty = true; },
     stats: () => ({ calls: G.info.render.calls, triangles: G.info.render.triangles, dpr }),
     dispose() {
-      alive = false; stop(); clearInterval(grow); timers.forEach(clearTimeout); timers.clear(); ro.disconnect();
+      alive = false; stop(); clearInterval(grow); timers.forEach(clearTimeout); timers.clear(); ro.disconnect(); io.disconnect();
       document.removeEventListener("visibilitychange", onVisible);
       canvas.removeEventListener("pointerdown", onDown); canvas.removeEventListener("pointermove", onMove); canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("pointerup", onUp); canvas.removeEventListener("pointercancel", onUp); canvas.removeEventListener("wheel", onWheel);

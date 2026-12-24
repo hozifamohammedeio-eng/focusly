@@ -2,6 +2,8 @@
  * Decides between the 3D and the 2D city BEFORE anything 3D is requested. No three.js here.
  * A value the browser does not report (Safari and Firefox have no deviceMemory) is unknown, never "weak".
  */
+import { noteGpu } from "@/features/performance/device";
+
 export type CityView = "2d" | "3d";
 export type DeviceProbe = {
   webgl: "ok" | "software" | "none";
@@ -33,6 +35,7 @@ export function probeDevice(from: Source): DeviceProbe {
     if (!gl) { gl = from.canvas().getContext("webgl2"); if (gl) probe.webgl = "software"; }
     else probe.webgl = "ok";
     if (!gl) return probe;
+    noteGpu(gl);
     probe.maxTexture = known(gl.getParameter(gl.MAX_TEXTURE_SIZE));
     const info = gl.getExtension("WEBGL_debug_renderer_info");
     const name: unknown = gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);

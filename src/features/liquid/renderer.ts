@@ -1,4 +1,5 @@
 import { FRAGMENT, VERTEX } from "./shader";
+import { noteGpu } from "@/features/performance/device";
 import type { LightValues, LiquidValues, Vec3 } from "./palette";
 
 /** Everything the shader needs for one picture of the drop. Names follow the uniforms in shader.ts. */
@@ -24,6 +25,7 @@ export class DropRenderer {
 
   private constructor(readonly canvas: HTMLCanvasElement, gl: WebGLRenderingContext, private readonly face: boolean) {
     this.gl = gl;
+    noteGpu(gl);
     this.buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);

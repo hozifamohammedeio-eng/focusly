@@ -1,3 +1,4 @@
+import { createLagWatch, lightMode, noteLag } from "@/features/performance/device";
 import { Body, CANVAS_SIZE, type Frame } from "./physics";
 import { currentLook, LIGHTS, liquidOf } from "./palette";
 import { DropRenderer } from "./renderer";
@@ -16,6 +17,7 @@ export function startLiquid(page: HTMLElement, screen: HTMLElement): () => void 
   const root = document.documentElement, off = new AbortController(), touch = new Touch();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)"), opaque = matchMedia("(prefers-reduced-transparency: reduce)");
   const made: { renderer: DropRenderer; body: Body }[] = [];
+  const lag = createLagWatch(noteLag);
   let wide = innerWidth, raf = 0, timer = 0, last = performance.now(), count = 0, failed = false;
 
   const make = (layer: HTMLElement, face: boolean) => {
@@ -62,7 +64,8 @@ export function startLiquid(page: HTMLElement, screen: HTMLElement): () => void 
     const raw = now - last, dt = Math.min(0.034, raw / 1000);
     last = now; count++;
     const jump = wide !== innerWidth; wide = innerWidth;
-    const still = reduced.matches || root.dataset.motion === "reduce", { light, liquid } = currentLook();
+    const still = reduced.matches || root.dataset.motion === "reduce", { light, liquid } = currentLook(), saving = lightMode();
+    if (!still && !saving) lag.frame(raw / 1000);
     touch.frame(dt, still, jump, count, opaque.matches);
     if (!failed && main && face) {
       const states = [main.renderer.status, face.renderer.status];
@@ -71,7 +74,7 @@ export function startLiquid(page: HTMLElement, screen: HTMLElement): () => void 
         const stage = activeStage(), place = document.querySelector<HTMLElement>("[data-liquid-face]"), exit = place?.offsetWidth ? place : null; // hidden while a session runs
         // While a page is pinned to the screen the drop is too: painted in page coordinates it would trail behind the scroll.
         main.body.pin(document.querySelector("[data-liquid-pinned]") !== null);
-        const shared = { dt, raw, jump, light, liquid, mood: currentMood(), pointer: touch.pointer, pull: touch.pull, exit: exit?.dataset.liquidFace === "page" ? null : exit };
+        const shared = { dt, raw, jump, saving, light, liquid, mood: currentMood(), pointer: touch.pointer, pull: touch.pull, exit: exit?.dataset.liquidFace === "page" ? null : exit };
         main.body.frame({ ...shared, still, target: stage?.element ?? null, values: stage?.values ?? null });
         const calm = still || location.pathname === CALM_PAGE;
         face.body.frame({ ...shared, still: calm, target: exit, values: null });
@@ -88,7 +91,7 @@ export function startLiquid(page: HTMLElement, screen: HTMLElement): () => void 
     else raf = requestAnimationFrame(tick);
   }
   function halt() { cancelAnimationFrame(raf); clearTimeout(timer); }
-  document.addEventListener("visibilitychange", () => { halt(); last = performance.now(); next(false); }, { signal: off.signal });
+  document.addEventListener("visibilitychange", () => { halt(); last = performance.now(); lag.reset(); next(false); }, { signal: off.signal });
   next(false);
 
   return () => {
