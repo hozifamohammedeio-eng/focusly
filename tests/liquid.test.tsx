@@ -8,6 +8,7 @@ import { shellCopy } from "../src/features/i18n/shell";
 import { LiquidBadge } from "../src/features/liquid/badge";
 import { LiquidStage } from "../src/features/liquid/liquid-stage";
 import { LIQUID_OF } from "../src/features/liquid/palette";
+import { Body, type Frame } from "../src/features/liquid/physics";
 import { lightAt, lightFor, LIGHT_SCRIPT } from "../src/features/theme/light";
 import { ACCENT_CHOICES, accentChoice, ACCENTS } from "../src/features/theme/theme-types";
 
@@ -84,4 +85,33 @@ test("the crystal's loop has no branch: some AMD drivers draw blocks where one i
   assert.ok(crystal, "the crystal has its own loop body");
   assert.match(crystal, /step\(\.01,dot\(u,u\)\)/);
   assert.doesNotMatch(crystal, /\bif\s*\(|\bbreak\b|\bcontinue\b/);
+});
+
+test("the assistant's face glides between the button and the panel, but never trails behind the one it is on", () => {
+  Object.assign(globalThis, { innerHeight: 800, innerWidth: 400, devicePixelRatio: 1 });
+  const rect = (left: number, top: number, side: number) => ({ left, top, width: side, height: side });
+  const element = (left: number, top: number, side: number) => { const el = { at: rect(left, top, side), getBoundingClientRect: () => el.at }; return el; };
+  const canvas = { style: { transform: "", opacity: "" } };
+  const body = new Body({ getBoundingClientRect: () => rect(0, 0, 400), style: {} } as never, { canvas, paint() {}, prepareCrystal() {} } as never, true);
+  const frame = (target: ReturnType<typeof element>) => {
+    body.frame({ dt: 1 / 60, raw: 16, still: false, light: "day", liquid: "emerald", mood: "happy", pointer: { x: 0, y: 0 }, pull: null, target, values: null, exit: null } as unknown as Frame);
+    const [, x, y, scale] = canvas.style.transform.match(/translate\((.+)px,(.+)px\) scale\((.+)\)/)!.map(Number);
+    return Math.hypot(x! + scale! * 200 - target.at.left - target.at.width / 2, y! + scale! * 200 - target.at.top - target.at.height / 2);
+  };
+  const button = element(300, 700, 68), panel = element(150, 40, 150);
+  for (let i = 0; i < 5; i++) assert.ok(frame(button) < 0.1);
+  button.at = rect(300, 644, 68); // the address bar came back
+  assert.ok(frame(button) < 0.1, "on the button in the same frame");
+  assert.ok(frame(panel) > 300, "opening the panel: it glides there");
+  for (let i = 0; i < 180; i++) frame(panel);
+  panel.at = rect(150, 90, 150);
+  assert.ok(frame(panel) < 0.1, "and then holds on to the panel");
+  assert.ok(frame(button) > 300, "closing it: it glides back");
+});
+
+test("the face's layer and the assistant's button hang from the same edges", () => {
+  const css = read("features/liquid/fallback.css"), host = read("features/study-companion/companion.module.css");
+  assert.match(css, /\.liquid-screen-layer \{ position: fixed; z-index: 42; inset: auto 0 0; block-size: 100vh;/);
+  assert.match(host, /\.host \{ position: fixed;[^}]*inset-block-end: calc\(16px/);
+  assert.match(host, /\.host:dir\(ltr\) \{ inset-inline-end: calc\(100% - 100vw \+ 43px\); \}/, "a scrollbar that comes or goes does not move it");
 });

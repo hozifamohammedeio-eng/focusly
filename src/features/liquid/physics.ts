@@ -47,6 +47,8 @@ export class Body {
   private slow = 16;
   private seen = false;
   private pinned = false;
+  /** The face glides from one place to another (button, panel), then holds on to that place instead of trailing behind it. */
+  private held: HTMLElement | null = null;
   private signature = "";
   private unpainted = 0;
   private blink = 3;
@@ -72,7 +74,7 @@ export class Body {
     const { u, face, layer } = this, bounds = layer.getBoundingClientRect(), s = values;
     const goal = this.goal(target, exit, bounds);
     const first = !this.seen;
-    if (first || still || jump) { this.place = { ...goal }; this.velocity = { x: 0, y: 0, s: 0 }; this.seen = !!target; }
+    if (first || still || jump || (face && target && target === this.held)) { this.place = { ...goal }; this.velocity = { x: 0, y: 0, s: 0 }; this.seen = !!target; }
     // A drop that has vanished comes back where it is wanted; it does not fly in from far away.
     if (target && this.place.s < 14 && Math.hypot(goal.x - this.place.x, goal.y - this.place.y) > innerHeight) { this.place = { ...goal, s: 0 }; this.velocity = { x: 0, y: 0, s: 0 }; }
     const before = this.velocity.x;
@@ -80,6 +82,7 @@ export class Body {
       this.velocity[axis] += ((goal[axis] - this.place[axis]) * (target ? 95 : 130) - this.velocity[axis] * (target ? 14.5 : 21)) * dt;
       this.place[axis] += this.velocity[axis] * dt;
     }
+    if (face) this.held = target && Math.hypot(goal.x - this.place.x, goal.y - this.place.y, goal.s - this.place.s) < 0.5 && Math.hypot(this.velocity.x, this.velocity.y, this.velocity.s) < 8 ? target : null;
     const gone = this.place.s < 14;
     this.canvas.style.opacity = gone ? "0" : "1";
     if (gone) { this.place.s = Math.max(this.place.s, 0); return; }

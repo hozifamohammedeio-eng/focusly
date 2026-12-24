@@ -83,6 +83,8 @@
 }
 @media (min-width: 1024px), (min-width: 680px) and (orientation: landscape) {
   .host { inset-inline-end: 28px; inset-block-end: 26px; }
+  /* 28px beside a scrollbar. 100vw counts the scrollbar and 100% does not, so the button stays put when a page without one opens. */
+  .host:dir(ltr) { inset-inline-end: calc(100% - 100vw + 43px); }
   .bubble { inline-size: 84px; block-size: 84px; }
   .panel.panel { inset: 96px auto 28px; inset-inline-end: 28px; inline-size: 430px; }
 }
