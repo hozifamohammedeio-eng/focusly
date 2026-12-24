@@ -16,13 +16,14 @@
 .page :is(h1, h2, h3, p, ul) { margin: 0; padding: 0; list-style: none; }
 .page h2 { font-size: var(--fx-text-title); font-weight: 400 !important; line-height: 1.4; overflow-wrap: anywhere; }
 .page h3 { margin-block-start: 14px; color: var(--fx-muted); font-size: 14px; font-weight: 400 !important; line-height: 1.6; }
-.page .title { font-size: var(--fx-text-h1); font-weight: 300 !important; line-height: 1.35; letter-spacing: 0; overflow-wrap: anywhere; }
+.page .title { font-size: var(--fx-text-h1); font-weight: 300 !important; line-height: 1.35; letter-spacing: 0; overflow-wrap: break-word; }
 .sub { color: var(--fx-muted); line-height: 1.6; }
 .error { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
 /* ---- the top of a page ---- */
+/* At 200% zoom the buttons go under the title; a word is never cut in two. */
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 12px; }
-.headText { display: grid; gap: 4px; flex: 1 1 0; min-inline-size: 0; }
+.headText { display: grid; gap: 4px; flex: 1 1 0; min-inline-size: min-content; }
 .actions, .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .stage { flex: none; inline-size: 124px; block-size: 124px; }
 .stage ~ .actions { inline-size: 100%; justify-content: flex-end; }

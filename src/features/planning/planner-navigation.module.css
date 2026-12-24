@@ -13,7 +13,7 @@
   box-shadow: var(--fx-shadow-sm);
 }
 
-.logo, .mobileLogo {
+.logo {
   color: var(--foreground);
   font-size: 1.55rem;
   font-weight: 750;
@@ -21,12 +21,11 @@
   text-decoration: none;
   white-space: nowrap;
 }
-.logo span, .mobileLogo span { color: var(--accent); }
+.logo span { color: var(--accent); }
 .desktopSidebar > .logo { padding-inline: 12px; }
 .navigation { display: grid; align-content: start; gap: 3px; }
 .desktopSidebar .navigation { margin-top: 8px; gap: 3px; }
-.group { min-width: 0; }
-.groupLink, .groupButton, .subLink, .accountLink {
+.groupButton {
   display: flex;
   align-items: center;
   width: 100%;
@@ -40,56 +39,19 @@
   cursor: pointer;
   font: inherit;
 }
-.groupLink, .groupButton { min-height: 46px; padding: 10px 12px; border-radius: 12px; font-size: .9rem; font-weight: 650; }
-:global(.study-shell) .navigation .groupButton,
-:global(.study-shell) .topbar .menuButton,
-:global(.study-shell) .drawer .closeButton {
+.groupButton { min-height: 46px; padding: 10px 12px; border-radius: 12px; font-size: .9rem; font-weight: 650; }
+:global(.study-shell) .navigation .groupButton {
   border: 0;
   background: transparent;
   box-shadow: none;
 }
 .groupButton > span:nth-child(2) { flex: 1; }
-.groupLink svg, .groupButton svg, .subLink svg, .accountLink svg { flex: none; }
-.groupButton:hover, .groupLink:hover, .subLink:hover, .accountLink:hover { background: var(--surface-subtle); }
+.groupButton svg { flex: none; }
+.groupButton:hover { background: var(--surface-subtle); }
 :global(.study-shell) .navigation .groupButton:hover,
 :global(.study-shell) .navigation .groupButton:active { background: var(--surface-subtle); border: 0; box-shadow: none; }
 :global(.study-shell) .navigation .groupButton:hover,
-:global(.study-shell) .navigation .groupButton:active,
-:global(.study-shell) .topbar .menuButton:hover,
-:global(.study-shell) .topbar .menuButton:active,
-:global(.study-shell) .drawer .closeButton:hover,
-:global(.study-shell) .drawer .closeButton:active { transform: none; }
-.groupCurrent { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
-:global(.study-shell) .navigation .groupButton.groupCurrent { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
-.chevron { width: 8px; height: 8px; border-inline-end: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); transition: transform .18s ease; opacity: .7; }
-.groupButton[aria-expanded="true"] .chevron { transform: rotate(225deg); }
-.submenu { display: grid; grid-template-rows: 0fr; opacity: 0; transition: opacity .18s ease; }
-.submenu[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
-.submenuInner { min-height: 0; overflow: hidden; padding-inline-start: 13px; border-inline-start: 1px solid var(--border); margin-inline-start: 20px; }
-.subLink { min-height: 39px; margin-block: 2px; padding: 7px 10px; border-radius: 9px; font-size: .83rem; font-weight: 500; }
-.subLink svg { width: 17px; height: 17px; opacity: .72; }
-.active { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
-:global(html[dir="rtl"]) .active { box-shadow: inset -3px 0 0 var(--accent); }
-.account { margin-top: auto; padding: 14px 4px 0; border-top: 1px solid var(--border); display: grid; gap: 2px; }
-.accountLabel { padding-inline: 10px; padding-block-end: 4px; color: var(--muted); font-size: .72rem; font-weight: 650; }
-.accountLink { min-height: 42px; padding: 9px 10px; border-radius: 10px; font-size: .84rem; }
-.account form { margin-top: 5px; }
-.account form button { width: 100%; justify-content: flex-start; min-height: 42px; font-size: .82rem; }
+:global(.study-shell) .navigation .groupButton:active { transform: none; }
 .content { min-width: 0; }
 .topbar { min-height: 68px; gap: 12px; border-bottom: 1px solid var(--border); }
-.topbarActions { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; }
-.menuButton, .closeButton { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--foreground); cursor: pointer; }
-.menuButton:hover, .closeButton:hover { background: var(--surface-subtle); }
-:global(.study-shell) .topbar .menuButton,
-:global(.study-shell) .drawer .closeButton { border: 1px solid var(--border); background: var(--surface); }
-:global(.study-shell) .topbar .menuButton:hover,
-:global(.study-shell) .drawer .closeButton:hover { background: var(--surface-subtle); }
-.drawer { position: fixed; inset-block: 0; inset-inline-start: 0; margin: 0; width: min(310px, 88vw); height: 100dvh; max-height: none; padding: 20px 15px; border: 0; border-inline-end: 1px solid var(--border); background: var(--surface); color: var(--foreground); overflow-y: auto; }
-.drawer::backdrop { background: var(--fx-overlay); }
-.drawer[open] { display: flex; flex-direction: column; gap: 17px; }
-.drawerHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline: 8px 0; }
-.drawer .account { margin-top: auto; }
-@media (min-width: 1024px) { .menuButton, .mobileLogo, .drawer { display: none !important; } }
 @media (max-width: 1023px) { .desktopSidebar { display: none !important; } }
-@media (max-width: 420px) { .mobileLogo { font-size: 1.35rem; } .topbarActions { gap: 4px; } }
-@media (prefers-reduced-motion: reduce) { .submenu, .chevron { transition: none; } }

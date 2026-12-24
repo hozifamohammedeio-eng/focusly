@@ -47,7 +47,11 @@
 .hero { margin-block-start: -80px; gap: 16px; }
 .hero .actions { justify-content: center; }
 .still { display: block; margin-block-end: 26px; }
-.still img { display: block; inline-size: min(100%, 1000px); block-size: auto; max-block-size: 80svh; margin-inline: auto; border-radius: var(--fx-radius-xl); object-fit: cover; }
+/* The picture's place is kept before it arrives, so nothing below it moves. */
+.still:has(> picture) { align-self: stretch; }
+.still picture { display: block; inline-size: min(100%, 1000px); aspect-ratio: 700 / 1240; max-block-size: 80svh; margin-inline: auto; }
+@media (min-aspect-ratio: 95/100) { .still picture { aspect-ratio: 1500 / 940; } }
+.still img { display: block; inline-size: 100%; block-size: 100%; border-radius: var(--fx-radius-xl); object-fit: cover; }
 
 /* ---- the session, pinned ---- */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {

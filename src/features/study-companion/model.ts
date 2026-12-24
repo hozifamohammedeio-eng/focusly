@@ -56,9 +56,5 @@ export function makeDayPlan(context: CompanionContext, availableMinutes: number,
   return blocks.length ? { blocks, day: context.today, zone: context.zone, requestId } : null;
 }
 
-export function localReminderLabel(proposal: ReminderProposal, locale: Locale): string {
-  const dates = locale === "ar" ? "ar-EG-u-nu-latn" : "en-US";
-  return new Intl.DateTimeFormat(dates, { dateStyle: "medium", timeStyle: "short", timeZone: proposal.zone }).format(new Date(proposal.remindAt));
-}
 
 export function tomorrow(context: CompanionContext): string { return dateAdd(dayInZone(context.now, context.zone), 1); }

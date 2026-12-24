@@ -64,7 +64,6 @@
   --fx-shadow-accent: 0 16px 30px -14px color-mix(in srgb, var(--fx-accent-text) 80%, transparent), 0 2px 5px -2px color-mix(in srgb, var(--fx-accent-text) 60%, transparent), inset 0 -10px 18px -12px rgb(255 255 255 / 0.45);
 
   /* ---- radius ---- */
-  --fx-radius-xs: 12px;
   --fx-radius-sm: 16px;
   --fx-radius-md: 20px; /* fields */
   --fx-radius-lg: 26px; /* tiles */
@@ -73,17 +72,12 @@
   --fx-radius-pill: 999px;
 
   /* ---- spacing (4px base) ---- */
-  --fx-space-1: 4px;
   --fx-space-2: 8px;
-  --fx-space-3: 12px;
   --fx-space-4: 16px;
   --fx-space-5: 20px;
   --fx-space-6: 24px;
-  --fx-space-7: 32px;
-  --fx-space-8: 40px;
 
   /* ---- motion ---- */
-  --fx-dur-fast: 0.12s;
   --fx-dur: 0.15s;
   --fx-dur-slow: 0.7s;
   --fx-ease: cubic-bezier(0.2, 0.9, 0.25, 1);
@@ -178,26 +172,17 @@ html[data-light="night"] {
 /* Reduced motion, from the system or from the in-app setting (data-motion="reduce"): transitions become instant. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --fx-dur-fast: 0.01ms;
     --fx-dur: 0.01ms;
     --fx-dur-slow: 0.01ms;
   }
 }
 
 html[data-motion="reduce"] {
-  --fx-dur-fast: 0.01ms;
   --fx-dur: 0.01ms;
   --fx-dur-slow: 0.01ms;
 }
 
 /* Reusable surfaces. */
-.fx-raised {
-  position: relative;
-  background: var(--fx-raised);
-  border: 1px solid var(--fx-edge);
-  box-shadow: var(--fx-shadow), var(--fx-highlight);
-  border-radius: var(--fx-radius-xl);
-}
 .fx-inset {
   background: var(--fx-inset-bg);
   border: 1px solid var(--fx-edge);

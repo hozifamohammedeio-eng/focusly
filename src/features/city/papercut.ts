@@ -2,7 +2,6 @@ import { todaySeconds, type Progress } from "@/features/focus/logic";
 import { confirmedRecentGrowth } from "./receipt";
 import type { CityActivity, CityOverview } from "./overview";
 
-export type PapercutStage = "foundation" | "walls" | "roof" | "completed";
 export type AmbientLight = "dawn" | "morning" | "golden";
 
 const stages = ["foundation", "walls", "roof", "completed"] as const;

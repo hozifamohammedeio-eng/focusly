@@ -8,14 +8,11 @@ export type StageValues = { level: number; crystal: boolean; running: boolean; s
  * Nothing here causes a render.
  */
 const stages = new Map<HTMLElement, StageValues>();
-const listeners = new Set<() => void>();
 let mood: CompanionState = "happy";
 
-const changed = () => listeners.forEach((listener) => listener());
-
-export function setStage(element: HTMLElement, values: StageValues) { stages.set(element, values); changed(); }
-export function removeStage(element: HTMLElement) { stages.delete(element); changed(); }
-export function setMood(next: CompanionState) { mood = next; changed(); }
+export function setStage(element: HTMLElement, values: StageValues) { stages.set(element, values); }
+export function removeStage(element: HTMLElement) { stages.delete(element); }
+export function setMood(next: CompanionState) { mood = next; }
 export const currentMood = () => mood;
 
 /** The newest stage that is really on the page (a hidden one has no size). */
@@ -25,4 +22,3 @@ export function activeStage(): { element: HTMLElement; values: StageValues } | n
   return found;
 }
 
-export function onLiquidChange(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }

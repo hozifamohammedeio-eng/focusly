@@ -135,3 +135,14 @@ test("the study companion starts collapsed and never opens by itself or remember
   assert.match(css, /\n\.host \{ position: fixed; inset-inline-end: 16px; inset-block-end: calc\(16px \+ env\(safe-area-inset-bottom, 0px\)\);/, "bottom corner, at the end side of the bar");
   assert.match(css, /\.bubble \{[^}]*inline-size: 68px;/, "16 + 68 stays inside the 94px the bar leaves free");
 });
+test("what the keyboard reaches is never hidden, at any zoom", () => {
+  const shell = source("components/shell/app-shell.module.css"), globals = source("app/globals.css"), planning = source("features/planning/planning.module.css");
+  assert.match(shell, /:global\(html\):has\(\.root\) \{ scroll-padding-block: var\(--fx-topbar-height\) calc\(var\(--fx-dock-clearance\)/);
+  assert.match(globals, /\.skip-link \{\s*position: fixed;/);
+  assert.match(planning, /\.headText \{[^}]*min-inline-size: min-content;/);
+});
+test("on a wide screen the city starts below the bar, in one frame with its label and its line", () => {
+  const css = source("features/city3d/city3d.module.css"), shell = source("components/shell/app-shell.module.css");
+  assert.match(css, /@supports \(-webkit-box-reflect: above\) \{\s*@media \(min-width: 1024px\) and \(min-height: 600px\)[^{]*\{\s*\.view, \.lead \{ inset-block-start: 64px; block-size: calc\(100% - 64px\); \}\s*\.view \{ -webkit-box-reflect: above; \}\s*\.tip\.tip, \[dir="rtl"\] \.tip\.tip \{ inset-block-start: 64px; \}/);
+  assert.match(shell, /:has\(\[data-city-full\]\[data-sky="day"\]\)\) \.logo > span \{ color: #0d1514 !important; \}/);
+});

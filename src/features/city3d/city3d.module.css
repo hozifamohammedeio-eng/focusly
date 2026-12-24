@@ -38,10 +38,10 @@
 /* ---- the title, and the light over the city ---- */
 .header { position: absolute; inset-inline: 22px; inset-block-end: calc(var(--fx-bottom-bar) + env(safe-area-inset-bottom, 0px) + 62px); color: #ffffff; text-shadow: 0 1px 14px rgb(0 20 40 / 0.55), 0 1px 3px rgb(0 20 40 / 0.4); pointer-events: none; }
 .title { font-size: var(--fx-text-h1); }
-.sum { font-size: 14px; }
+.sum { font-size: 14px; text-shadow: 0 0 2px rgb(0 20 40 / 0.6), 0 0 6px rgb(0 20 40 / 0.55), 0 0 14px rgb(0 20 40 / 0.6), 0 0 22px rgb(0 20 40 / 0.4); }
 .tod.tod { position: absolute; inset-block-start: calc(var(--fx-topbar-height) + 4px); inset-inline-end: 20px; display: flex; align-items: center; gap: 8px; min-block-size: 34px; padding: 0 14px; border-radius: 17px; font-size: 13px; pointer-events: none; }
 .tod b { font-weight: 500; }
-.tod span { color: var(--fx-muted); font-variant-numeric: tabular-nums; }
+.tod span { color: var(--fx-ink); font-variant-numeric: tabular-nums; }
 
 /* ---- the chips and the card ---- */
 .dock { position: absolute; inset-inline: 0; inset-block-end: calc(var(--fx-bottom-bar) + env(safe-area-inset-bottom, 0px) - 10px); display: grid; justify-items: start; pointer-events: none; }
@@ -126,6 +126,18 @@
   .dock .card { inset-block-end: 76px; max-block-size: calc(100cqb - var(--fx-topbar-height) - 200px); }
   .tod.tod { inset-block-start: calc(var(--fx-topbar-height) + 14px); inset-inline-end: 40px; }
   .intro.intro { inset-block-end: 32px; }
+}
+/*
+ * The bar is at the top here, so the scene starts lower and the tower's top stays in view. The sky goes on behind
+ * the bar as its own reflection. .view, .lead and .tip share one origin: the scene places the last two in pixels.
+ * A browser without reflections keeps the scene behind the bar.
+ */
+@supports (-webkit-box-reflect: above) {
+  @media (min-width: 1024px) and (min-height: 600px), (min-width: 680px) and (min-height: 600px) and (orientation: landscape) {
+    .view, .lead { inset-block-start: 64px; block-size: calc(100% - 64px); }
+    .view { -webkit-box-reflect: above; }
+    .tip.tip, [dir="rtl"] .tip.tip { inset-block-start: 64px; }
+  }
 }
 /* Short screens: a denser card, but every number stays, upgrades included. */
 @container (max-height: 760px) {

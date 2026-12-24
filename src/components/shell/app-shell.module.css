@@ -79,6 +79,8 @@
 }
 
 /* ---- page frame: nothing starts under the header or ends behind the bar ---- */
+/* The same for whatever the keyboard reaches: the browser scrolls it clear of both. */
+:global(html):has(.root) { scroll-padding-block: var(--fx-topbar-height) calc(var(--fx-dock-clearance) + env(safe-area-inset-bottom, 0px)); }
 .content {
   position: relative;
   min-inline-size: 0;
@@ -133,8 +135,11 @@
 :global(html:has([data-focus-live])) :is(.topbar, .dock) { visibility: hidden; opacity: 0; pointer-events: none; }
 :global(html:has([data-focus-live])) .topbar { transform: translateY(-60px); }
 :global(html:has([data-focus-live], [data-city-full])) .floor { display: none; }
-/* The city lies behind the header: the mark is white over a dark sky, whatever the light of the app. */
+/* The city lies behind the header: the mark is white over a dark sky and dark over a bright one, whatever the light of the app. */
 :global(html:has([data-city-full]:not([data-sky="day"]))) .logo > span { color: #ffffff !important; }
+:global(html:has([data-city-full][data-sky="day"])) .logo > span { color: #0d1514 !important; }
+/* The quiet label colour is made for the page, not for a sky seen through the glass. */
+:global(html:has([data-city-full])) .dock a[data-on] { color: var(--fx-ink); }
 :global(html:has([data-focus-live])) .content { padding-block: 0; }
 
 .accountText { display: block; overflow: hidden; text-overflow: ellipsis; text-align: -webkit-match-parent; text-align: match-parent; }

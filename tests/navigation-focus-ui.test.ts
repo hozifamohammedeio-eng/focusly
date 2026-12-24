@@ -28,12 +28,13 @@ test("the current route opens its group and highlights only its own page", () =>
   assert.equal(routeIsActive("/app/tasks-old", "/app/tasks"), false);
 });
 
-test("the compact timer and drawer retain mobile and reduced-motion boundaries", () => {
+test("the compact timer and the pages sheet retain mobile and reduced-motion boundaries", () => {
   const timer = readFileSync(new URL("../src/features/focus/timer.module.css", import.meta.url), "utf8");
-  const nav = readFileSync(new URL("../src/features/planning/planner-navigation.module.css", import.meta.url), "utf8");
+  const glass = readFileSync(new URL("../src/styles/liquid.css", import.meta.url), "utf8"), app = readFileSync(new URL("../src/styles/tactile-app.css", import.meta.url), "utf8");
   assert.match(timer, /\.dial \{[^}]*block-size: var\(--stage, 300px\);/);
   assert.match(timer, /--stage: 300px;[\s\S]*@media \(max-width: 679px\) and \(max-height: 740px\)[\s\S]*?--stage: 240px;/);
   assert.doesNotMatch(timer, /animation:|transition:/); // all movement is the liquid engine's, which stops on request
-  assert.match(nav, /\.drawer\s*\{[^}]*min\(310px, 88vw\)/);
-  assert.match(nav, /prefers-reduced-motion: reduce/);
+  // The old side drawer is gone: "All pages" is a glass sheet that never leaves the screen.
+  assert.match(glass, /\.lq-sheet \{[^}]*inline-size: calc\(100% - 24px\);[^}]*max-inline-size: 560px;[^}]*max-block-size: calc\(100dvh - 40px\);[^}]*overflow: hidden auto;/);
+  assert.match(app, /prefers-reduced-motion: reduce\) \{\s*\[data-fx-shell\] \* \{ animation-duration: 0\.01ms !important; transition-duration: 0\.01ms !important;/);
 });

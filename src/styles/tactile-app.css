@@ -44,7 +44,7 @@
 [data-fx-shell] :where(a:not([class])) { color: var(--fx-accent-text); }
 
 /* ---- cards: flat, one hairline ---- */
-[data-fx-shell] :is(.surface, .card-neutral, .card-paper, .card-floating, .card-accent, .week-day, .session-card, .focus-result) {
+[data-fx-shell] :is(.surface, .card-neutral, .card-paper, .card-floating, .card-accent) {
   border: 0 !important;
   border-radius: var(--fx-radius-xl) !important;
   background: var(--fx-raised) !important;
@@ -52,9 +52,7 @@
   color: var(--fx-ink) !important;
 }
 /* Tiles inside a card are wells; the selected day is a well with accent text. */
-[data-fx-shell] .week-day { border-radius: var(--fx-radius-lg) !important; }
-[data-fx-shell] .week-day.is-selected { background: var(--fx-inset-bg) !important; box-shadow: var(--fx-shadow-in) !important; color: var(--fx-accent-text) !important; }
-[data-fx-shell] :is(.surface, .week-day) .surface { border-radius: var(--fx-radius-md) !important; background: var(--fx-inset-bg) !important; box-shadow: var(--fx-shadow-in) !important; }
+[data-fx-shell] .surface .surface { border-radius: var(--fx-radius-md) !important; background: var(--fx-inset-bg) !important; box-shadow: var(--fx-shadow-in) !important; }
 
 /* ---- fields ---- */
 [data-fx-shell] :is(.field, input.field, select.field, textarea.field) {
@@ -71,11 +69,6 @@
 [data-fx-shell] .field:read-only:not(select) { opacity: 0.85; }
 
 /* ---- rows, filters, empty states ---- */
-[data-fx-shell] .task-row {
-  border-block-end: 1px solid var(--fx-edge) !important;
-  background: transparent !important;
-  border-radius: 0;
-}
 /* The task check is a small vessel: ticking it fills it with liquid. */
 html body [data-fx-shell] input.completion-check {
   appearance: none;
@@ -89,17 +82,6 @@ html body [data-fx-shell] input.completion-check {
 }
 html body [data-fx-shell] input.completion-check:checked { border-color: var(--fx-liq2) !important; background-size: 100% 100% !important; }
 @media (forced-colors: active) { html body [data-fx-shell] input.completion-check { appearance: auto; -webkit-appearance: auto; } }
-
-[data-fx-shell] .filter-button {
-  min-height: 44px;
-  border: 0 !important;
-  border-radius: var(--fx-radius-pill) !important;
-  background: var(--fx-glass) !important;
-  color: var(--fx-ink) !important;
-  box-shadow: var(--fx-glass-shadow) !important;
-}
-[data-fx-shell] .filter-button[aria-pressed="true"] { background: var(--fx-accent-fill) !important; color: var(--fx-accent-ink) !important; }
-[data-fx-shell] .empty-state { color: var(--fx-muted); border: 0; border-radius: var(--fx-radius-md); background: var(--fx-inset-bg); box-shadow: var(--fx-shadow-in); padding: var(--fx-space-5); }
 
 /* ---- progress: a glass tube with liquid in it ---- */
 [data-fx-shell] :is(progress, .focus-progress) {
@@ -153,7 +135,6 @@ html[dir="rtl"] body [data-fx-shell] select.field.field { background-position: 1
 [data-fx-shell] select.field option { background: var(--fx-field-bg); color: var(--fx-ink); }
 
 /* The profile column aligns with its heading instead of floating centred. */
-[data-fx-shell] .profile-content { margin-inline: 0; }
 
 /* ---- the note after a session ---- */
 [data-fx-shell] .study-reflection { margin: 0; padding: var(--fx-card-pad); border: 0; border-radius: var(--fx-radius-xl); box-shadow: inset 0 0 0 0.5px var(--fx-edge); }
