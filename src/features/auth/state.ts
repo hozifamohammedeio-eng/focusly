@@ -7,6 +7,7 @@ export type ErrorCode =
   | "unavailable"
   | "rateLimit"
   | "password"
+  | "email"
   | "unconfirmed";
 export type FormState = {
   error?: ErrorCode;
@@ -17,6 +18,7 @@ export type FormState = {
 export function authError(code?: string): ErrorCode {
   if (code === "email_not_confirmed") return "unconfirmed";
   if (code === "invalid_credentials") return "credentials";
+  if (code === "email_address_invalid") return "email";
   if (["user_already_exists", "email_exists"].includes(code ?? ""))
     return "exists";
   if (

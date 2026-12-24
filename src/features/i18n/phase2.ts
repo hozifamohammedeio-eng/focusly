@@ -109,6 +109,7 @@ const en = {
     unconfigured: "Sign-in is unavailable because the authentication service has not been configured.",
     unavailable: "We couldn't connect. Please try again shortly.",
     rateLimit: "Please wait a little before trying again.",
+    email: "This email address isn't accepted. Check the spelling or use another one.",
     password:
       "Choose a different, stronger password with at least 8 characters.",
   },
@@ -232,6 +233,7 @@ const ar: Copy = {
     unconfigured: "تسجيل الدخول غير متاح لأن خدمة المصادقة لم تُجهَّز بعد. لا توجد مشكلة في بريدك أو كلمة المرور.",
     unavailable: "تعذّر الاتصال. حاول مرة أخرى بعد قليل.",
     rateLimit: "انتظر قليلًا قبل المحاولة مرة أخرى.",
+    email: "هذا البريد الإلكتروني غير مقبول. راجع كتابته أو استخدم بريدًا آخر.",
     password: "اختر كلمة مرور مختلفة وأقوى، من 8 أحرف على الأقل.",
   },
   subjectNames: {

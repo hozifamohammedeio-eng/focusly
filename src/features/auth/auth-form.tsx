@@ -7,6 +7,7 @@ import { AGE_CONSENT } from "@/features/legal/content";
 import { GoogleButton } from "./google-button";
 import { login, signup, forgot, reset } from "./actions";
 import type { FormState } from "./state";
+import { clearPasswordMismatch, markPasswordMismatch } from "./password-match";
 import { useCopy } from "@/features/i18n/use-copy";
 import { Field } from "@/components/ui/field";
 import { PasswordField } from "./password-field";
@@ -77,15 +78,13 @@ export function AuthForm({
             <form
               action={action}
               className={styles.stack}
-              onInput={event => setFilled(filledPart(event.currentTarget))}
+              onInput={event => { clearPasswordMismatch(event.currentTarget); setFilled(filledPart(event.currentTarget)); }}
               aria-busy={pending}
               onSubmit={event => {
                 if (qaUnavailable || submitting.current) { event.preventDefault(); return; }
                 const form = event.currentTarget;
                 if (signingUp || mode === "reset") {
-                  const password = form.elements.namedItem("password") as HTMLInputElement;
-                  const confirm = form.elements.namedItem("confirm") as HTMLInputElement;
-                  confirm.setCustomValidity(password.value === confirm.value ? "" : locale === "ar" ? "كلمتا المرور غير متطابقتين." : "Passwords don’t match.");
+                  markPasswordMismatch(form, locale === "ar" ? "كلمتا المرور غير متطابقتين." : "Passwords don’t match.");
                   if (!form.reportValidity()) { event.preventDefault(); return; }
                 }
                 submitting.current = true;

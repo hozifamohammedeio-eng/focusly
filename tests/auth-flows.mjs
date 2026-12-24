@@ -255,3 +255,10 @@ test("unconfigured Auth returns a setup error without attempting credentials or 
  const boundary=new Proxy({}, {get(){throw new Error("No Auth call allowed")}});const app=harness(boundary,false);
  for(const method of ["login","signup","forgot","reset"])assert.deepEqual(await app[method]({},form({email:"qa@example.com",password:"Temporary-private123!",confirm:"Temporary-private123!",name:"QA"})),{error:"unconfigured"});
 });
+test("an address refused by Auth is reported as an email problem on signup and recovery", async () => {
+  const refused = async () => ({ data: { session: null }, error: { code: "email_address_invalid", status: 400 } });
+  const app = harness({ signUp: refused, resetPasswordForEmail: refused });
+  const entries = form({ name: "Student", email: "student@example.com", password: "test-password", confirm: "test-password", age_consent: "on" });
+  assert.deepEqual(await app.signup({}, entries), { error: "email" });
+  assert.deepEqual(await app.forgot({}, entries), { error: "email" });
+});
