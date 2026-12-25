@@ -116,7 +116,7 @@ export const city3dCopy: Record<Locale, City3DStrings> = {
         `لديك ${arCoins(s.coins, "عملتان")}${s.upgrades[0] ? `، وأقرب تطوير بتكلفة ${s.upgrades[0].cost}` : ""}.`, "يمكنني قراءة المدينة فقط: التطوير والاختيار من صفحة المدينة."].filter(Boolean).join(" "),
       unavailable: "تعذّرت قراءة المدينة الآن. تقدّمك محفوظ.",
     },
-    view2D: "العرض الخفيف 2D", view3D: "العرض 3D", pickHint: "اختر مبنى لعرض تفاصيله والبدء فيه.",
+    view2D: "العرض الخفيف 2D", view3D: "عرض المدينة ثلاثية الأبعاد", pickHint: "اختر مبنى لعرض تفاصيله والبدء فيه.",
     districts: ["وسط المدينة", "مبانٍ متوسطة", "مبانٍ صعبة"], lockedShort: "مقفل",
     why2D: {
       no_webgl: "لا يدعم هذا المتصفح العرض 3D، لذلك تظهر مدينتك في العرض الخفيف. كل شيء يعمل فيه.",
@@ -184,7 +184,7 @@ export const city3dCopy: Record<Locale, City3DStrings> = {
         `You have ${enCoins(s.coins)}${s.upgrades[0] ? `; the nearest upgrade costs ${s.upgrades[0].cost}` : ""}.`, "I can only read your City: you upgrade and choose on the City page."].filter(Boolean).join(" "),
       unavailable: "I can't read your City right now. Your progress is safe.",
     },
-    view2D: "Light 2D view", view3D: "3D view", pickHint: "Pick a building to see its details and start on it.",
+    view2D: "Light 2D view", view3D: "Show the 3D city", pickHint: "Pick a building to see its details and start on it.",
     districts: ["City centre", "Medium buildings", "Hard buildings"], lockedShort: "Locked",
     why2D: {
       no_webgl: "This browser doesn't support 3D, so here is your city in the light view. Everything works here.",

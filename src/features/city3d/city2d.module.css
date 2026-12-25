@@ -13,6 +13,7 @@
 .header { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 22px 26px 0; }
 .header h1 { margin: 0; font-size: var(--fx-text-h1); line-height: 1.35; font-weight: 300 !important; letter-spacing: 0; text-shadow: 0 1px 14px rgb(0 20 40 / 0.55); }
 .header p { margin: 0; font-size: 14px; color: #fff; text-shadow: 0 1px 8px rgb(0 20 40 / 0.8); }
+.header button { margin-block-start: 10px; }
 .header .clock { flex: none; display: flex; gap: 8px; margin: 0; padding: 7px 14px; border-radius: 18px; color: var(--fx-ink); font-size: 13px; text-shadow: none; font-variant-numeric: tabular-nums; }
 .clock b { font-weight: 500; }
 .sky { position: absolute; inset: 0 0 auto; height: 300px; z-index: -1; }
@@ -57,7 +58,6 @@
 .hint { grid-column: 2; grid-row: 1 / span 3; align-self: start; margin: 60px 16px 16px; padding: 18px 22px; border-radius: 28px; color: var(--fx-ink); }
 .shore { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; min-height: 76px; padding: 14px 20px; padding-inline-start: calc(20px + var(--dock-clear, 60px)); background: linear-gradient(var(--sea), color-mix(in srgb, var(--sea) 70%, #000)); }
 .shore p { flex: 1 1 240px; margin: 0; font-size: 14px; }
-.shore button { margin-inline-start: auto; }
 
 @media (max-width: 1060px) { .streets { grid-template-columns: minmax(0, 1fr) 310px; --beside: -310px; } }
 /* Phones and tablets: one column, and the card opens under the street that was pressed. */
