@@ -44,7 +44,7 @@ export async function Landing() {
         </nav>
       </header>
       <main id="main">
-        <FocusRun city={city} className={styles.run!}>
+        <FocusRun city={city} rtl={ar} className={styles.run!}>
           {city && <div className={styles.city} data-city="" aria-hidden="true"><City /><b data-ring="" /><em data-tip="">{t.floor}</em></div>}
           <div className={styles.pin}><div className={styles.screen} data-screen="">
             <LiquidStage className={styles.drop!} level={0.56} satellites data-run-stage="">
@@ -56,6 +56,7 @@ export async function Landing() {
               <div className={styles.actions}>
                 <Link className="lq-b lq-p" href={main.href}>{main.text}</Link>
                 {!member && <Link className={`lq-b ${styles.second}`} href="/login">{t.login}</Link>}
+                <Link className={styles.trial} href={`/demo?lang=${locale}`} prefetch={false}>{t.trial}</Link>
               </div>
             </div>
             {t.steps.map(([title, text], i) => <div className={styles.step} data-step={i + 1} key={title}>

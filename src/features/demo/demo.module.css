@@ -1,0 +1,45 @@
+/* The public trial: a slim bar at the very top. Everything the shell pins to the top moves down by its height. */
+:global(html):has(.bar) { --fx-trial-bar: 86px; --fx-topbar-height: calc(84px + var(--fx-trial-bar)); }
+@media (min-width: 680px) { :global(html):has(.bar) { --fx-trial-bar: 48px; --fx-topbar-height: calc(92px + var(--fx-trial-bar)); } }
+
+@media (min-width: 1024px), (min-width: 680px) and (orientation: landscape) { :global([data-trial]) > nav[data-liquid-edge] { inset-block-start: calc(12px + var(--fx-trial-bar)); } }
+
+:global(html):has(.bar) :global(.study-toasts) { top: calc(22px + var(--fx-trial-bar)); }
+
+.bar { position: fixed; z-index: 50; inset: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 6px; block-size: var(--fx-trial-bar); padding-inline: 10px; background: var(--fx-inset-bg); box-shadow: 0 0.5px 0 var(--fx-edge); color: var(--fx-ink); font-family: var(--fx-font-body); }
+.bar p { flex: 1 1 0; min-inline-size: 0; margin: 0; font-size: 12px; line-height: 1.3; }
+.bar > :not(p) { flex: none; min-block-size: 44px; padding-inline: 9px; font-size: 12px; white-space: nowrap; }
+/* Phones: the sentence gets a line of its own above the two buttons. */
+@media (max-width: 679px) {
+  .bar { flex-wrap: wrap; align-content: center; gap: 2px 8px; }
+  .bar p { flex-basis: 100%; text-align: center; }
+}
+@media (min-width: 680px) {
+  .bar { gap: 10px; padding-inline: 34px; }
+  .bar p { flex: 0 1 auto; margin-inline-end: 8px; font-size: 14px; }
+  .bar > :not(p) { min-block-size: 36px; padding-inline: 16px; font-size: 13px; }
+}
+.language { font-size: 15px; }
+
+.loading { display: grid; place-content: center; justify-items: center; gap: 18px; min-block-size: 100dvh; background: var(--fx-bg); color: var(--fx-muted); font-family: var(--fx-font-body); }
+.drop { inline-size: 160px; block-size: 160px; }
+
+.speed { display: grid; place-items: center; min-block-size: 48px; margin-block-start: 12px; }
+.speed p { margin: 0; color: var(--fx-accent-text); font-size: 14px; }
+
+.plan { display: grid; gap: 16px; }
+.plan p { margin: 0; color: var(--fx-muted); font-size: 14px; line-height: 1.6; }
+.plan .prepared { padding: 12px 16px; border-radius: 18px; background: var(--fx-lens); color: var(--fx-ink); }
+.plan ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.plan li { display: flex; align-items: center; gap: 16px; min-block-size: 64px; padding-block: 8px; border-block-end: 1px solid var(--fx-edge); }
+.plan li > span { display: grid; gap: 2px; min-inline-size: 0; }
+.plan li > :first-child { flex: none; inline-size: 88px; }
+.plan b { font-size: 16px; font-weight: 400; }
+.plan :is(bdi, small) { color: var(--fx-muted); font-size: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.exchange { display: grid; gap: 16px; }
+.exchange > * { justify-self: start; }
+.exchange > :first-child { justify-self: end; }
+.asks { display: flex; flex: none; flex-wrap: wrap; gap: 8px; padding: 6px 22px 12px; }
+.asks > button { min-block-size: 44px; block-size: auto; padding-block: 8px; text-align: start; white-space: normal; }

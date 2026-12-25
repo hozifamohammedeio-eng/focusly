@@ -4,7 +4,7 @@ export const landingCopy = {
     skip: "Skip to content", navigation: "Main navigation", dashboard: "Go to Dashboard",
     first: "Focus today.", second: "Build your tomorrow.",
     intro: "Focusly organizes your studying and turns every focus session into progress you can see.",
-    start: "Get started free", login: "Log in", hint: "Scroll to start a session",
+    start: "Get started free", login: "Log in", trial: "Try without an account", hint: "Scroll to start a session",
     steps: [
       ["Pick one task.", "Review chapter four. 25 minutes."],
       ["Start focusing.", "The drop fills with every focused minute."],
@@ -34,7 +34,7 @@ export const landingCopy = {
     skip: "انتقل إلى المحتوى", navigation: "التنقل الرئيسي", dashboard: "لوحة التحكم",
     first: "ركّز اليوم،", second: "واصنع غدك.",
     intro: "ينظّم Focusly دراستك، ويحوّل كل جلسة تركيز إلى تقدّم تراه أمامك.",
-    start: "ابدأ مجانًا", login: "دخول", hint: "مرّر لأسفل لبدء جلسة",
+    start: "ابدأ مجانًا", login: "دخول", trial: "جرّب دون حساب", hint: "مرّر لأسفل لبدء جلسة",
     steps: [
       ["اختر مهمة واحدة.", "مراجعة الفصل الرابع، 25 دقيقة."],
       ["ابدأ التركيز.", "تمتلئ القطرة مع كل دقيقة تركيز."],

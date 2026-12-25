@@ -34,18 +34,18 @@ export type DemoState = {
   upgrades: { id: BuildingId; tier: number; cost: number }[];
   /** Tasks that already earned their points: finishing one twice pays once, as in the app. */
   rewarded: string[];
-  plan: "draft" | "accepted" | "dismissed";
+  plan: "draft" | "accepted";
   /** The last session whose new floor the city has shown. */
   shown: string | null;
   lang: Lang; theme: DemoTheme;
 };
 
 export function createDemo(now: number, zone: string, lang: Lang = "ar", theme: DemoTheme = "system", run = 0): DemoState {
-  const tasks = sampleTasks(now, zone);
+  const tasks = sampleTasks(now, zone), sessions = sampleSessions(now, zone);
   return {
-    version: 1, day: dayInZone(now, zone), zone, run, tasks, blocks: sampleBlocks(now, zone), sessions: sampleSessions(now, zone),
+    version: 1, day: dayInZone(now, zone), zone, run, tasks, blocks: sampleBlocks(now, zone), sessions,
     active: null, last: null, clock: { shift: 0, since: null }, selected: "needle", upgrades: [],
-    rewarded: tasks.filter(task => task.status === "completed").map(task => task.id), plan: "draft", shown: null, lang, theme,
+    rewarded: tasks.filter(task => task.status === "completed").map(task => task.id), plan: "draft", shown: sessions.at(-1)?.id ?? null, lang, theme,
   };
 }
 export const restartDemo = (state: DemoState, now: number) => createDemo(now, state.zone, state.lang, state.theme, state.run + 1);
@@ -134,8 +134,9 @@ export function focusDemo(state: DemoState, form: FormData, now: number): { stat
     const chosen = field("building"), building = isBuildingId(chosen) && cityOf(state, now).states[buildingIndex(chosen)] === "open" ? chosen : null;
     const task = state.tasks.find(row => row.id === field("task") && row.status !== "completed");
     const subject_id = sampleSubjects.find(row => row.id === field("subject"))?.id ?? task?.subject_id ?? null;
-    const session = sessionRow({ id, subject_id, task_id: task?.id ?? null, planned: open ? null : minutes * 60, started: now, building });
-    return answer({ ...state, active: session, last: null, selected: building ?? state.selected, clock: { shift: 0, since: null } }, session);
+    // The timer's clock never goes back: what an earlier session was sped up by stays in it.
+    const session: DemoSession = { ...sessionRow({ id, subject_id, task_id: task?.id ?? null, planned: open ? null : minutes * 60, started: now, building }), running_since: new Date(time).toISOString() };
+    return answer({ ...state, active: session, last: null, selected: building ?? state.selected, clock: frozen }, session);
   }
   if (!active) return answer(state, id && state.last?.id === id ? state.last : null);
 

@@ -12,7 +12,7 @@ const LIVE = "(scripting: enabled) and (prefers-reduced-motion: no-preference)";
  * Scrolling this part is one focus session. The page itself scrolls normally; this only reads how far it
  * is and places the drop, the texts and the city with transforms and opacity (the maths is in run-model.ts).
  */
-export function FocusRun({ city, className, children }: { city: boolean; className: string; children: ReactNode }) {
+export function FocusRun({ city, rtl, className, children }: { city: boolean; rtl: boolean; className: string; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const run = ref.current, page = run?.closest<HTMLElement>("[data-landing]");
@@ -34,7 +34,7 @@ export function FocusRun({ city, className, children }: { city: boolean; classNa
     function tick(time: number) {
       raf = 0;
       if (!enabled()) { if (now !== null) clear(); return; }
-      const y = -run!.getBoundingClientRect().top, length = run!.offsetHeight - pin.offsetHeight, rtl = page!.dir === "rtl";
+      const y = -run!.getBoundingClientRect().top, length = run!.offsetHeight - pin.offsetHeight;
       const to = Math.min(1, Math.max(0, y / length)) * (city ? 1 : 0.65), dt = Math.min(0.034, (time - last) / 1000);
       last = time;
       now = now === null ? to : now + (to - now) * (1 - Math.exp(-dt * 11));
@@ -75,6 +75,6 @@ export function FocusRun({ city, className, children }: { city: boolean; classNa
     addEventListener("resize", wake, { signal: off.signal });
     live.addEventListener("change", wake, { signal: off.signal });
     return () => { off.abort(); clear(); };
-  }, [city]);
+  }, [city, rtl]); // a new language changes the side of the drop and the length of every text: place them all again
   return <section ref={ref} className={className} data-has-city={city || undefined}>{children}</section>;
 }
