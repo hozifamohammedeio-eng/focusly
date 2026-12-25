@@ -8,10 +8,10 @@ import {
   useEffect,
   useState,
   useTransition,
+  type ReactNode,
 } from "react";
-import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import { AppLink as Link, useAppRouter } from "@/components/shell/area";
 import { Button } from "@/components/ui/button";
 import { LiquidBadge } from "@/features/liquid/badge";
 import { LiquidStage } from "@/features/liquid/liquid-stage";
@@ -58,12 +58,18 @@ import { latinDigits } from "@/lib/format/latin";
 
 /** Time studied in each subject, for the drops on the Subjects page. */
 export type SubjectStudy = { total: number; seconds: Record<string, number> };
-export function Workspace({ data, view, study = null }: { data: PlanningData; view: Exclude<View, "home" | "settings">; study?: SubjectStudy | null }) {
+export function Workspace({ data, view, study = null, save = mutate, planner }: {
+  data: PlanningData; view: Exclude<View, "home" | "settings">; study?: SubjectStudy | null;
+  /** Who saves a change. The public trial keeps it in the browser; everywhere else it is the server. */
+  save?: typeof mutate;
+  /** Takes the place of the AI planner's button. */
+  planner?: ReactNode;
+}) {
   const { value: experience } = useExperience();
   const { locale } = useLocale(),
     t = phase3[locale],
     p2 = useCopy(),
-    router = useRouter();
+    router = useAppRouter();
   const [clock, setClock] = useState(data.now);
   useEffect(() => {
     const update = () => {
@@ -135,7 +141,7 @@ export function Workspace({ data, view, study = null }: { data: PlanningData; vi
   function run(form: FormData) {
     start(async () => {
       try {
-        const r = await mutate(form);
+        const r = await save(form);
         if (r.error) {
           setError(t[r.error]);
           return;
@@ -154,7 +160,7 @@ export function Workspace({ data, view, study = null }: { data: PlanningData; vi
     f.set("completed", String(task.status !== "completed"));
     start(async () => {
       try {
-        const r = await mutate(f);
+        const r = await save(f);
         if (r.error) setError(t[r.error]);
         else {
           if (task.status !== "completed") window.dispatchEvent(new Event(COMPANION_TASK_COMPLETED_EVENT)); // the companion celebrates
@@ -412,7 +418,7 @@ export function Workspace({ data, view, study = null }: { data: PlanningData; vi
               {arrows(`/app/planner?date=${dateAdd(currentWeek, -7)}`, `/app/planner?date=${dateAdd(currentWeek, 7)}`)}
             </div>
             <div className={styles.actions}>
-              <AiPlannerLauncher subjects={data.subjects} weekStart={currentWeek} zone={zone} available={data.aiAvailable === true} />
+              {planner ?? <AiPlannerLauncher subjects={data.subjects} weekStart={currentWeek} zone={zone} available={data.aiAvailable === true} />}
               <button type="button" className="lq-b lq-p" onClick={() => plan(day)}>{t.plan}</button>
             </div>
           </div>
@@ -491,6 +497,7 @@ export function Workspace({ data, view, study = null }: { data: PlanningData; vi
           t={t}
           zone={zone}
           today={today}
+          save={save}
           onClose={() => setEditor(null)}
           onSaved={success}
           onDelete={() => {
@@ -510,6 +517,7 @@ export function Workspace({ data, view, study = null }: { data: PlanningData; vi
         <DeleteDialog
           {...deleting}
           t={t}
+          save={save}
           onClose={() => setDeleting(null)}
           onSaved={success}
         />

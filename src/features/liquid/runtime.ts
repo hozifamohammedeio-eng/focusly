@@ -6,7 +6,7 @@ import { activeStage, currentMood } from "./state";
 import { hydrated, Touch } from "./touch";
 
 /** The 3D city has its own WebGL picture, so here the companion only repaints when something changed. */
-const CALM_PAGE = "/app/city";
+const CALM_PAGES = ["/app/city", "/demo/city"];
 const STILL_DELAY = 200;
 
 /**
@@ -78,7 +78,7 @@ export function startLiquid(page: HTMLElement, screen: HTMLElement, onLost?: () 
         main.body.pin(document.querySelector("[data-liquid-pinned]") !== null);
         const shared = { dt, raw, jump, saving, light, liquid, mood: currentMood(), pointer: touch.pointer, pull: touch.pull, exit: exit?.dataset.liquidFace === "page" ? null : exit };
         main.body.frame({ ...shared, still, target: stage?.element ?? null, values: stage?.values ?? null });
-        const calm = still || location.pathname === CALM_PAGE;
+        const calm = still || CALM_PAGES.includes(location.pathname);
         face.body.frame({ ...shared, still: calm, target: exit, values: null });
         if (count % 3 === 0) badges(light, liquid);
         if (root.dataset.liquid !== "on") root.dataset.liquid = "on";

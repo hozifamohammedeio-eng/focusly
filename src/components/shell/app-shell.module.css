@@ -23,6 +23,7 @@
   justify-content: space-between;
   gap: 10px;
   block-size: var(--fx-topbar-height);
+  padding-block-start: var(--fx-trial-bar, 0px); /* only the public trial has a bar above the header */
   padding-inline: 20px;
   pointer-events: none;
   transition: transform 0.7s var(--fx-ease), opacity 0.5s;

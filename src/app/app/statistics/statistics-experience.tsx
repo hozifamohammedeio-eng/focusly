@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/shell/area";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { LiquidStage } from "@/features/liquid/liquid-stage";
 import { useCopy } from "@/features/i18n/use-copy";

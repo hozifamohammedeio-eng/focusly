@@ -10,8 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { AppLink as Link, useAppHref, useAppRouter, useArea } from "@/components/shell/area";
 
 import {
   Button,
@@ -100,6 +99,11 @@ export function FocusTimer({
   construction = null,
   cityV2 = null,
   initialBuilding = null,
+  act = focusAction,
+  clock = Date.now,
+  speed = 1,
+  liveTools = null,
+  reflect = true,
 }: {
   userId: string;
   settings:
@@ -115,6 +119,15 @@ export function FocusTimer({
   /** Living City 3D. null = the flag is off: nothing below it renders and nothing extra is sent. */
   cityV2?: CityV2Read | null;
   initialBuilding?: BuildingId | null;
+  /** Who answers the timer. The public trial answers in the browser; everywhere else it is the server. */
+  act?: typeof focusAction;
+  /** The trial's clock and how many times faster than real time it runs. Both must be left out in the app. */
+  clock?: () => number;
+  speed?: number;
+  /** Extra controls under Pause and End while a session is on. */
+  liveTools?: ReactNode;
+  /** false = no note after the session: there is nowhere to save it. */
+  reflect?: boolean;
 }) {
   const { locale } =
     useLocale();
@@ -126,7 +139,9 @@ export function FocusTimer({
     useCopy();
 
   const router =
-    useRouter();
+    useAppRouter();
+  const appHref = useAppHref();
+  const { trial } = useArea();
   const [challengeAwards, setChallengeAwards] = useState<ChallengeAward[]>([]);
   const [achievementAwards, setAchievementAwards] = useState<AchievementAward[]>([]);
   const [city, setCity] = useState(cityV2), [cityProp, setCityProp] = useState(cityV2);
@@ -311,7 +326,7 @@ export function FocusTimer({
 
         try {
           const result =
-            await focusAction(f);
+            await act(f);
 
           if (
             "error" in result
@@ -337,7 +352,7 @@ export function FocusTimer({
             let text = studyMessageText(result.studyMessage ?? "session_completed", locale);
             let alreadySeen = false;
             try {
-              const key = `focusly-completion:${userId}`;
+              const key = trial ? "focusly-demo-completion" : `focusly-completion:${userId}`;
               const saved = JSON.parse(sessionStorage.getItem(key) ?? "null") as { id?: string; text?: string } | null;
               alreadySeen = saved?.id === id;
               text = studyMessageText(result.studyMessage ?? "session_completed", locale, saved?.text);
@@ -355,14 +370,14 @@ export function FocusTimer({
             Date.parse(
               result.serverNow,
             ) -
-            Date.now();
+            clock();
 
           setClockOffset(
             offset.current,
           );
 
           setNow(
-            Date.now() +
+            clock() +
               offset.current,
           );
 
@@ -408,7 +423,7 @@ export function FocusTimer({
           setPending(false);
         }
       },
-      [router, userId, locale],
+      [router, userId, locale, act, clock, trial],
     );
 
   useEffect(() => {
@@ -513,9 +528,9 @@ export function FocusTimer({
       const delay =
         remainingSeconds(
           session,
-          Date.now() +
+          clock() +
             offset.current,
-        ) * 1000;
+        ) * 1000 / speed;
 
       const finish =
         setTimeout(
@@ -542,6 +557,8 @@ export function FocusTimer({
     pending,
     error,
     sync,
+    clock,
+    speed,
   ]);
 
   const name = (
@@ -576,7 +593,7 @@ export function FocusTimer({
       | "long",
   ) {
     const anchor =
-      Date.now() +
+      clock() +
       offset.current;
 
     const total =
@@ -657,6 +674,8 @@ export function FocusTimer({
         initialNow={now}
         offset={clockOffset}
         ticking={ticking}
+        clock={clock}
+        every={speed > 1 ? 100 : 1000}
       >
         {(serverNow) => {
           const elapsed =
@@ -738,7 +757,7 @@ export function FocusTimer({
                     <Button
                       className={styles.main}
                       onClick={() => {
-                        const anchor = Date.now() + clockOffset;
+                        const anchor = clock() + clockOffset;
 
                         setNow(anchor);
 
@@ -829,6 +848,7 @@ export function FocusTimer({
                     {t.end}
                   </Button>
                 </div>
+                {liveTools}
 
                 <Link href="/app" className={styles.leave}>{t.dashboard}</Link>
               </section><LivingCityPreview initial={construction} session={session} elapsed={elapsed} /></>
@@ -869,11 +889,11 @@ export function FocusTimer({
                       <Button variant="secondary" onClick={() => startBreak("long")}>{t.long}</Button>
                     </> : null}
                     <Button variant={session.completed ? "secondary" : "primary"} onClick={reset}>{t.another}</Button>
-                    <ButtonLink href="/app" variant="ghost">{t.dashboard}</ButtonLink>
+                    <ButtonLink href={appHref("/app")} variant="ghost">{t.dashboard}</ButtonLink>
                   </div>
 
                   {session.completed ? <>
-                    <ReflectionEditor key={`reflection-${session.id}`} sessionId={session.id} open />
+                    {reflect && <ReflectionEditor key={`reflection-${session.id}`} sessionId={session.id} open />}
                     <GoalCard progress={progress} goal={goal} />
                   </> : null}
                 </div>
@@ -1220,11 +1240,15 @@ function TimerClock({
   initialNow,
   offset,
   ticking,
+  clock,
+  every,
   children,
 }: {
   initialNow: number;
   offset: number;
   ticking: boolean;
+  clock: () => number;
+  every: number;
   children:
     (
       now: number,
@@ -1244,9 +1268,9 @@ function TimerClock({
       setInterval(
         () =>
           setLocalNow(
-            Date.now(),
+            clock(),
           ),
-        1000,
+        every,
       );
 
     return () => {
@@ -1256,6 +1280,8 @@ function TimerClock({
     };
   }, [
     ticking,
+    clock,
+    every,
   ]);
 
   return children(

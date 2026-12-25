@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import { AppLink as Link, appPath, useArea } from "./area";
 import { usePathname } from "next/navigation";
 
 import { useLocale } from "@/features/i18n/locale-provider";
@@ -9,7 +9,7 @@ import { shellCopy } from "@/features/i18n/shell";
 import { routeIsActive } from "@/features/planning/navigation-model";
 import { Icon } from "./icons";
 import { LightSwitch } from "./light-switch";
-import { pageGroups } from "./navigation";
+import { pageGroups, trialRoutes } from "./navigation";
 
 import styles from "./app-shell.module.css";
 
@@ -21,7 +21,7 @@ export function PagesSheet({ name, initial, level, assistant, onClose }: {
   name: string; initial: string; level: number | null; assistant: boolean; onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const path = usePathname();
+  const { base, trial } = useArea(), path = appPath(base, usePathname());
   const { locale } = useLocale();
   const t = shellCopy[locale];
   const labels = { ...t.tabs, ...t.tiles, home: t.home, city: t.city };
@@ -45,7 +45,7 @@ export function PagesSheet({ name, initial, level, assistant, onClose }: {
           <section key={group.key} aria-labelledby={`shell-pages-${group.key}`}>
             <h3 id={`shell-pages-${group.key}`}>{t.groups[group.key]}</h3>
             <ul className={styles.tiles}>
-              {group.pages.map((page) => (
+              {group.pages.filter((page) => !trial || trialRoutes.includes(page.href)).map((page) => (
                 <li key={page.key}>
                   <Link href={page.href} className="lq-b lq-tile" aria-current={routeIsActive(path, page.href) ? "page" : undefined} onClick={onClose}>
                     <Icon name={page.icon} /><span>{labels[page.key]}</span>
@@ -63,7 +63,7 @@ export function PagesSheet({ name, initial, level, assistant, onClose }: {
             </ul>
           </section>
         ))}
-        <section aria-labelledby="shell-pages-account">
+        {!trial && <section aria-labelledby="shell-pages-account">
           <h3 id="shell-pages-account">{t.groups.account}</h3>
           <div className={styles.account}>
             <Link href="/app/profile" className="lq-b" aria-current={routeIsActive(path, "/app/profile") ? "page" : undefined} onClick={onClose}>
@@ -75,7 +75,7 @@ export function PagesSheet({ name, initial, level, assistant, onClose }: {
               <Icon name="settings" />
             </Link>
           </div>
-        </section>
+        </section>}
         <section aria-labelledby="shell-pages-light">
           <h3 id="shell-pages-light">{t.groups.light}</h3>
           <LightSwitch />

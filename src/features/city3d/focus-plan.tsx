@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/shell/area";
 import { city3dCopy } from "@/features/i18n/city3d";
 import { BUILDINGS, type BuildingId } from "./model";
 import { buildingIndex, floorForecast, openBuildings, suggestedBuilding, type CityV2Read, type CityV2State } from "./state";

@@ -81,6 +81,14 @@ export function LocaleProvider({
   );
 }
 
+/** The language of one part of the site, kept by whoever renders it: the saved one is not read or changed below this. */
+export function LocaleOverride({ locale, setLocale, children }: { locale: Locale; setLocale: (locale: Locale) => void; children: ReactNode }) {
+  const value = useMemo(() => ({ locale, messages: messages[locale], setLocale }), [locale, setLocale]);
+  return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
+}
+/** Tells the provider that the document's language was put back. */
+export const announceLocale = () => window.dispatchEvent(new Event(CHANGE_EVENT));
+
 export function useLocale() {
   const context = useContext(LocaleContext);
   if (!context)

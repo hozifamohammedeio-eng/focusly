@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/shell/area";
 import { Notice } from "@/components/ui/notice";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { city3dCopy } from "@/features/i18n/city3d";

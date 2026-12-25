@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useLocale } from "@/features/i18n/locale-provider";
 import { shellCopy } from "@/features/i18n/shell";
 import { mutate } from "@/features/planning/actions";
+import { useArea } from "./area";
 import { useTheme } from "@/features/theme/theme-provider";
 import type { Theme } from "@/features/theme/theme-types";
 
@@ -19,6 +20,7 @@ export function LightSwitch() {
   const { theme, setTheme } = useTheme();
   const { locale } = useLocale();
   const router = useRouter();
+  const { trial } = useArea();
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
   const t = shellCopy[locale];
@@ -28,6 +30,7 @@ export function LightSwitch() {
     const previous = theme;
     setTheme(next);
     setFailed(false);
+    if (trial) return; // no account to save it to
     const form = new FormData();
     form.set("entity", "settings");
     form.set("action", "save");

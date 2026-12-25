@@ -49,7 +49,7 @@ function subscribeTo(eventName: string, callback: () => void) {
 }
 
 /** Day, dusk or night for the current theme and clock. The first value comes from the script in light.ts. */
-function applyLight() {
+export function applyLight() {
   const root = document.documentElement, light = lightFor(root.dataset.theme, new Date());
   if (root.dataset.light !== light) root.dataset.light = light;
 }
@@ -135,6 +135,14 @@ export function ThemeProvider({
     <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
   );
 }
+
+/** The same for the light: see LocaleOverride. */
+export function ThemeOverride({ theme, setTheme, children }: { theme: Theme; setTheme: (theme: Theme) => void; children: ReactNode }) {
+  const above = useTheme();
+  const value = useMemo(() => ({ ...above, theme, setTheme }), [above, theme, setTheme]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+export const announceTheme = () => window.dispatchEvent(new Event(THEME_EVENT));
 
 export function useTheme() {
   const context = useContext(ThemeContext);

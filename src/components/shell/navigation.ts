@@ -27,6 +27,9 @@ export function meActive(path: string): boolean {
   return meRoutes.some((route) => routeIsActive(path, route));
 }
 
+/** The pages the public trial has. */
+export const trialRoutes: readonly string[] = ["/app", "/app/tasks", "/app/focus", "/app/planner", "/app/statistics", "/app/city"];
+
 export type TabGroup = "tasks" | "planner" | "me";
 export type TabKey = "tasks" | "subjects" | "planner" | "calendar" | "schedule" | "progress" | "challenges" | "achievements" | "profile";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink as Link } from "@/components/shell/area";
 import { useState } from "react";
 import { suggestedTasks, taskPeriod } from "@/features/planning/task-context";
 import { studyMessages } from "@/features/study-continuity/motivation";
@@ -30,7 +30,8 @@ function Track({ value, max, label }: { value: number; max: number; label: strin
   </div>;
 }
 
-export function DashboardExperience({ data }: { data: DashboardData }) {
+/** `showAchievements={false}`: the public trial has no achievements page to open. */
+export function DashboardExperience({ data, showAchievements = true }: { data: DashboardData; showAchievements?: boolean }) {
   const { locale } = useLocale();
   const t = dashboardCopy[locale];
   const achievementText = achievementCopy[locale];
@@ -132,7 +133,7 @@ export function DashboardExperience({ data }: { data: DashboardData }) {
             <small><bdi>{formatDay(task.task_date, locale)}</bdi></small></li>)}</ul></details>)}
       </section>}
 
-      <section className={styles.card} aria-labelledby="dashboard-achievements">
+      {showAchievements && <section className={styles.card} aria-labelledby="dashboard-achievements">
         <div className={styles.sectionHead}><h2 id="dashboard-achievements">{t.achievements}</h2><Link className="lq-b lq-s" href="/app/achievements" aria-label={t.openAchievements}>{t.details}</Link></div>
         {!data.achievements ? <p role="status" className={styles.empty}>{t.achievementsUnavailable}</p>
           : <><p className={styles.bigNumber}><bdi dir="ltr">{number(data.achievements.unlocked)} / {number(data.achievements.total)}</bdi> <small>{t.unlocked}</small></p>
@@ -140,7 +141,7 @@ export function DashboardExperience({ data }: { data: DashboardData }) {
               <div className={styles.progressLabel}><span>{achievementText.entries[data.achievements.next.definition.key].name}</span><bdi dir="ltr">{number(data.achievements.next.progress)} / {number(data.achievements.next.target)}</bdi></div>
               <Track value={data.achievements.next.progress} max={data.achievements.next.target} label={t.achievementClose} /></div>
               : <p className={styles.softNote}>{data.achievements.unlocked === data.achievements.total ? t.achievementsDone : t.achievementsEmpty}</p>}</>}
-      </section>
+      </section>}
     </div>
   </main>;
 }

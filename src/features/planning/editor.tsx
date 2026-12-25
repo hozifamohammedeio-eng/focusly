@@ -20,6 +20,7 @@ export function Editor({
   t,
   zone,
   today,
+  save = mutate,
   onClose,
   onSaved,
   onDelete,
@@ -29,6 +30,7 @@ export function Editor({
   t: PlanningCopy;
   zone: string;
   today: string;
+  save?: typeof mutate;
   onClose: () => void;
   onSaved: (message: string) => void;
   onDelete: () => void;
@@ -97,7 +99,7 @@ export function Editor({
     if (allow) values.set("allow_overlap", "true");
     startTransition(async () => {
       try {
-        const result = await mutate(values);
+        const result = await save(values);
         if (result.error) {
           setError(result.error);
           return;
@@ -311,6 +313,7 @@ export function DeleteDialog({
   id,
   weekly,
   t,
+  save = mutate,
   onClose,
   onSaved,
 }: {
@@ -318,6 +321,7 @@ export function DeleteDialog({
   id: string;
   weekly: boolean;
   t: PlanningCopy;
+  save?: typeof mutate;
   onClose: () => void;
   onSaved: (s: string) => void;
 }) {
@@ -360,7 +364,7 @@ export function DeleteDialog({
                 f.set("entity", entity);
                 f.set("action", "delete");
                 f.set("id", id);
-                const r = await mutate(f);
+                const r = await save(f);
                 if (r.error) {
                   setError(r.error);
                   return;

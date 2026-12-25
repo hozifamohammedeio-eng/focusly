@@ -11,15 +11,17 @@ import styles from "./city3d.module.css";
 export type CityViewProps = CityActions & {
   introSeen: boolean; onIntroShown?: () => void; onIntroOver?: () => void;
   todOverride?: TimeOfDay | null; className?: string;
+  /** The building that is open when the page appears. */
+  initialSel?: number;
 };
 
 /**
  * Picks the 2D or the 3D city and lets the student change it. Progress, coins and a purchase in progress live
  * above this component and the open building lives in it, so switching never loses anything.
  */
-export function CityView({ introSeen, onIntroShown, onIntroOver, todOverride = null, className = "", ...city }: CityViewProps) {
+export function CityView({ introSeen, onIntroShown, onIntroOver, todOverride = null, className = "", initialSel = -1, ...city }: CityViewProps) {
   const t = city3dCopy[city.locale], decision = useSyncExternalStore(subscribeView, currentView, () => null);
-  const [sel, setSel] = useState(-1), [moved, setMoved] = useState(false);
+  const [sel, setSel] = useState(initialSel), [moved, setMoved] = useState(false);
   const flat = decision?.view === "2d", box = useRef<HTMLDivElement>(null);
   // The 2D city has no intro, so nothing covers the page. The intro stays unseen until 3D really shows it.
   useEffect(() => { if (flat) onIntroOver?.(); }, [flat, onIntroOver]);
