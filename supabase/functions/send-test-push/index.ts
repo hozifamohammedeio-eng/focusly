@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { isSupportedPushEndpoint } from "../_shared/push-endpoint.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -56,6 +57,15 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "Invalid user session" }, 401);
   }
 
+  // Counted in the database for the signed-in user, before anything is sent. No counter, no notification.
+  const asUser = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: authHeader } },
+  });
+  const { data: quota, error: quotaError } = await asUser.rpc("consume_push_test_quota");
+  if (quotaError || !quota) return jsonResponse({ error: "Notification limit unavailable" }, 503);
+  if (quota.allowed !== true) return jsonResponse({ error: "limit", reason: quota.reason }, 429);
+
   const { data: subscriptions, error: subscriptionError } = await admin
     .from("study_push_subscriptions")
     .select("id, endpoint, p256dh, auth")
@@ -81,6 +91,12 @@ Deno.serve(async (req: Request) => {
   let failed = 0;
 
   for (const subscription of subscriptions) {
+    if (!isSupportedPushEndpoint(subscription.endpoint)) {
+      failed += 1;
+      continue;
+    }
+
+    // web-push makes one request and never follows a redirect: any answer other than 2xx is a failure.
     try {
       await webpush.sendNotification(
         {

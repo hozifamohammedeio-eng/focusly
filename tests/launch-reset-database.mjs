@@ -9,6 +9,9 @@ const names = async (path) => (await readdir(new URL("../supabase/" + path, impo
 const FROZEN = /_city_construction_3d|_living_city_memory/;
 const PENDING = ["20261221120000_ai_rate_limits", "20261221130000_ai_rate_usage_retention", "20261221140000_age_consent", "20261221150000_age_consent_required", "20261222120000_city_v2_floors"];
 
+/** Written after the launch of 2026-12-24, so not part of this rehearsal. The reset stops on tables it does not know. */
+const AFTER_LAUNCH = /_push_subscription_rules/;
+
 export async function testLaunchReset({ PGlite, equal }) {
   const db = new PGlite();
   const all = async (sql, p) => (await db.query(sql, p)).rows, one = async (sql, p) => (await all(sql, p))[0];
@@ -35,7 +38,7 @@ export async function testLaunchReset({ PGlite, equal }) {
       create table focusly_legacy.tasks(id uuid primary key, user_id uuid not null references auth.users(id) on delete cascade, subject_id uuid references focusly_legacy.subjects(id), title text);
     `);
     await db.exec(await read("reconciliation/pre-history-tables.sql"));
-    const applied = [...(await names("migrations")).filter((f) => !FROZEN.test(f) && !/_import_legacy_user_data/.test(f) && !PENDING.includes(f.slice(0, -4))).map((f) => ["migrations/", f]),
+    const applied = [...(await names("migrations")).filter((f) => !FROZEN.test(f) && !AFTER_LAUNCH.test(f) && !/_import_legacy_user_data/.test(f) && !PENDING.includes(f.slice(0, -4))).map((f) => ["migrations/", f]),
       ...(await names("reconciliation/hosted-only")).map((f) => ["reconciliation/hosted-only/", f])].sort((a, b) => a[1].localeCompare(b[1]));
     for (const [dir, file] of applied) {
       const sql = (await read(dir + file)).replace(/create extension[^;]*;/gi, "");

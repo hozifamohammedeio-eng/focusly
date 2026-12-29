@@ -186,7 +186,11 @@ export function PushNotifications({
 
       if (error) {
         throw new Error(
-          `Supabase: ${error.message}`,
+          error.message === "push_device_limit"
+            ? isArabic
+              ? "وصلت إلى الحد الأقصى للأجهزة المرتبطة بحسابك."
+              : "You've reached the maximum number of connected devices."
+            : `Supabase: ${error.message}`,
         );
       }
 
@@ -255,7 +259,17 @@ export function PushNotifications({
         );
 
       if (error) {
-        throw new Error(error.message);
+        const limited =
+          (error as { context?: { status?: number } })
+            .context?.status === 429;
+
+        throw new Error(
+          limited
+            ? isArabic
+              ? "أرسلت إشعارات تجريبية كثيرة. حاول مرة أخرى لاحقًا."
+              : "Too many test notifications. Please try again later."
+            : error.message,
+        );
       }
 
       if (!data || data.sent < 1) {

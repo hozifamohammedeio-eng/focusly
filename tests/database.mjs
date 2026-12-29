@@ -10,6 +10,7 @@ import { testAutomaticCity } from "./city-auto-database.mjs";
 import { testChallenges } from "./challenges-database.mjs";
 import { testChallengeReadModel } from "./challenge-read-model-database.mjs";
 import { testImmediateAchievements } from "./immediate-achievements-database.mjs";
+import { testPushRules } from "./push-rules-database.mjs";
 import { testAiPlanner } from "./ai-planner-database.mjs";
 import { testStudyCompanion } from "./study-companion-database.mjs";
 import { testCityConstruction } from "./city-construction-database.mjs";
@@ -65,7 +66,7 @@ try {
     // Every preceding migration, including Challenges, runs in production order.
     if (migration.endsWith('_immediate_achievement_evaluation.sql') ||
         migration.endsWith('_secure_focus_session_writes.sql') ||
-        migration.endsWith('_city_construction_3d.sql') || migration.endsWith('_study_continuity.sql') || migration.endsWith('_living_city_memory.sql') || migration.includes('_age_consent') || migration.endsWith('_city_v2_floors.sql')) continue; // applied by testAgeConsent and testCityV2
+        migration.endsWith('_city_construction_3d.sql') || migration.endsWith('_study_continuity.sql') || migration.endsWith('_living_city_memory.sql') || migration.includes('_age_consent') || migration.endsWith('_city_v2_floors.sql') || migration.endsWith('_push_subscription_rules.sql')) continue; // applied by testAgeConsent and testCityV2
     if (migration.endsWith('_egypt_education.sql')) {
       await db.exec("insert into auth.users(id) values ('33333333-3333-4333-8333-333333333333'); update public.profiles set school_stage='secondary',school_year='secondary_3',onboarding_completed=true where id='33333333-3333-4333-8333-333333333333';");
     }
@@ -676,6 +677,7 @@ try {
     equal(typeof (await db.query('select public.claim_study_push_subscription($1,$2,$3,null) as id', [trustedEndpoint,key,authKey])).rows[0].id, 'string', 'browser push provider remains supported');
   }
   await db.exec('reset role');
+  await testPushRules({ db, equal, rejects, asUser });
   await testAiPlanner({ db, equal, rejects, asUser });
   await testStudyCompanion({ db, equal, rejects, asUser });
   await testCityConstruction({ db, equal, rejects, asUser });

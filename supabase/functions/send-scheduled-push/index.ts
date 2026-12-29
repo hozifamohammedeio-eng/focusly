@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { isSupportedPushEndpoint } from "../_shared/push-endpoint.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -123,6 +124,12 @@ Deno.serve(async (req: Request) => {
   let failed = 0;
 
   for (const item of due ?? []) {
+    if (!isSupportedPushEndpoint(item.endpoint)) {
+      failed += 1;
+      continue;
+    }
+
+    // web-push makes one request and never follows a redirect: any answer other than 2xx is a failure.
     const payload = JSON.stringify({
       title:
         item.locale === "ar"
