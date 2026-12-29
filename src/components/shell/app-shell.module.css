@@ -143,6 +143,8 @@
   .stats { padding-inline: 5px; }
 }
 @media (max-width: 379px) { .logo [data-wordmark] { display: none; } }
+/* The trial has one more button in the header (the language), so the mark stands alone on every phone. */
+@media (max-width: 479px) { .root[data-trial] .logo [data-wordmark] { display: none; } }
 @media (prefers-reduced-motion: reduce) { .topbar, .dock svg { transition: none; } }
 /* A focus session or a break is alone on the screen. The page keeps a link back to Home. */
 :global(html:has([data-focus-live])) :is(.topbar, .dock) { visibility: hidden; opacity: 0; pointer-events: none; }

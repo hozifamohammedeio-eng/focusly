@@ -78,7 +78,7 @@ Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:ui` and `
 
 ## License
 
-Copyright (c) 2026 Focusly. All rights reserved. The code is public to view, but it is not open source. See
+Copyright (c) 2026 Hozifa (Focusly). All rights reserved. The code is public to view, but it is not open source. See
 [LICENSE](LICENSE). Contact: focusly12@gmail.com
 
 ---
