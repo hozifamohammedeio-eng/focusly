@@ -35,5 +35,6 @@ supabase/.temp/
 supabase/reconciliation/
 supabase/functions/
 AUDIT.md
+scripts/backup.local.json
 tsconfig.tsbuildinfo
 .vercel/

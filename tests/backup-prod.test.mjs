@@ -4,7 +4,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { checkConfig, copyToSecondLocation, parseEnvFile, retentionPlan, tablesFromOpenApi, totalFromContentRange, verifyFolder, sha256 } from "../scripts/backup-prod.mjs";
 
-const good = { SUPABASE_URL: "https://lxlpnynpatnsfvvvxwwx.supabase.co", SUPABASE_BACKUP_KEY: "sb_secret_FAKE_FOR_TESTS_ONLY", BACKUP_ROOT: "D:/Focusly/_backups" };
+const REF = "exampleprojectrefaaaa", OTHER = "exampleprojectrefbbbb";
+const scratch = path.resolve("node_modules/.cache/focusly-tests");
+const good = { EXPECTED_PROJECT_REF: REF, SUPABASE_URL: `https://${REF}.supabase.co`, SUPABASE_BACKUP_KEY: "sb_secret_FAKE_FOR_TESTS_ONLY", BACKUP_ROOT: "D:/example/backups" };
 
 test("env file parsing: comments, quotes, CRLF", () => {
   assert.deepEqual(parseEnvFile("# c\r\nA=1\r\nB=\"two\"\r\n C = 'x=y' \r\nbad\r\n"), { A: "1", B: "two", C: "x=y" });
@@ -13,18 +15,18 @@ test("env file parsing: comments, quotes, CRLF", () => {
 test("config: accepts the production ref with a secret key on D:", () => {
   const r = checkConfig(good);
   assert.equal(r.ok, true, r.errors.join("; "));
-  assert.equal(r.config.ref, "lxlpnynpatnsfvvvxwwx");
+  assert.equal(r.config.ref, REF);
   assert.equal(r.config.keep, 14, "default: keep the newest 14 (two runs a week, about 7 weeks)");
 });
 
 test("config: rejects the wrong project, a publishable key, a non-D: path, http, and never echoes the key", () => {
   const cases = [
-    [{ ...good, SUPABASE_URL: "https://vbwbkprloentgqwyqgxy.supabase.co" }, /expected "lxlpnynpatnsfvvvxwwx"/],
+    [{ ...good, SUPABASE_URL: `https://${OTHER}.supabase.co` }, new RegExp(`expected "${REF}"`)],
     [{ ...good, SUPABASE_BACKUP_KEY: "sb_publishable_abcdefghijklmnop" }, /publishable key/],
     [{ ...good, SUPABASE_BACKUP_KEY: "" }, /missing/],
-    [{ ...good, BACKUP_ROOT: "C:/Users/x/backups" }, /drive D:/],
-    [{ ...good, SUPABASE_URL: "http://lxlpnynpatnsfvvvxwwx.supabase.co" }, /https/],
-    [{ ...good, SECOND_COPY_DIR: "D:/Focusly/_backups/copy" }, /outside BACKUP_ROOT/],
+    [{ ...good, BACKUP_ROOT: "C:/example/backups" }, /drive D:/],
+    [{ ...good, SUPABASE_URL: `http://${REF}.supabase.co` }, /https/],
+    [{ ...good, SECOND_COPY_DIR: "D:/example/backups/copy" }, /outside BACKUP_ROOT/],
   ];
   for (const [env, re] of cases) {
     const r = checkConfig(env);
@@ -67,7 +69,7 @@ test("retention keeps the newest 8 recognised backups and never touches other fo
 });
 
 test("verify passes on an intact folder and catches a changed byte, a missing file and a wrong row count", () => {
-  const dir = path.join("D:/Focusly/_tmp", "backup-unit-test");
+  const dir = path.join(scratch, "backup-unit-test");
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   try {
     const buf = Buffer.from(JSON.stringify([{ id: 1 }, { id: 2 }]));
@@ -86,7 +88,7 @@ test("verify passes on an intact folder and catches a changed byte, a missing fi
 });
 
 test("second copy: verified when the place exists; a missing drive is only a warning, never a crash", () => {
-  const base = path.join("D:/Focusly/_tmp", "backup-second-copy-test");
+  const base = path.join(scratch, "backup-second-copy-test");
   fs.rmSync(base, { recursive: true, force: true });
   const source = path.join(base, "prod-2026-01-01"); fs.mkdirSync(source, { recursive: true });
   try {

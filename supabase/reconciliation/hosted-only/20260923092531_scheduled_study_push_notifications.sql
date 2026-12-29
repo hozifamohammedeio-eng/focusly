@@ -145,7 +145,7 @@ select cron.schedule(
   '* * * * *',
   $cron$
     select net.http_post(
-      url := 'https://lxlpnynpatnsfvvvxwwx.supabase.co/functions/v1/send-scheduled-push',
+      url := 'https://your-project-ref.supabase.co/functions/v1/send-scheduled-push',
       headers := jsonb_build_object(
         'Content-Type', 'application/json',
         'x-focusly-cron-secret',

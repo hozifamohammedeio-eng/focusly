@@ -215,7 +215,7 @@
 
 /* ==========================================================================
    Contrast pass (frozen release). Measured with the same method before and
-   after; see docs/manual-qa-checklist.md for the release notes.
+   after; same colours, higher contrast.
    ========================================================================== */
 /* Dark: the level chip and the status pill sit on --fx-surface, as the name chip already does. */
 :global(:root:is([data-light="dusk"], [data-light="night"])) .buildingLevel,

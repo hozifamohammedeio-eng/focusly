@@ -2,13 +2,13 @@
 /**
  * Weekly READ-ONLY backup of the production Supabase `public` schema. No dependencies (Node 20+ fetch).
  *
- *   node scripts/backup-prod.mjs              run a backup (needs the credential file, see docs/BACKUP.md)
+ *   node scripts/backup-prod.mjs              run a backup (needs scripts/backup.local.json, see backup-local.mjs)
  *   node scripts/backup-prod.mjs --dry-run    check config, paths and retention plan; self-test the logic; NO network
  *   node scripts/backup-prod.mjs --verify <folder>   re-hash every file of a backup and compare with its manifest.json
  *
  * Safety:
  * - Only HTTP GET/HEAD requests are ever sent (enforced in `request`). Rows are never printed.
- * - The credential comes from a local file OUTSIDE the repo (default D:\Focusly\_secrets\backup.env) or env vars.
+ * - The credential comes from a local file OUTSIDE the repo (its place is in backup.local.json) or env vars.
  * - The project ref must match EXPECTED_PROJECT_REF, so a wrong URL cannot back up (or be mistaken for) another project.
  * - The auth schema is not exported (password hashes). Only tables of schema `public` exposed by the Data API.
  * - Retention deletes only `prod-YYYY-MM-DD[-HHMM]` folders that hold a manifest.json, directly inside BACKUP_ROOT,
@@ -18,11 +18,12 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { LOCAL } from "./backup-local.mjs";
 
 export const DEFAULTS = {
-  envFile: "D:/Focusly/_secrets/backup.env",
-  backupRoot: "D:/Focusly/_backups",
-  expectedRef: "lxlpnynpatnsfvvvxwwx",
+  envFile: LOCAL.envFile ?? "",
+  backupRoot: LOCAL.backupRoot ?? "",
+  expectedRef: LOCAL.project ?? "",
   keep: 14, // twice a week (Sunday and Wednesday) = about 7 weeks of history
   pageSize: 1000,
 };
@@ -51,7 +52,10 @@ export function checkConfig(env) {
   const url = (env.SUPABASE_URL || "").replace(/\/+$/, "");
   const key = env.SUPABASE_BACKUP_KEY || "";
   const expectedRef = env.EXPECTED_PROJECT_REF || DEFAULTS.expectedRef;
-  const backupRoot = path.resolve(env.BACKUP_ROOT || DEFAULTS.backupRoot);
+  const root = env.BACKUP_ROOT || DEFAULTS.backupRoot;
+  if (!root) errors.push("BACKUP_ROOT is not set");
+  if (!expectedRef) errors.push("EXPECTED_PROJECT_REF is not set");
+  const backupRoot = path.resolve(root);
   const keep = Number(env.BACKUP_KEEP || DEFAULTS.keep);
   let ref = "";
   try {
@@ -59,7 +63,7 @@ export function checkConfig(env) {
     ref = u.hostname.split(".")[0];
     if (u.protocol !== "https:" || !u.hostname.endsWith(".supabase.co")) errors.push("SUPABASE_URL must be https://<project-ref>.supabase.co");
   } catch { errors.push("SUPABASE_URL is missing or not a URL"); }
-  if (ref && ref !== expectedRef) errors.push(`SUPABASE_URL points at project "${ref}", expected "${expectedRef}"`);
+  if (ref && expectedRef && ref !== expectedRef) errors.push(`SUPABASE_URL points at project "${ref}", expected "${expectedRef}"`);
   if (!key) errors.push("SUPABASE_BACKUP_KEY is missing");
   else if (key.startsWith("sb_publishable_")) errors.push("SUPABASE_BACKUP_KEY is a publishable key: it is limited by row-level security and would silently export almost nothing. Use the secret key.");
   else if (!key.startsWith("sb_secret_") && !key.startsWith("eyJ")) errors.push("SUPABASE_BACKUP_KEY does not look like a Supabase secret key (sb_secret_...)");
@@ -290,7 +294,7 @@ function runDry() {
   log(`Retention would remove now: ${plan.remove.join(", ") || "nothing"} (other folders in ${config.backupRoot} are never touched)`);
   warnSecondCopy(config);
   // Self-test of the write + manifest + verify path on synthetic data, inside the scratch area on D:.
-  const scratch = path.join(config.backupRoot.slice(0, 3), "Focusly", "_tmp", "backup-selftest");
+  const scratch = path.join(path.dirname(config.backupRoot), "_tmp", "backup-selftest");
   fs.rmSync(scratch, { recursive: true, force: true }); fs.mkdirSync(scratch, { recursive: true });
   const rows = [{ id: "a", n: 1 }, { id: "b", n: 2 }], buf = Buffer.from(JSON.stringify(rows));
   fs.writeFileSync(path.join(scratch, "demo.json"), buf);

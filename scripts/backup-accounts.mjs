@@ -21,9 +21,10 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { LOCAL } from "./backup-local.mjs";
 
-export const PROJECT = "lxlpnynpatnsfvvvxwwx";
-export const LAPTOP_DIR = "D:/Focusly/_backups/accounts";
+export const PROJECT = LOCAL.project ?? "";
+export const LAPTOP_DIR = LOCAL.accountsDir ?? "";
 export const MIN_PASSWORD = 12;
 const FORMAT = "focusly-accounts/1";
 const KDF = { N: 131072, r: 8, p: 1 };
@@ -155,6 +156,7 @@ export async function run(args, { ask = askHidden, fetcher = fetch, busOf = busT
   const usbFile = (letter, name) => path.join(usbRoot(letter), "Focusly-accounts", name);
   const describe = (c) => `${c.users} accounts (${c.withPassword} with a password), ${c.identities} sign-in methods`;
   const [mode, a, b] = args;
+  if (!laptopDir || (!PROJECT && fetcher === fetch)) throw new Error("scripts/backup.local.json is missing or incomplete (see backup-local.mjs).");
   if (mode === "--check") {
     const { header, text } = decrypt(fs.readFileSync(a, "utf8"), await ask("Encryption password"));
     log(`OK: ${describe(inspect(text))}. ${header.practice ? "PRACTICE FILE, not a real backup." : `Taken ${header.created_at}.`}`);

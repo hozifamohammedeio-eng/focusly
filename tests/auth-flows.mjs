@@ -99,7 +99,7 @@ test("auth UI includes the acknowledged Spam/Junk notice and password controls",
   assert.match(confirmationSource, /Got it/);
 });
 test("confirmation masking and owner-safe destination", () => {
-  assert.equal(maskEmail("home@gmail.com"), "ho***@gmail.com");
+  assert.equal(maskEmail("homework@gmail.com"), "ho***@gmail.com");
   assert.equal(maskEmail("a@example.com"), "a***@example.com");
   assert.equal(confirmedPath(false), "/onboarding?status=email-confirmed");
   assert.equal(confirmedPath(true), "/app");

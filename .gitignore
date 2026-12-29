@@ -124,4 +124,6 @@ supabase/.temp/
 # Any local backup or secrets folder, wherever it is created
 backups/
 _secrets/
+# Where backups live on this computer (see scripts/backup-local.mjs)
+scripts/backup.local.json
 *.secret.env

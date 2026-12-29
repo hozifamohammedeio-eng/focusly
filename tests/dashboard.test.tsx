@@ -39,7 +39,7 @@ const evidence = achievementCatalog.map(item => ({ achievement_key: item.key, pr
 const achievement = almostThere(achievementViews(evidence, []), 1)[0]!;
 function fixture(patch: Partial<DashboardData> = {}): DashboardData {
   return {
-    name: "Hozifa", now: "2026-10-01T12:00:00Z", today: "2026-10-01", zone: "Africa/Cairo",
+    name: "Student", now: "2026-10-01T12:00:00Z", today: "2026-10-01", zone: "Africa/Cairo",
     goal: 25, progress, activeFocus: null,
     tasks: [task("today-a", "2026-10-01", "pending"), task("today-b", "2026-10-01", "completed"), task("yesterday", "2026-09-30", "pending")],
     subjects: [], challenges, achievements: { unlocked: 0, total: 9, next: achievement },
